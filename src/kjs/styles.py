@@ -21,7 +21,7 @@ class Style:
         for k, d in geo.items():
             setattr(self, k, d['value'])         # bond line bold spacing margin hash label text
         for k in ('arrow', 'methyl', 'prefix', 'rgroup', 'charge_on_atom', 'cell', 'cell_sep', 'ratios',
-                  'yield_word', 'words', 'panel', 'section', 'colours', 'min_text', 'min_line', 'max_height'):
+                  'yield_word', 'words', 'panel', 'section', 'colours', 'dative', 'min_text', 'min_line', 'max_height'):
             setattr(self, k, raw[k]['value'])
         self.scale = self.bond / raw['print']['bond']['value']      # sheet : print
         self.wedge = WEDGE * self.bold

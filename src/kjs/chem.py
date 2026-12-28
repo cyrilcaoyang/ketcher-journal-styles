@@ -16,12 +16,14 @@ _ATOM = re.compile(r'\[[^\]]*\]|\{[^}]*\}|Br|Cl|[BCNOPSFI]|[bcnops]|\*')
 
 
 class Atom:
-    __slots__ = ('el', 'x', 'y', 'charge', 'iso', 'rad', 'h', 'map', 'label', 'group', 'target', 'src')
+    __slots__ = ('el', 'x', 'y', 'charge', 'iso', 'rad', 'h', 'map', 'label', 'group', 'target', 'src', 'metal', 'hapto', 'fixed_h', 'cip')
 
     def __init__(self, el, x=0.0, y=0.0):
         self.el, self.x, self.y = el, x, y
         self.charge = self.iso = self.rad = self.h = self.map = 0
         self.label = self.group = self.target = self.src = None   # free label; condensed group; handedness
+        self.metal = False
+        self.hapto = self.cip = self.fixed_h = None               # hapto: an unseen point at the centre of these ring atoms
 
     @property
     def p(self):
@@ -29,10 +31,12 @@ class Atom:
 
 
 class Bond:
-    __slots__ = ('a', 'b', 'order', 'mark', 'ring')   # mark: '', up, down, either (narrow end at a), cis-trans
+    __slots__ = ('a', 'b', 'order', 'mark', 'ring', 'chelate', 'plain')
+    # mark: '', up, down, either (narrow end at a), cis-trans; chelate: in a ring only through a metal; plain: drawn as one line
 
     def __init__(self, a, b, order, mark=''):
         self.a, self.b, self.order, self.mark, self.ring = a, b, order, mark, False
+        self.chelate = self.plain = False
 
     def other(self, i):
         return self.b if i == self.a else self.a
@@ -41,6 +45,8 @@ class Bond:
 class Mol:
     def __init__(self):
         self.atoms, self.bonds, self.rings, self.notes = [], [], [], []
+        self.bare = set()                        # atoms whose methyl groups are never labelled
+        self.front, self.circles, self.axes = [], [], []    # bold ring edges; rings with a circle; (a, b, R or S, ...)
         self.source = None                       # canonical SMILES of what was asked for
         self.unit = 1
 
@@ -84,7 +90,10 @@ def _parts(smiles):
         out.append(smiles[pos:m.start()])
         t = m.group(0)
         if t[0] == '{':
-            labels[n], t = t[1:-1], '*'
+            t, _, num = t[1:-1].partition(':')          # {PPh3} or, with a map number, {PPh3:91}
+            labels[n], t = t, '*'
+            if num.isdigit():
+                maps[n] = int(num)
         elif t[0] == '[' and ':' in t:
             t, num = t[1:-1].rsplit(':', 1)
             if t[0] == '{':
@@ -128,7 +137,7 @@ def _adjacency(m):
     return adj
 
 
-def _find_groups(m, wanted, keep):
+def _find_groups(m, wanted, keep, donors=frozenset()):
     """Terminal fragments that have a condensed label: [(attachment atom outside, first atom, atoms, name)]."""
     adj = _adjacency(m)
     keys, hits = _group_keys(), []
@@ -147,7 +156,7 @@ def _find_groups(m, wanted, keep):
                     break
             if len(frag) > 19 or i not in adj or any(q in adj[i] and q != j for q in frag) or i in frag:
                 continue
-            if frag & keep or not 1 < len(frag) or m.countAtoms() - len(frag) < 4:
+            if frag & keep or (frag - {j}) & donors or not 1 < len(frag) or m.countAtoms() - len(frag) < 4:
                 continue
             for name in keys.get(_fragment_key(m, i, [j] + sorted(frag - {j})), []):
                 on, default = GROUPS[name][3:5]
@@ -183,7 +192,7 @@ def _split_el(s):
     return re.findall(r'[A-Z][a-z]?', s)
 
 
-def load(source, abbreviate='default', layout=None, smart=False):
+def load(source, abbreviate='default', layout=None, smart=False, metal=False):
     """SMILES (with {label} atoms and :map numbers) or a .ket/.mol/.cdxml file -> Mol, laid out."""
     path = Path(source) if len(source) < 250 and re.search(r'\.(ket|mol|cdxml|cml|sdf)$', source) else None
     labels, maps = {}, {}
@@ -199,6 +208,13 @@ def load(source, abbreviate='default', layout=None, smart=False):
         except IndigoException as e:
             raise ValueError(f'cannot read SMILES {source!r}: {e}') from None
         layout = True
+    donors = {i for i, k in maps.items() if k > 90} if metal else set()
+    wrote = {n: re.search(r'H(\d?)[+-]?\d?:', t.group(0)) for n, t in enumerate(_ATOM.finditer(source))} if metal else {}
+    for i in donors - set(labels):                # an anionic donor is drawn, and checked, as its neutral form
+        if (m.getAtom(i).charge() or 0) < 0:
+            m.getAtom(i).setCharge(0)
+        if wrote.get(i):                          # [CH:91] of an alkylidene is not a radical once the metal is there
+            m.getAtom(i).resetAtom(m.getAtom(i).symbol())
     m.dearomatize()
     out = Mol()
     proxy = m.clone()                         # labels stand in as odd elements, so that R groups can be checked too
@@ -210,7 +226,7 @@ def load(source, abbreviate='default', layout=None, smart=False):
     out.source_loose = canonical(proxy, cistrans=False)
     wanted = {'none': set(), 'default': {'default'}}.get(abbreviate) if isinstance(abbreviate, str) else set(abbreviate)
     if wanted is None:
-        wanted = set(re.split(r'[,\s]+', abbreviate))
+        wanted = set(re.split(r'[,\s]+', abbreviate.strip()))
     full = m.clone()
     groups, sgroups = [], []
     for g in m.iterateSuperatoms():                               # contracted groups in a Ketcher file
@@ -219,7 +235,7 @@ def load(source, abbreviate='default', layout=None, smart=False):
         link = [(i, j) for j in atoms for i in adj[j] if i not in atoms]
         if len(link) == 1:
             sgroups.append((*link[0], atoms, g.getSGroupName()))
-    groups = sgroups or (_find_groups(m, wanted, set(labels) | set(maps)) if wanted else [])
+    groups = sgroups or (_find_groups(m, wanted, set(labels) | (set(maps) - donors), donors) if wanted else [])
     gone = set()
     for i, j, frag, name in groups:
         m.getAtom(j).resetAtom(name)
@@ -228,11 +244,25 @@ def load(source, abbreviate='default', layout=None, smart=False):
         g.remove()
     if gone:
         m.removeAtoms(sorted(gone))
+    apex = None
     if layout or not m.hasCoord():
+        pd = None
+        if donors:                                # the metal takes part in the layout, so that the donors turn to it
+            pd = m.addAtom('Pd')
+            for i in donors:
+                pd.addBond(m.getAtom(i), 1)
         I.setOption('smart-layout', smart)
         m.layout()
         I.setOption('smart-layout', False)
-    _read(out, m, full, groups, labels, maps)
+        if pd is not None:
+            apex = pd.xyz()[:2]
+            m.removeAtoms([pd.index()])
+    u = _read(out, m, full, groups, labels, maps)
+    if apex:
+        out.apex = apex[0] / u, apex[1] / u
+        for a in out.atoms:
+            if wrote.get(a.src):
+                a.fixed_h = int(wrote[a.src].group(1) or 1)
     return out
 
 
@@ -277,7 +307,7 @@ def _read(out, m, full, groups, labels, maps):
                 q.h = a.countImplicitHydrogens()
             except IndigoException:
                 q.label = q.el
-        if q.rad == 0 and q.src not in labels and q.src not in named and a.radicalElectrons():
+        if q.rad == 0 and q.src not in labels and q.src not in named and a.radicalElectrons() and q.map < 91:
             q.rad = min(a.radicalElectrons(), 2)
         if q.rad and q.el == 'C':
             out.notes.append(f'atom {q.src + 1} ({q.el}) is drawn as a radical: a bracket atom needs its hydrogens, e.g. [C@@H:1]')
@@ -290,11 +320,25 @@ def _read(out, m, full, groups, labels, maps):
     for b in out.bonds:
         b.ring = (b.a, b.b) in ringbonds or (b.b, b.a) in ringbonds
     for r in m.iterateSSSR():
-        out.rings.append([index[a.index()] for a in r.iterateAtoms()])
+        out.rings.append(_cycle(out, [index[a.index()] for a in r.iterateAtoms()]))
     centres = {index[a.index()] for a in m.iterateStereocenters() if a.index() in index}
     for c in centres:
         out.atoms[c].target = _hand(out, c)
     _place_groups(out, full)
+    return u
+
+
+def _cycle(mol, ring):
+    """The atoms of a ring in the order in which they are bonded; Indigo does not promise that order."""
+    left, out = set(ring), [ring[0]]
+    left.discard(ring[0])
+    while left:
+        n = next((j for j, b in mol.nbrs(out[-1]) if j in left and b.ring), None)
+        if n is None:
+            return ring
+        out.append(n)
+        left.discard(n)
+    return out
 
 
 def _place_groups(out, full):
@@ -425,7 +469,7 @@ def place_wedges(mol):
             if b.order != 1 or id(b) in used:
                 continue
             q = mol.atoms[j]
-            cost = 10 * b.ring + 7 * (j in centres) + 0.15 * min(_side_size(mol, c, j), 20) + (0 if len(mol.nbrs(j)) == 1 else 1)
+            cost = 10 * b.ring + 3 * b.chelate + 7 * (j in centres) + 0.15 * min(_side_size(mol, c, j), 20) + (0 if len(mol.nbrs(j)) == 1 else 1)
             cost += 2 * any(bb.order > 1 for _, bb in mol.nbrs(j)) * (not b.ring) - 3 * (q.el == 'H') - 1.5 * (q.el not in ('C', '*') and not (q.group and q.el == 'C'))
             cand.append((cost, j, b))
         done = False
@@ -452,11 +496,40 @@ def place_wedges(mol):
     return old
 
 
+def cip_labels(mol):
+    """{atom: 'R' or 'S'} from Indigo. Empty for structures with free labels ({R}, {Ar}): their rank is unknown."""
+    from .ket import mol_nodes
+    if any(a.label and not a.metal for a in mol.atoms) or any(a.metal for a in mol.atoms):
+        return {}
+    m = I.loadMolecule(json.dumps(mol_nodes([(mol, 0, 0)])))
+    m.addCIPStereoDescriptors()
+    data, out = json.loads(m.json()), {}
+    for ref in (n['$ref'] for n in data['root']['nodes'] if '$ref' in n):
+        for q in data[ref].get('atoms', []):
+            if q.get('cip') in ('R', 'S', 'r', 's'):
+                i = min(range(len(mol.atoms)), key=lambda k: math.dist(mol.atoms[k].p, q['location'][:2]))
+                out[i] = q['cip']
+    return out
+
+
+def wavy(mol):
+    """Atoms with map number 8 get a wavy bond: both configurations, or an unknown one."""
+    for c, a in enumerate(mol.atoms):
+        if a.map == 8:
+            free = [(b.ring, len(mol.nbrs(j)) > 1, j, b) for j, b in mol.nbrs(c) if b.order == 1 and not b.mark]
+            if not free or a.target:
+                mol.notes.append('NOTE an atom marked :8 for a wavy bond has a defined configuration or no single bond to spare')
+                continue
+            b = min(free, key=lambda t: t[:3])[3]
+            b.b = b.other(c)
+            b.a, b.mark = c, 'either'
+
+
 # ---------- all together ----------
 
-def prepare(source, style, abbreviate='default', rotate=0, flip=None, ref=None, layout=None):
+def prepare(source, style, abbreviate='default', rotate=0, flip=None, ref=None, layout=None, axis=None):
     """Read, pose, place wedges, and check that the drawing still means the input. A file keeps its own coordinates."""
-    from . import pose
+    from . import cip, pose
     mol = load(source, abbreviate, layout)
     keep = bool(re.search(r'\.(ket|mol|cdxml|cml|sdf)$', source)) and not layout
     mol.aligned, mol.over, mol.drawn = 0, None, keep
@@ -471,16 +544,23 @@ def prepare(source, style, abbreviate='default', rotate=0, flip=None, ref=None, 
         pose.orient(mol, style)
         if ref is not None and not rotate and not flip:
             mol.aligned = pose.align(mol, ref)
+        if axis and not mol.aligned:
+            pose.stand_axis(mol, cip.find_axis(mol))
     if rotate:
         mol.transform(pose.rot(math.radians(rotate)))
     if flip:                                 # 'x' left-right, 'y' up-down
         mol.transform(pose.rot(math.pi if flip == 'y' else 0, True), mirror=True)
     if keep:
+        if axis:
+            cip.set_axis(mol, axis)
         check(mol)
         return mol
     pose.declutter(mol, style)
+    if axis:
+        cip.set_axis(mol, axis)
     add_fusion_h(mol, style)
     before = place_wedges(mol)
+    wavy(mol)
     if not check(mol):
         for b, (i, j, mark) in zip(mol.bonds, before):
             b.a, b.b, b.mark = i, j, mark

@@ -1,0 +1,597 @@
+"""Metal complexes: each ligand is laid out with its donors turned to the metal, kept at ideal bond lengths and angles,
+and then set on the sites of a coordination polyhedron. Bonds that point at the reader are wedges and bonds that point
+away are hashed, always with the narrow end at the metal.
+"""
+import itertools
+import math
+import re
+
+from . import chem, cip, pose
+from .chem import Atom, Bond, Mol
+from .ligands import ABBREVIATE, HAPTO, LIGANDS
+
+R2 = math.sqrt(0.5)
+# site: (direction on paper in degrees, depth: 1 in front, -1 behind, unit vector with z towards the reader)
+_OCT = {'up': (90, 0, (0, 1, 0)), 'down': (-90, 0, (0, -1, 0)), 'right back': (30, -1, (R2, 0, -R2)), 'right front': (-30, 1, (R2, 0, R2)),
+        'left back': (150, -1, (-R2, 0, -R2)), 'left front': (210, 1, (-R2, 0, R2))}
+
+
+def _flat(**angles):
+    return {k.replace('_', ' '): (a, d, (math.cos(math.radians(a)), math.sin(math.radians(a)), 0.6 * d)) for k, (a, d) in angles.items()}
+
+
+SITES = {
+    'octahedral': _OCT,
+    'square planar': _flat(up_left=(135, 0), up_right=(45, 0), down_right=(-45, 0), down_left=(225, 0), up=(90, 0), right=(0, 0), down=(-90, 0), left=(180, 0)),
+    'tetrahedral': _flat(up_left=(135, 0), down_left=(225, 0), right_back=(28, -1), right_front=(-28, 1)),
+    'square pyramidal': {k: v for k, v in _OCT.items() if k != 'down'},
+    'trigonal bipyramidal': _flat(up=(90, 0), down=(-90, 0), left=(180, 0), right_back=(28, -1), right_front=(-28, 1)),
+    'piano stool': _flat(up=(90, 0), left=(210, 0), front=(-90, 1), right=(-30, 0)),
+    'trigonal planar': _flat(up=(90, 0), down_right=(-30, 0), down_left=(210, 0)),
+    'linear': _flat(left=(180, 0), right=(0, 0)),
+    'sandwich': _flat(up=(90, 0), down=(-90, 0)),
+    'flat': {},                                       # a pincer, salen or porphyrin: the ligand itself sets the directions
+}
+KEYS = {'metal', 'ox', 'geometry', 'ligands', 'isomer', 'chirality', 'salt'}
+LIG_KEYS = {'lig', 'at', 'n', 'order', 'flip', 'axis', 'abbreviate', 'turn'}
+
+
+# ---------- one ligand ----------
+
+def _ligand(source, n_sites_angle, style, abbreviate):
+    """A ligand with the metal at (0, 0): (mol, donor indices, kinds 'L' or 'X')."""
+    best = None
+    for smart in (False, True):
+        m = chem.load(source, abbreviate, metal=True, smart=smart)
+        don = sorted((i for i, a in enumerate(m.atoms) if a.map > 90), key=lambda i: m.atoms[i].map)
+        if not don:
+            raise ValueError(f'ligand {source!r}: number its donor atoms from 91, e.g. c1cc[n:91]cc1')
+        if len(m.atoms) > 1:
+            _relax(m, don)
+        _apex(m, don, n_sites_angle)
+        s = pose.Scene(m, style).total()
+        if best is None or s < best[0] - 0.5:
+            best = (s, m, don)
+        if len(don) == 1:
+            break
+    _, m, don = best
+    kinds = []
+    for i in don:
+        a = m.atoms[i]
+        carbene = a.el == 'C' and a.h == 2 and len(m.nbrs(i)) == 2
+        x = a.h > 0 and a.fixed_h is None and not carbene and not a.label
+        a.h = a.fixed_h if a.fixed_h is not None else 0 if carbene else a.h - 1 if x else a.h
+        kinds.append('X' if x else 'L')
+        a.map = 0
+    return m, don, kinds
+
+
+def _relax(mol, don, rounds=500):
+    """Bond lengths of 1 and ideal angles everywhere in the ligand: the layout with the metal squeezes the rings."""
+    A, con = mol.atoms, []
+    for b in mol.bonds:
+        con.append((b.a, b.b, 1.0, 1.0))
+    for i, a in enumerate(A):
+        nb = [j for j, _ in mol.nbrs(i)]
+        if len(nb) < 2:
+            continue
+        orders = [b.order for _, b in mol.nbrs(i)]
+        ang = {j: math.atan2(A[j].y - a.y, A[j].x - a.x) for j in nb}
+        if i in don:
+            ang['M'] = math.atan2(mol.apex[1] - a.y, mol.apex[0] - a.x)
+        seq = sorted(ang, key=lambda j: ang[j])
+        gaps = [(p, q, (ang[q] - ang[p]) % (2 * math.pi)) for p, q in zip(seq, seq[1:] + seq[:1])]
+        fixed, free = {}, []
+        for n, (p, q, g) in enumerate(gaps):
+            ring = [r for r in mol.rings if i in r and p in r and q in r]
+            if ring and g < math.pi:
+                k = min(map(len, ring))
+                fixed[n] = math.pi - 2 * math.pi / k if k < 8 else g
+            else:
+                free.append(n)
+        if len(seq) == 2 and not fixed:
+            t = math.pi if 3 in orders or orders == [2, 2] else 2 * math.pi / 3
+            con.append((nb[0], nb[1], 2 * math.sin(t / 2), 0.7))
+            continue
+        for n in free:
+            fixed[n] = (2 * math.pi - sum(v for k, v in fixed.items() if k not in free)) / len(free)
+        for n, (p, q, _) in enumerate(gaps):
+            if 'M' not in (p, q) and fixed[n] < math.pi + 1e-6:
+                con.append((p, q, 2 * math.sin(fixed[n] / 2), 0.7))
+    if len(don) == 2 and math.dist(A[don[0]].p, A[don[1]].p) > 0:
+        d = _path(mol, *don)
+        if d >= 5:                                    # a seven-membered chelate would close on itself at 120 degrees
+            con.append((*don, 1.75, 0.9))
+    P = [list(a.p) for a in A] + [list(mol.apex)]
+    if len(don) > 3:                                  # four donors on a square, as in salen and porphyrin drawings
+        con += [(i, len(A), 1.17, 0.5) for i in don]
+        ring = sorted(don, key=lambda i: math.atan2(A[i].y - mol.apex[1], A[i].x - mol.apex[0]))
+        con += [(i, j, 1.66, 0.5) for i, j in zip(ring, ring[1:] + ring[:1])]
+    for n in range(rounds):
+        for i, j, d, w in con:
+            dx, dy = P[j][0] - P[i][0], P[j][1] - P[i][1]
+            L = math.hypot(dx, dy) or 1e-6
+            f = 0.5 * w * (L - d) / L * (0.9 if n < rounds - 60 else 0.5)
+            P[i][0] += f * dx
+            P[i][1] += f * dy
+            P[j][0] -= f * dx
+            P[j][1] -= f * dy
+    for a, p in zip(A, P):
+        _shift_group(a, p[0] - a.x, p[1] - a.y)
+        a.x, a.y = p
+    mol.apex = tuple(P[-1])
+
+
+def _shift_group(a, dx, dy):
+    if a.group:
+        a.group['xy'] = {k: (x + dx, y + dy) for k, (x, y) in a.group['xy'].items()}
+
+
+def _path(mol, a, b):
+    d, todo = {a: 0}, [a]
+    while todo:
+        i = todo.pop(0)
+        for j, _ in mol.nbrs(i):
+            if j not in d:
+                d[j] = d[i] + 1
+                todo.append(j)
+    return d.get(b, 99)
+
+
+def _apex(mol, don, theta):
+    """Put the metal at (0, 0), where the donors point."""
+    A = mol.atoms
+    P = [A[i].p for i in don]
+    if len(don) == 1:
+        nb = [A[j].p for j, _ in mol.nbrs(don[0])]
+        x, y = P[0]
+        if len(nb) >= 2:
+            vx = sum((x - p[0]) / math.dist(p, P[0]) for p in nb)
+            vy = sum((y - p[1]) / math.dist(p, P[0]) for p in nb)
+        elif nb and any(b.order == 3 for _, b in mol.nbrs(don[0])):
+            vx, vy = x - nb[0][0], y - nb[0][1]
+        else:
+            vx, vy = mol.apex[0] - x, mol.apex[1] - y
+            if nb:                                    # 120 degrees at a bent donor
+                t = math.atan2(nb[0][1] - y, nb[0][0] - x)
+                s = 1 if math.sin(math.atan2(vy, vx) - t) > 0 else -1
+                vx, vy = math.cos(t + s * 2.094), math.sin(t + s * 2.094)
+        L = math.hypot(vx, vy) or 1
+        M = (x + 1.4 * vx / L, y + 1.4 * vy / L) if L > 1e-6 else (x, y + 1.4)
+    elif len(don) == 2:
+        (x1, y1), (x2, y2) = P
+        d = math.dist(*P)
+        h = d / 2 / math.tan(math.radians(theta) / 2)
+        n = (-(y2 - y1) / d, (x2 - x1) / d)
+        s = 1 if (mol.apex[0] - x1) * n[0] + (mol.apex[1] - y1) * n[1] > 0 else -1
+        M = ((x1 + x2) / 2 + s * h * n[0], (y1 + y2) / 2 + s * h * n[1])
+    elif len(don) == 3:
+        a, b = max(itertools.combinations(range(3), 2), key=lambda t: math.dist(P[t[0]], P[t[1]]))
+        c = P[3 - a - b]
+        M = ((P[a][0] + P[b][0]) / 2, (P[a][1] + P[b][1]) / 2)
+        L = math.dist(M, c)
+        if L < 0.99:
+            M = (c[0] + (M[0] - c[0]) / L, c[1] + (M[1] - c[1]) / L)
+    else:
+        M = (sum(p[0] for p in P) / len(P), sum(p[1] for p in P) / len(P))
+    mol.transform(lambda x, y: (x - M[0], y - M[1]))
+    mol.apex = (0.0, 0.0)
+
+
+def _hapto(name):
+    """A ring bound through its face, in perspective, with the metal straight below it."""
+    size, subs = HAPTO[name]
+    m, r, f = Mol(), 0.5 / math.sin(math.pi / size), 0.34
+    start = -math.pi / 2 + math.pi / size if size == 5 else 0.0            # an edge, not a corner, faces the reader
+    at = [start + 2 * math.pi * k / size for k in range(size)]
+    for t in at:
+        a = Atom('C', r * math.cos(t), r * f * math.sin(t))
+        a.h = 1
+        m.atoms.append(a)
+    for k in range(size):
+        b = Bond(k, (k + 1) % size, 2 if k % 2 == 0 and k + 1 < size else 1)
+        b.ring, b.plain = True, True
+        m.bonds.append(b)
+    m.rings.append(list(range(size)))
+    for k, s in subs.items():
+        t = at[k]
+        ux, uy = math.cos(t), 0.55 * math.sin(t)
+        L = 0.85 / math.hypot(ux, uy)
+        a = Atom('C', m.atoms[k].x + ux * L, m.atoms[k].y + uy * L)
+        a.h = 3
+        m.atoms[k].h = 0
+        m.atoms.append(a)
+        i = len(m.atoms) - 1
+        m.bonds.append(Bond(k, i, 1))
+        if s == 'iPr':
+            a.h = 1
+            for sg in (1, -1):
+                q = Atom('C', a.x + math.cos(sg * 1.047) * (1 if ux > 0 else -1), a.y + math.sin(sg * 1.047))
+                q.h = 3
+                m.atoms.append(q)
+                m.bonds.append(Bond(i, len(m.atoms) - 1, 1))
+    m.front.append(_front_path(m, size))
+    if size == 6:
+        m.circles.append(list(range(size)))
+    c = Atom('*')
+    c.hapto = list(range(size))
+    m.atoms.append(c)
+    m.source = None
+    return m, [len(m.atoms) - 1], ['L']
+
+
+def _front_path(m, size):
+    """The ring edges nearest to the reader: the lower half of the ring in perspective, tapered at both ends."""
+    low = sorted(range(size), key=lambda k: m.atoms[k].y)[:2]
+    a, b = sorted(low, key=lambda k: m.atoms[k].x)
+    step = 1 if (a + 1) % size == b else -1
+    return [(a - step) % size, a, b, (b + step) % size]
+
+
+# ---------- the polyhedron ----------
+
+def helicity(pairs):
+    """'Δ', 'Λ' or '' for two or three chelate rings, from the unit vectors of their donors (IUPAC skew-line rule:
+    two skew chelate edges define a helix; right-handed is Δ)."""
+    s = 0
+    for (a, b), (c, d) in itertools.combinations(pairs, 2):
+        u, v = tuple(q - p for p, q in zip(a, b)), tuple(q - p for p, q in zip(c, d))
+        n = tuple((r + t - p - q) / 2 for p, q, r, t in zip(a, b, c, d))
+        dot = sum(x * y for x, y in zip(u, v))
+        if abs(dot) < 1e-6:
+            continue
+        x = (u[1] * n[2] - u[2] * n[1], u[2] * n[0] - u[0] * n[2], u[0] * n[1] - u[1] * n[0])
+        t = sum(p * q for p, q in zip(x, v)) * (1 if dot > 0 else -1)
+        s += 1 if t > 1e-6 else -1 if t < -1e-6 else 0
+    return 'Δ' if s > 0 else 'Λ' if s < 0 else ''
+
+
+def _site(name, table):
+    """A site by name, or a direction in degrees with an optional 'front' or 'back'."""
+    s = str(name).strip().lower().replace('-', ' ') if not isinstance(name, (int, float)) else str(name)
+    if s in table:
+        return table[s]
+    m = re.fullmatch(r'(-?\d+(?:\.\d+)?)(?: (front|back))?', str(name).strip().lower())
+    if not m:
+        raise ValueError(f'site {name!r}: use one of {", ".join(table) or "a direction in degrees"}, or degrees with "front" or "back"')
+    t, d = float(m.group(1)), {'front': 1, 'back': -1, None: 0}[m.group(2)]
+    return t, d, (math.cos(math.radians(t)), math.sin(math.radians(t)), 0.6 * d)
+
+
+def _default_sites(geo, ligs, isomer):
+    """Sites for the ligands that name none: chelates first, in the arrangement that papers draw."""
+    ch = [k for k, l in enumerate(ligs) if len(l['don']) == 2]
+    mono = [k for k, l in enumerate(ligs) if len(l['don']) == 1]
+    out = {}
+    if geo == 'octahedral':
+        same = len({ligs[k]['name'] for k in ch}) == 1
+        if len(ch) == 3:
+            pairs = [('up', 'right back'), ('left back', 'left front'), ('down', 'right front')] if same else \
+                    [('up', 'left back'), ('down', 'left front'), ('right back', 'right front')]
+            if not same:                                                      # the odd ligand goes to the right
+                names = [ligs[k]['name'] for k in ch]
+                ch.sort(key=lambda k: names.count(ligs[k]['name']) == 1)
+        elif len(ch) == 2:
+            pairs = [('left back', 'left front'), ('right back', 'right front')] if isomer == 'trans' else [('up', 'left back'), ('down', 'left front')]
+        else:
+            pairs = [('left back', 'left front')]
+        order = ['up', 'down', 'right back', 'right front', 'left front', 'left back']
+    elif geo == 'square planar':
+        pairs = [('up left', 'down left'), ('up right', 'down right')]
+        order = ['up right', 'down right', 'up left', 'down left']
+        if isomer == 'trans' and len(mono) == 4:
+            order = ['up left', 'down right', 'up right', 'down left']
+    elif geo == 'tetrahedral':
+        pairs, order = [('up left', 'down left'), ('right back', 'right front')], ['right back', 'right front', 'up left', 'down left']
+    elif geo == 'piano stool':
+        ring = [k for k in mono if ligs[k]['hapto']]
+        for k in ring[:1]:
+            out[k] = ['up']
+            mono.remove(k)
+        pairs, order = [('right', 'front')], ['left', 'right', 'front']
+    else:
+        pairs, order = [], list(SITES[geo])
+    for k, p in zip(ch, pairs):
+        out[k] = list(p)
+    used = {s for v in out.values() for s in v} | {s for l in ligs for s in (l['at'] or [])}
+    free = [s for s in order if s not in used]
+    for k in mono:
+        if ligs[k]['at'] is None:
+            if not free:
+                raise ValueError(f'too many ligands for a {geo} metal')
+            out[k] = [free.pop(0)]
+    return out
+
+
+def _isomer_ok(ligs, isomer):
+    """fac and mer: three equal donors mutually cis or not; trans-N, cis-N: the N donors of two equal chelates."""
+    if not isomer or isomer in ('cis', 'trans'):
+        return True
+    v = [(l['name'], l['mol'].atoms[i].el, s[2]) for l in ligs for i, s in zip(l['don'], l['sites'])]
+    dot = lambda a, b: sum(x * y for x, y in zip(a, b))
+    kinds = {}
+    for name, el, u in v:
+        kinds.setdefault((name, el), []).append(u)
+    if isomer in ('fac', 'mer'):
+        three = [u for u in kinds.values() if len(u) == 3]
+        if not three:
+            raise ValueError(f'"isomer": "{isomer}" needs three equal donors')
+        cis = all(abs(dot(a, b)) < 0.1 for a, b in itertools.combinations(three[0], 2))
+        return cis == (isomer == 'fac')
+    m = re.fullmatch(r'(cis|trans)-([A-Z][a-z]?)', isomer)
+    if not m:
+        raise ValueError('"isomer" is cis, trans, fac, mer, or for example "trans-N"')
+    two = [u for (_, el), u in kinds.items() if el == m.group(2) and len(u) == 2]
+    if not two:
+        raise ValueError(f'"isomer": "{isomer}" needs two equal ligands with a {m.group(2)} donor each')
+    return (dot(*two[0]) < -0.9) == (m.group(1) == 'trans')
+
+
+# ---------- the complex ----------
+
+def build(spec, style, rotate=0):
+    """{'metal': 'Ru', 'ox': 'II', 'geometry': 'octahedral', 'ligands': [{'lig': 'bpy', 'n': 3}], 'chirality': 'Δ'} -> Mol."""
+    bad = [k for k in spec if k not in KEYS]
+    if bad:
+        raise ValueError(f'complex: unknown key {", ".join(map(repr, bad))}; use {", ".join(sorted(KEYS))}')
+    metal, geo = str(spec.get('metal', '')), str(spec.get('geometry', '')).lower().replace('-', ' ')
+    if not re.fullmatch(r'[A-Z][a-z]?|M|\[M\]', metal):
+        raise ValueError('complex: "metal" is an element symbol, or M')
+    raw = []
+    for l in spec.get('ligands') or []:
+        l = {'lig': l} if isinstance(l, str) else dict(l)
+        bad = [k for k in l if k not in LIG_KEYS]
+        if bad or 'lig' not in l:
+            raise ValueError(f'ligand {l}: use {", ".join(sorted(LIG_KEYS))}; "lig" is required')
+        raw += [l] * int(l.get('n', 1))
+    if not raw:
+        raise ValueError('complex: "ligands" is missing or empty')
+    donors = [1 if l['lig'] in HAPTO else len(set(re.findall(r':(9\d)[\]}]', LIGANDS.get(l['lig'], l['lig'])))) for l in raw]
+    if not geo:
+        total = sum(donors)
+        geo = ('flat' if max(donors) > 2 else {2: 'linear', 3: 'trigonal planar', 6: 'octahedral'}.get(total, ''))
+        if any(l['lig'] in HAPTO for l in raw):
+            geo = 'sandwich' if len(raw) == 2 and all(l['lig'] in HAPTO for l in raw) else 'piano stool'
+        if not geo:
+            raise ValueError(f'complex: say which "geometry" the {total} donors have: {", ".join(k for k in SITES)}')
+    if geo not in SITES:
+        raise ValueError(f'complex: "geometry" is one of {", ".join(SITES)}')
+    theta = {'octahedral': 60, 'piano stool': 60, 'square pyramidal': 60}.get(geo, 90)
+    ligs = []
+    for l in raw:
+        name = l['lig']
+        if name in HAPTO:
+            m, don, kinds = _hapto(name)
+        else:
+            src = LIGANDS.get(name, name)
+            if ':9' not in src:
+                raise ValueError(f'ligand {name!r} is not in the table ({", ".join([*LIGANDS, *HAPTO])}); give a SMILES with donors numbered from 91')
+            m, don, kinds = _ligand(src, theta, style, l.get('abbreviate', ABBREVIATE.get(name, 'default, tBu')))
+        at = l.get('at')
+        ligs.append({'name': name, 'mol': m, 'don': don, 'kinds': kinds, 'at': None if at is None else at if isinstance(at, list) else [at],
+                     'raw': l, 'hapto': name in HAPTO})
+    chelates = _place(ligs, geo, spec, theta)
+    mol = _assemble(ligs, metal, spec, style, rotate)
+    hel = helicity(chelates) if geo == 'octahedral' and len(chelates) > 1 else ''
+    want = str(spec.get('chirality', '')).replace('Delta', 'Δ').replace('Lambda', 'Λ')
+    if want and want != hel:
+        raise ValueError(f'"chirality": this arrangement is {hel or "not chiral at the metal"}, not {want}')
+    mol.metal_label = hel
+    if hel and not want and len(chelates) > 1:
+        mol.notes.append(f'NOTE the complex is chiral at the metal and drawn as {hel}; say "chirality": "Δ" or "Λ" if it matters, or call it racemic')
+    return mol
+
+
+def _place(ligs, geo, spec, theta):
+    """Give every donor a site and turn each ligand onto its sites. Returns the donor vectors of the chelates."""
+    table, isomer = SITES[geo], spec.get('isomer')
+    if geo == 'flat':
+        main = max(ligs, key=lambda l: len(l['don']))
+        _turn_flat(main)
+        main['sites'] = [(math.degrees(math.atan2(main['mol'].atoms[i].y, main['mol'].atoms[i].x)), 0, (0, 0, 0)) for i in main['don']]
+        rest = [l for l in ligs if l is not main]
+        taken = [s[0] for s in main['sites']]
+        for l in rest:
+            if len(l['don']) > 1:
+                raise ValueError('a flat complex takes one pincer or macrocycle and single donors besides it')
+            if l['at'] is None:
+                t = sorted(a % 360 for a in taken)
+                gaps = [((b - a) % 360 or 360, a) for a, b in zip(t, t[1:] + t[:1])]
+                wide = max(gaps)[0]                            # of equally wide gaps the lowest: below the metal
+                g, a = min((q for q in gaps if q[0] > wide - 25), key=lambda q: math.sin(math.radians(q[1] + q[0] / 2)))
+                l['at'] = [f'{(a + g / 2 + 180) % 360 - 180:.1f}']
+            l['sites'] = [_site(l['at'][0], table)]
+            taken.append(l['sites'][0][0])
+    else:
+        auto = _default_sites(geo, ligs, isomer)
+        for k, l in enumerate(ligs):
+            names = l['at'] or auto.get(k)
+            if names is None or len(names) != len(l['don']):
+                raise ValueError(f'ligand {l["name"]}: {len(l["don"])} donor(s) need as many sites in "at"; {geo} has {", ".join(table)}')
+            l['names'] = names
+            l['sites'] = [_site(s, table) for s in names]
+        free = [l for l in ligs if len(l['don']) == 2 and l['at'] is None]
+        base = [list(l['sites']) for l in free]
+        for swap in itertools.product((0, 1), repeat=len(free)):
+            for l, s, b in zip(free, swap, base):
+                l['sites'] = b[::-1] if s else list(b)
+            if _isomer_ok(ligs, isomer):
+                break
+        else:
+            raise ValueError(f'"isomer": "{isomer}" cannot be reached with these sites; give "at" for every ligand')
+        want = str(spec.get('chirality', '')).replace('Delta', 'Δ').replace('Lambda', 'Λ')
+        pairs = [[s[2] for s in l['sites']] for l in ligs if len(l['don']) == 2]
+        if want and geo == 'octahedral' and helicity(pairs) not in ('', want) and all(l['at'] is None for l in ligs):
+            back = {v: k for k, v in table.items()}
+            other = lambda k: k.replace('left', '#').replace('right', 'left').replace('#', 'right')
+            for l in ligs:                                                    # the mirror image: left and right change places
+                l['sites'] = [table[other(back[s])] for s in l['sites']]
+    rs = []
+    for l in ligs:
+        m, don = l['mol'], l['don']
+        if len(don) == 2:
+            t1, t2 = (math.radians(s[0]) for s in l['sites'])
+            gap = abs(math.degrees(math.remainder(t2 - t1, 2 * math.pi)))
+            if abs(gap - theta) > 1:
+                _apex(m, don, gap if gap < 170 else 170)
+            a1, a2 = (math.atan2(m.atoms[i].y, m.atoms[i].x) for i in don)
+            if math.remainder(a2 - a1, 2 * math.pi) * math.remainder(t2 - t1, 2 * math.pi) < 0:
+                m.transform(lambda x, y: (-x, y), mirror=True)
+                a1 = math.pi - a1
+            m.transform(pose.rot(t1 - a1))
+            rs.append(math.hypot(m.atoms[don[0]].x, m.atoms[don[0]].y))
+    # single donors stand as far out as the chelates do; a bare halide needs less
+    r = min(1.75, max(1.35, sum(rs) / len(rs))) if rs else 1.4
+    for l in ligs:
+        m, don = l['mol'], l['don']
+        if len(don) == 1:
+            t = math.radians(l['sites'][0][0])
+            if l['hapto']:
+                if math.sin(t) < 0:
+                    m.transform(lambda x, y: (x, -y))
+                    m.front[-1] = _front_path(m, len(m.rings[0]))
+                x, y = m.atoms[don[0]].p
+                z = 1.75
+                m.transform(lambda px, py: (px - x + z * math.cos(t), py - y + z * math.sin(t)))
+                continue
+            i = don[0]
+            x, y = m.atoms[i].p
+            m.transform(pose.rot(t - math.atan2(y, x)))
+            if l['raw'].get('flip'):
+                f = pose.rot(t)
+                g = pose.rot(-t)
+                m.transform(lambda px, py: f(g(px, py)[0], -g(px, py)[1]), mirror=True)
+            k = r - math.hypot(x, y)
+            m.transform(lambda px, py: (px + k * math.cos(t), py + k * math.sin(t)))
+    return [[s[2] for s in l['sites']] for l in ligs if len(l['don']) == 2]
+
+
+def _turn_flat(l):
+    """Central donor of a pincer up; of four donors, the two that share the smallest chelate ring up."""
+    m, don = l['mol'], l['don']
+    A = m.atoms
+    if len(don) == 3:
+        far = max(itertools.combinations(don, 2), key=lambda t: math.dist(A[t[0]].p, A[t[1]].p))
+        top = [i for i in don if i not in far]
+    else:
+        top = min(itertools.combinations(don, 2), key=lambda t: (_path(m, *t), t))
+    x, y = sum(A[i].x for i in top), sum(A[i].y for i in top)
+    m.transform(pose.rot(math.pi / 2 - math.atan2(y, x) + math.radians(l['raw'].get('turn', 0))))
+    if A[don[0]].x > A[don[-1]].x + 0.1:
+        m.transform(lambda px, py: (-px, py), mirror=True)
+    if l['raw'].get('flip'):
+        m.transform(lambda px, py: (-px, py), mirror=True)
+
+
+def _assemble(ligs, metal, spec, style, rotate=0):
+    mol, parts = Mol(), []
+    for l in ligs:
+        m, n = l['mol'], len(mol.atoms)
+        mol.atoms += m.atoms
+        for b in m.bonds:
+            b.a, b.b = b.a + n, b.b + n
+            mol.bonds.append(b)
+        mol.rings += [[i + n for i in r] for r in m.rings]
+        mol.front += [[i + n for i in r] for r in m.front]
+        mol.circles += [[i + n for i in r] for r in m.circles]
+        mol.notes += m.notes
+        for a in m.atoms:
+            if a.hapto:
+                a.hapto = [i + n for i in a.hapto]
+        if l['hapto']:
+            mol.bare |= set(range(n, n + len(m.atoms)))
+        l['range'] = range(n, n + len(m.atoms))
+        l['don'] = [i + n for i in l['don']]
+        parts.append((l['range'], m.source, getattr(m, 'source_loose', None)))
+    M = Atom(metal.strip('[]') if metal != '[M]' else 'M', 0.0, 0.0)
+    M.metal = True
+    M.label = metal + (f"^{{{spec['ox']}}}" if spec.get('ox') else '')
+    mol.atoms.append(M)
+    k = len(mol.atoms) - 1
+    for l in ligs:
+        for i, s, kind in zip(l['don'], l['sites'], l['kinds']):
+            order = int(l['raw'].get('order', 1)) if l['raw'].get('order') else 1 if kind == 'X' else 9
+            b = Bond(k, i, order, {1: 'up', -1: 'down'}.get(s[1], '') if order in (1, 9) else '')
+            mol.bonds.append(b)
+    _mark_chelate_rings(mol, k)
+    if rotate:
+        mol.transform(pose.rot(math.radians(rotate)))
+    mol.aligned, mol.over, mol.drawn = 0, None, False
+    pose.unfold(mol, style)
+    _make_room(mol, ligs, style)
+    pose.declutter(mol, style)
+    for l in ligs:
+        if l['raw'].get('axis'):
+            cip.set_axis(mol, l['raw']['axis'], set(l['range']))
+    chem.add_fusion_h(mol, style)
+    chem.place_wedges(mol)
+    for rng, source, loose in parts:
+        if source:
+            _check_part(mol, set(rng), source, loose)
+    mol.source = '.'.join(p[1] for p in parts if p[1])
+    return mol
+
+
+def _make_room(mol, ligs, style):
+    """Turn a big single-donor ligand over, or move it out along its bond, while that removes clashes."""
+    cost = pose.Scene(mol, style).total()
+    for l in ligs:
+        if len(l['don']) > 1 or len(l['range']) < 4 or l['hapto'] or cost < 1:
+            continue
+        x, y = mol.atoms[l['don'][0]].p
+        t = math.atan2(y, x)
+        home = [(mol.atoms[i].p, {k: v for k, v in (mol.atoms[i].group or {}).get('xy', {}).items()}) for i in l['range']]
+        marks = [(b, b.mark) for b in mol.bonds if b.a in l['range'] and b.b in l['range']]
+
+        def put(flip, out):
+            f, g = pose.rot(t), pose.rot(-t)
+            def h(px, py):
+                u, v = g(px, py)
+                return f(u + out, -v if flip else v)
+            for i, (p, xy) in zip(l['range'], home):
+                mol.atoms[i].x, mol.atoms[i].y = h(*p)
+                if xy:
+                    mol.atoms[i].group['xy'] = {k: h(*v) for k, v in xy.items()}
+            for b, m in marks:
+                b.mark = {'up': 'down', 'down': 'up'}.get(m, m) if flip else m
+        best = (cost, False, 0.0)
+        for flip in (False, True):
+            for out in (0.0, 0.25, 0.5, 0.75, 1.0):
+                if flip and l['raw'].get('flip') is not None:
+                    continue
+                put(flip, out)
+                c = pose.Scene(mol, style).total() + 0.6 * out
+                if c < best[0] - 0.3:
+                    best = (c, flip, out)
+        put(*best[1:])
+        cost = best[0]
+
+
+def _mark_chelate_rings(mol, k):
+    """Bonds that are in a ring only through the metal: the ligand cannot turn about them."""
+    for b in mol.bonds:
+        if b.ring:
+            continue
+        seen, todo = {b.a}, [b.a]
+        while todo:
+            i = todo.pop()
+            for j, c in mol.nbrs(i):
+                if c is not b and j not in seen:
+                    seen.add(j)
+                    todo.append(j)
+        b.chelate = b.b in seen
+
+
+def _check_part(mol, atoms, source, loose):
+    """Read one ligand back from the finished drawing, without the metal."""
+    more = {j for i in atoms for j, _ in mol.nbrs(i) if mol.atoms[j].el == 'H' and not mol.atoms[j].metal}
+    keep = sorted(atoms | more)
+    at = {i: n for n, i in enumerate(keep)}
+    m = Mol()
+    m.atoms = [mol.atoms[i] for i in keep]
+    for b in mol.bonds:
+        if b.a in at and b.b in at:
+            m.bonds.append(Bond(at[b.a], at[b.b], b.order, b.mark))
+    m.source, m.source_loose = source, loose
+    chem.check(m)
+    mol.notes += [n for n in m.notes if 'E/Z' not in n]        # chelation fixes the geometry of C=N and C=C

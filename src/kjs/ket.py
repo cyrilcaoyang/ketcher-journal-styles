@@ -16,7 +16,7 @@ def mol_nodes(placed, proxy=False):
 
 
 def _add_mol(root, name, mol, dx, dy, proxy=False):
-    atoms, bonds, sgroups, at = [], [], [], {}
+    atoms, bonds, sgroups, at, faces = [], [], [], {}, {}
 
     def put(el, x, y, charge=0, iso=0, rad=0):
         a = {'label': el, 'location': [round(x + dx, 4), round(y + dy, 4), 0]}
@@ -30,7 +30,11 @@ def _add_mol(root, name, mol, dx, dy, proxy=False):
         return len(atoms) - 1
 
     for i, a in enumerate(mol.atoms):
-        if a.group:
+        if a.hapto:                               # a ring bound through its face: Ketcher's haptic bond, below
+            faces[i] = f'ag-{len(faces)}'
+        elif a.metal:
+            at[i] = put(a.el, a.x, a.y)
+        elif a.group:
             g = a.group
             ids = {}
             # Ketcher puts a contracted label at the mean of all its atoms: move the hidden ones so that the mean is
@@ -56,15 +60,33 @@ def _add_mol(root, name, mol, dx, dy, proxy=False):
         else:
             at[i] = put(re.sub(r'[*_^{}]', '', a.label) if a.label else a.el, a.x, a.y, a.charge, a.iso, a.rad)
     for b in mol.bonds:
-        d = {'type': b.order, 'atoms': [at[b.a], at[b.b]]}
+        if b.b in faces:
+            root['root']['connections'].append({'type': 'haptic', 'endpoint1': {'moleculeId': name, 'atomId': str(at[b.a])},
+                                                'endpoint2': {'moleculeId': name, 'attachmentGroupId': faces[b.b]}})
+            continue
+        pair = [at[b.a], at[b.b]]
+        if b.order == 9 and not b.mark and mol.atoms[b.a].metal:
+            pair.reverse()                        # Ketcher's dative arrow runs from the donor to the metal
+        # Ketcher draws no wedge on a dative bond: a marked one is written as a single bond, or Δ and Λ would look alike
+        d = {'type': 1 if b.order == 9 and b.mark else b.order, 'atoms': pair}
         if b.mark:
             d['stereo'] = _STEREO[b.mark]
+        if b.order == 9 and b.mark and not proxy:
+            i = b.b                                       # a valence, or Ketcher adds a hydrogen to the donor
+            atoms[at[i]]['explicitValence'] = int(sum(1 if q.order == 9 else q.order for _, q in mol.nbrs(i))) + mol.atoms[i].h
         bonds.append(d)
     node = {'type': 'molecule', 'atoms': atoms}
     if bonds:
         node['bonds'] = bonds
+    for a, b, _, i, o, o2 in mol.axes:             # a chiral axis: one wedge from the axis atom along a single ring bond
+        for d in bonds:
+            for end, up in ((o, 1), (o2, 6)):
+                if set(d['atoms']) == {at[i], at[end]} and d['type'] == 1 and not any(q.get('stereo') and at[i] in q['atoms'] for q in bonds):
+                    d['atoms'], d['stereo'] = [at[i], at[end]], up
     if sgroups:
         node['sgroups'] = sgroups
+    if faces:
+        node['attachmentGroups'] = [{'id': faces[i], 'atoms': [at[k] for k in mol.atoms[i].hapto]} for i in faces]
     root[name] = node
     root['root']['nodes'].append({'$ref': name})
 
@@ -118,5 +140,5 @@ def settings(style):
         'hashSpacing': round(style.hash * px, 2), 'hashSpacingUnit': 'px',
         'carbonExplicitly': False, 'showCharge': True, 'showValence': False,
         'showHydrogenLabels': 'Terminal and Hetero' if style.methyl == 'all' else 'Hetero',
-        'atomColoring': False, 'showStereoFlags': False, 'stereoLabelStyle': 'Off', 'aromaticCircle': False,
+        'showValenceWarnings': False, 'atomColoring': False, 'showStereoFlags': False, 'stereoLabelStyle': 'Off', 'aromaticCircle': False,
     }

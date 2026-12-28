@@ -104,11 +104,12 @@ def unfold(mol, style, rounds=3):
             return
         best = None
         for b in mol.bonds:
-            if b.ring or b.order != 1 or len(mol.nbrs(b.a)) < 2 or len(mol.nbrs(b.b)) < 2:
+            if b.ring or b.chelate or (b.order not in (1, 9) and not any(mol.atoms[i].metal for i in (b.a, b.b))) or len(mol.nbrs(b.a)) < 2 or len(mol.nbrs(b.b)) < 2:
                 continue
             i, j = b.a, b.b
             side = _side(mol, i, j)
-            if len(side) > len(mol.atoms) / 2:
+            fixed = [k for k, a in enumerate(mol.atoms) if a.metal]
+            if fixed[0] in side if fixed else len(side) > len(mol.atoms) / 2:
                 i, j = j, i
                 side = _side(mol, i, j)
             _reflect(mol, i, j, side)
@@ -198,6 +199,23 @@ def orient(mol, style):
             if best is None or score < best[0] - 1e-6:
                 best = (score, t, mirror)
     mol.transform(rot(best[1], best[2]), mirror=best[2])
+
+
+def stand_axis(mol, ax):
+    """A chiral axis upright, the ortho groups that carry a heteroatom on the right in both rings, as in BINOL drawings."""
+    from .cip import ortho
+    A = mol.atoms
+    i, j = ax.a, ax.b
+    mol.transform(rot(math.pi / 2 - math.atan2(A[j].y - A[i].y, A[j].x - A[i].x)))
+    for p, q in ((i, j), (j, i)):
+        def weight(o):
+            ring = [r for r in mol.rings if p in r and o in r][0]
+            out = [k for k, _ in mol.nbrs(o) if k not in ring]
+            return max([2 + (A[k].el != 'C' or bool(A[k].group)) - any(o in r and k in r for r in mol.rings) for k in out] or [0])
+        a, b = ortho(mol, p, q)
+        if (weight(a) - weight(b)) * (A[a].x - A[b].x) < 0:
+            side = _side(mol, q, p)
+            _reflect(mol, q, p, side)
 
 
 def _longest(mol):
@@ -309,7 +327,8 @@ def declutter(mol, style, rounds=2):
         return
     for _ in range(rounds):
         sc = Scene(mol, style)
-        cost = {i: end_cost(sc, i) for i in range(len(mol.atoms)) if len(mol.nbrs(i)) == 1}
+        cost = {i: end_cost(sc, i) for i in range(len(mol.atoms)) if len(mol.nbrs(i)) == 1
+                and not mol.atoms[mol.nbrs(i)[0][0]].metal and not mol.atoms[i].metal and not mol.atoms[i].hapto}
         bad = sorted((i for i in cost if cost[i] > 0), key=lambda i: -cost[i])
         for i in bad:
             j, bond = mol.nbrs(i)[0]

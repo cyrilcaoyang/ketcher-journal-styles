@@ -7,7 +7,7 @@ import json
 import math
 from pathlib import Path
 
-from . import chem, draw, pose, styles
+from . import chem, draw, metal, pose, styles
 from . import text as T
 from .draw import Canvas
 
@@ -31,7 +31,7 @@ def _lines(v):
     return v.split('\n') if isinstance(v, str) else [str(s) for s in v]
 
 
-MOL_KEYS = {'mol', 'id', 'label', 'rotate', 'flip', 'align', 'abbreviate', 'methyl', 'colour', 'brackets', 'layout'}
+MOL_KEYS = {'mol', 'complex', 'id', 'label', 'rotate', 'flip', 'align', 'abbreviate', 'methyl', 'brackets', 'layout', 'axis', 'cip', 'salt'}
 CELL_KEYS = MOL_KEYS | {'yield', 'ee', 'er', 'dr', 'rr', 'note'}
 
 
@@ -39,8 +39,12 @@ class Figure:
     def __init__(self, spec, base='.'):
         self.spec = json.loads(Path(spec).read_text(encoding='utf-8')) if isinstance(spec, (str, Path)) else spec
         self.base = Path(spec).parent if isinstance(spec, (str, Path)) else Path(base)
-        _known(self.spec, {'style', 'size', 'width', 'rows', 'title', 'background', 'gap'}, 'figure')
+        _known(self.spec, {'style', 'size', 'width', 'rows', 'title', 'background', 'gap', 'dative', 'source'}, 'figure')
         self.style = st = styles.get(self.spec.get('style', 'acs'), self.spec.get('size', 'print'))
+        if self.spec.get('dative'):
+            if self.spec['dative'] not in ('line', 'dash', 'arrow'):
+                raise SpecError('"dative" (bonds from a donor atom to a metal) is line, dash or arrow')
+            st.dative = self.spec['dative']
         w = self.spec.get('width', 'single')
         if isinstance(w, str) and w not in st.widths:
             raise SpecError(f"width must be one of {', '.join(st.widths)} or a number of points, not {w!r}")
@@ -69,6 +73,8 @@ class Figure:
         st = self.style
         if isinstance(d, str):
             d = {'mol': d}
+        if 'complex' in d:
+            return self.complex(d)
         src = d['mol']
         if isinstance(src, str) and src.rsplit('.', 1)[-1] in ('ket', 'mol', 'sdf', 'cdxml', 'cml'):
             p = Path(src) if Path(src).is_absolute() else self.base / src
@@ -79,7 +85,7 @@ class Figure:
             sty = copy.copy(st)
             sty.methyl = methyl
             return chem.prepare(src, sty, d.get('abbreviate', 'default'), d.get('rotate', 0), d.get('flip'),
-                                ref if d.get('align', True) else None, d.get('layout')), sty
+                                ref if d.get('align', True) else None, d.get('layout'), d.get('axis')), sty
         m, sty = make(d.get('methyl', st.methyl))
         if sty.methyl == 'all' and 'methyl' not in d:
             def crowd(q, y):
@@ -95,10 +101,38 @@ class Figure:
             self.note('two atoms lie almost on top of each other in the automatic layout: draw it in Ketcher and give the .ket or .mol file', d['mol'])
         if m.over and chem.opposite_centres(m, ref):
             self.note('a stereocentre has the opposite configuration to the structure it is laid over: is that meant?', d['mol'])
-        cv = draw.draw(m, sty)
+        cv = draw.draw(m, sty, cip=d.get('cip'))
+        if d.get('salt'):
+            self.salt(cv, d['salt'])
         for n in m.notes:
             self.note(n, d['mol'])
         return m, cv
+
+    def complex(self, d):
+        """A metal complex, from metal.py. The metal stands at (0, 0)."""
+        name = d['complex'].get('metal', '?') + ' complex' if isinstance(d['complex'], dict) else 'complex'
+        if not isinstance(d['complex'], dict) or 'mol' in d:
+            raise SpecError('"complex" is an object with metal, geometry and ligands, and replaces "mol"')
+        sty = copy.copy(self.style)
+        sty.methyl = d.get('methyl', sty.methyl)
+        m = metal.build(d['complex'], sty, d.get('rotate', 0))
+        cv = draw.draw(m, sty)
+        if d.get('salt'):
+            self.salt(cv, d['salt'])
+        for n in m.notes:
+            self.note(n, name)
+        return m, cv
+
+    def salt(self, cv, text):
+        """The corner bracket of a complex ion, with the counter-ion or the charge outside it."""
+        st = self.style
+        _, y0, x1, _ = cv.box()
+        g, a = 0.45 * st.text, 1.35 * st.bond
+        x, y = x1 + g, y0 - 0.2 * st.text
+        cv.line((x - a, y), (x, y), st.line, cap='butt')
+        cv.line((x, y - st.line / 2), (x, y + a), st.line, cap='butt')
+        runs = T.rich(str(text), st)
+        cv.text(x + 0.35 * st.text, y + T.CAP * st.text + 0.15 * st.text, runs, st.text)
 
     def note(self, text, what=''):
         level = 'NOTE' if text.startswith('NOTE') or 'is that meant?' in text else 'PROBLEM'
@@ -255,18 +289,18 @@ class Figure:
                 els.append(['mol', cv.shift(-b[0], 0), b[2] - b[0], self.caption(it), None])
             else:
                 d = {'mol': it} if isinstance(it, str) else it
-                if not isinstance(d, dict) or 'mol' not in d:
-                    raise SpecError(f'{where}, item {n + 1}: expected a SMILES, {{"mol": ...}}, "+", {{"text": ...}} or {{"arrow": ...}}, not {it!r}')
+                if not isinstance(d, dict) or not ('mol' in d or 'complex' in d):
+                    raise SpecError(f'{where}, item {n + 1}: expected a SMILES, {{"mol": ...}}, {{"complex": ...}}, "+", {{"text": ...}} or {{"arrow": ...}}, not {it!r}')
                 _known(d, CELL_KEYS, f'{where}, item {n + 1}')
                 m, cv = self.molecule(d, ref)
-                if len(m.atoms) >= 5 and (ref is None or m.aligned or len(m.atoms) > len(ref.atoms)):
+                if 'complex' not in d and len(m.atoms) >= 5 and (ref is None or m.aligned or len(m.atoms) > len(ref.atoms)):
                     ref = m
                 if d.get('brackets'):
                     self.brackets(cv, d['brackets'])
                 b = cv.box()
                 cv.shift(-b[0], -(b[1] + b[3]) / 2)
                 els.append(['mol', cv, b[2] - b[0], self.caption(d), m])
-        self.last = next((e[4] for e in reversed(els) if e[0] == 'mol' and e[4] and len(e[4].atoms) >= 5), None)
+        self.last = next((e[4] for e in reversed(els) if e[0] == 'mol' and e[4] and len(e[4].atoms) >= 5 and not any(a.metal for a in e[4].atoms)), None)
         gap = {'plus': 0.75 * st.text, 'arrow': 0.95 * st.text, 'mol': 0.95 * st.text}
         for squeeze in (1, 0.85, 0.7, 0.58):
             rows = self.flow(els, {k: v * squeeze for k, v in gap.items()})
@@ -353,10 +387,10 @@ class Figure:
         for n, c in enumerate(cells):
             c = {'mol': c} if isinstance(c, str) else c
             _known(c, CELL_KEYS, f'{where}, cell {n + 1}')
-            if 'mol' not in c:
-                raise SpecError(f'{where}, cell {n + 1}: "mol" is missing')
+            if 'mol' not in c and 'complex' not in c:
+                raise SpecError(f'{where}, cell {n + 1}: "mol" or "complex" is missing')
             m, cv = self.molecule(c, ref if d.get('align', True) else None)
-            if ref is None or (ref is self.last and not m.aligned and not made):
+            if 'complex' not in c and (ref is None or (ref is self.last and not m.aligned and not made)):
                 ref = m
             cap = self.caption(c)
             w = max([T.width(T.rich(s, st), st.text) for s in cap] or [0])

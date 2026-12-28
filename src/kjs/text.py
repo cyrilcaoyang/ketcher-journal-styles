@@ -106,8 +106,8 @@ def merge(runs):
 
 _EL = ('He|Li|Be|Ne|Na|Mg|Al|Si|Cl|Ar|Ca|Sc|Ti|Cr|Mn|Fe|Co|Ni|Cu|Zn|Ga|Ge|As|Se|Br|Kr|Rb|Sr|Zr|Nb|Mo|Ru|Rh|Pd|'
        'Ag|Cd|In|Sn|Sb|Te|Xe|Cs|Ba|La|Ce|Sm|Yb|Hf|Ta|Re|Os|Ir|Pt|Au|Hg|Tl|Pb|Bi|H|D|B|C|N|O|F|P|S|K|V|Y|W|I')
-_GRP = 'dppf|dppe|dppp|dba|cod|acac|bpy|phen|pin|cat|glyme|TMS|TES|TBS|TIPS|Boc|Cbz|Me|Et|Pr|Bu|Ph|Ac|Bz|Bn|Ts|Tf|Ms|Cy|Cp|Mes|Piv'
-_FORMULA = re.compile(rf'^[\[(]*(?:(?:[tins](?=Bu|Pr))|(?:{_GRP}|{_EL})(?:\d+(?:\.\d+)?)?|\([a-z]{{2,8}}\)\d*|[(\[]|[)\]](?:\d+)?|[·•]\d*)+(?P<ch>\d?[+\-−])?$')
+_GRP = 'Cp\ue000|dppf|dppe|dppp|dba|cod|acac|bpy|phen|pin|cat|glyme|TMS|TES|TBS|TIPS|Boc|Cbz|Me|Et|Pr|Bu|Ph|Ac|Bz|Bn|Ts|Tf|Ms|Cy|Cp|Mes|Piv'
+_FORMULA = re.compile(rf'^[\[(]*(?:(?:[tins](?=Bu|Pr))|(?:{_GRP}|{_EL})(?:\d+(?:\.\d+)?)?|\((?:\([RS]\)-)?[A-Za-z]{{2,10}}\)\d*|\(dF\(CF3\)ppy\)\d*|[(\[]|[)\]](?:\d+)?|[·•]\d*)+(?P<ch>\d?[+\-−])?$')
 _DIATOMIC = {'H2', 'D2', 'N2', 'O2', 'F2', 'Cl2', 'Br2', 'I2', 'O3', 'P4', 'S8'}
 _SPLIT = re.compile(r'(\s+|[,;/]\s*|(?<=\w)\s*→\s*|=)')
 
@@ -136,14 +136,22 @@ def _formula(tok):
     return lead + body + (f'^{{{ch.replace("-", "−")}}}' if ch else '') + tail
 
 
+_LEAD = re.compile(r'(Δ|Λ|fac|mer|cis|trans|rac|meso|syn|anti|\((?:R|S|E|Z|[RS](?:,[RS])+)\))-(?=.)')
+
+
 def _token(tok):
-    """A formula, or an adduct whose parts are tried one by one (NiBr2·diglyme)."""
+    """A formula, or an adduct whose parts are tried one by one (NiBr2·diglyme), after an italic stereo prefix."""
+    m = _LEAD.match(tok)
+    if m:                                                    # fac-Ir(ppy)3, (R)-BINAP, Δ-[Ru(bpy)3]
+        p = m.group(1)
+        p = p if p in 'ΔΛ' else re.sub('[A-Za-z]+', r'*\g<0>*', p)
+        return p + '-' + _token(tok[m.end():])
     if re.match(r'[−–+±-][A-Z(\[]', tok):                     # -H2O, +CO2
         return tok[0].replace('-', '−') + _token(tok[1:])
     out = _formula(tok)
     if out == tok and re.search('[·•]', tok):
         return '·'.join(_formula(p) for p in re.split('[·•]', tok))
-    return out
+    return re.sub(r'\(([RS])\)-', r'(*\1*)-', out)
 
 
 def _prefix(s, how):
@@ -170,11 +178,16 @@ def wording(s, style):
 def rich(s, style, formulas=True):
     """Text for one line -> runs, with formulas, tBu prefixes and house wording applied."""
     if formulas:
+        s = s.replace('Cp*', 'Cp\ue000')                       # the star of Cp* is not a mark for italics
+        s = re.sub(r'\((\d*[RS](?:,\s?\d*[RS])+)\)', lambda m: '(' + re.sub('[RS]', r'*\g<0>*', m.group(1)) + ')', s)     # (S,S)
         s = wording(s, style)
         parts = _SPLIT.split(s)
         s = ''.join(p if (k % 2 or '{' in p or '*' in p) else _token(p) for k, p in enumerate(parts))
         s = _prefix(s, style.prefix)
-    return merge(_parse(s))
+    out = merge(_parse(s))
+    for r in out:
+        r.text = r.text.replace('\ue000', '*')
+    return out
 
 
 # ---------- metrics ----------

@@ -58,6 +58,9 @@ def _molecule(doc, mol, x0, y0, u):
         at = [f'id="{k}"', f'p="{x:.2f} {y:.2f}"']
         body = ''
         L = mol.labels.get(i)
+        if a.hapto:
+            inner.append((k, a, f'p="{x:.2f} {y:.2f}"'))
+            continue
         if L:
             runs = list(L.runs)
             for r, _, _ in L.extra:
@@ -66,7 +69,9 @@ def _molecule(doc, mol, x0, y0, u):
             body = doc.text(runs, ox + L.x, oy + L.y, L.size, L.colour, side)
         if a.group or (L and a.el == 'C' and a.h == 3 and not a.label and not a.charge and not a.iso):
             at.append('NodeType="Nickname"')           # a condensed group, or Me
-            body = _group(doc, a, ox, oy, u) + body
+            body = _group(doc, a, ox, oy, u, len(mol.nbrs(i))) + body
+        elif a.metal and a.el != 'M':
+            at += [f'Element="{_z(a.el)}"', 'NumHydrogens="0"']
         elif a.label:
             at += ['NodeType="GenericNickname"', f'GenericNickname={quoteattr(a.label)}']
         else:
@@ -80,20 +85,36 @@ def _molecule(doc, mol, x0, y0, u):
                 at.append(f'Isotope="{a.iso}"')
             if a.rad:
                 at.append(f'Radical="{"Doublet" if a.rad == 1 else "Triplet"}"')
+        if a.group and len(mol.nbrs(i)) > 1:
+            at.append(f'BondOrdering="@{i}@"')
         inner.append(f'<n {" ".join(at)}>{body}</n>' if body else f'<n {" ".join(at)}/>')
+    bond_ids = [doc.id() for _ in mol.bonds]
+    for i in range(len(ids)):
+        if isinstance(inner[i], str):
+            inner[i] = inner[i].replace(f'"@{i}@"', '"' + ' '.join(str(k) for k, b in zip(bond_ids, mol.bonds) if i in (b.a, b.b)) + '"')
     for k, b in enumerate(mol.bonds):
-        at = [f'id="{doc.id()}"', f'B="{ids[b.a]}"', f'E="{ids[b.b]}"']
+        at = [f'id="{bond_ids[k]}"', f'B="{ids[b.a]}"', f'E="{ids[b.b]}"']
         if b.order in (2, 3):
             at.append(f'Order="{b.order}"')
         elif b.order == 4:
             at.append('Order="1.5"')
-        elif b.order == 9:
+        elif b.order == 9 and doc.style.dative == 'arrow':
+            at[1:] = [at[2].replace('E=', 'B='), at[1].replace('B=', 'E=')] if mol.atoms[b.a].metal else at[1:]
             at.append('Order="dative"')
+        elif b.order == 9 and doc.style.dative == 'dash' and not b.mark:
+            at.append('Display="Dash"')
         elif b.order == 10:
             at.append('Order="hydrogen" Display="Dash"')
         if b.order == 2 and k in mol.sides:
             at.append('DoublePosition="' + {0: 'Center', 1: 'Right', -1: 'Left'}[mol.sides[k]] + '"')
-        if b.mark in _DISPLAY:
+        edge = [(n, r) for r in mol.front for n in range(len(r) - 1) if {r[n], r[n + 1]} == {b.a, b.b}]
+        if edge:                                       # the bold front edge of a ring, tapered at its ends
+            n, r = edge[0]
+            how = 'Bold' if 0 < n < len(r) - 2 or b.order != 1 else 'Wedge'
+            if how == 'Wedge':
+                how += 'Begin' if (r[0] if n == 0 else r[-1]) == b.a else 'End'
+            at.append(f'Display="{how}"')
+        elif b.mark in _DISPLAY:
             at.append(f'Display="{_DISPLAY[b.mark]}"')
         elif b.mark == 'cis-trans':
             at.append('Display="Wavy"')
@@ -102,10 +123,14 @@ def _molecule(doc, mol, x0, y0, u):
         if c != '#000000':
             at.append(f'color="{doc.colour(c)}"')
         inner.append(f'<b {" ".join(at)}/>')
+    for n, t in enumerate(inner):
+        if isinstance(t, tuple):                       # the centre of a ring that is bound through its face
+            k, a, p = t
+            inner[n] = f'<n id="{k}" {p} NodeType="MultiAttachment" Attachments="{" ".join(str(ids[q]) for q in a.hapto)}"/>'
     return f'<fragment id="{doc.id()}">' + ''.join(inner) + '</fragment>'
 
 
-def _group(doc, a, ox, oy, u):
+def _group(doc, a, ox, oy, u, links=1):
     g, ids, out = a.group or {'full': {a.src: ('C', 0, 0)}, 'xy': {}, 'bonds': []}, {}, []
     for k, (el, charge, iso) in g['full'].items():
         ids[k] = doc.id()
@@ -118,12 +143,14 @@ def _group(doc, a, ox, oy, u):
         if iso:
             at.append(f'Isotope="{iso}"')
         out.append(f'<n {" ".join(at)}/>')
-    end = doc.id()
-    out.append(f'<n id="{end}" NodeType="ExternalConnectionPoint" p="{ox + a.x * u:.2f} {oy - a.y * u:.2f}"/>')
+    ends = [doc.id() for _ in range(links)]            # two for the PPh2 of a chelating phosphine: backbone and metal
+    for end in ends:
+        out.append(f'<n id="{end}" NodeType="ExternalConnectionPoint" p="{ox + a.x * u:.2f} {oy - a.y * u:.2f}"/>')
     for p, q, order in g['bonds']:
         out.append(f'<b id="{doc.id()}" B="{ids[p]}" E="{ids[q]}"' + (f' Order="{order}"' if order > 1 else '') + '/>')
-    out.append(f'<b id="{doc.id()}" B="{end}" E="{ids[a.src]}"/>')
-    return f'<fragment id="{doc.id()}">' + ''.join(out) + '</fragment>'
+    for end in ends:
+        out.append(f'<b id="{doc.id()}" B="{end}" E="{ids[a.src]}"/>')
+    return f'<fragment id="{doc.id()}" ' + (f'ConnectionOrder="{" ".join(map(str, ends))}"' if links > 1 else '') + '>' + ''.join(out) + '</fragment>'
 
 
 def document(canvas, style, w, h):

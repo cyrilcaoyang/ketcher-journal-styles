@@ -294,6 +294,12 @@
     "basis": "measured",
     "source": "measured",
     "note": "authors choose; blue and red on parts of a molecule are the most common"
+   },
+   "dative": {
+    "value": "line",
+    "basis": "measured",
+    "source": "measured",
+    "note": "Xu 2025, J. Am. Chem. Soc. (Co-N and Co-O of complex 4l are plain lines)"
    }
   },
   "angew": {
@@ -537,6 +543,12 @@
     "basis": "measured",
     "source": "measured",
     "note": "the guideline asks for schemes that still read in greyscale"
+   },
+   "dative": {
+    "value": "line",
+    "basis": "inferred",
+    "source": "measured",
+    "note": "no sigma complex drawn in the two Angew Chem Int Ed papers; Bender 2026 uses dashes only for bound alkenes"
    }
   },
   "nature": {
@@ -723,6 +735,12 @@
     "basis": "measured",
     "source": "measured",
     "note": "muted; one accent on the bond that forms"
+   },
+   "dative": {
+    "value": "line",
+    "basis": "inferred",
+    "source": "measured",
+    "note": "taken from the other families"
    }
   },
   "natchem": {
@@ -918,6 +936,12 @@
     "basis": "measured",
     "source": "measured",
     "note": "dark red and dark blue mark the two variable parts"
+   },
+   "dative": {
+    "value": "line",
+    "basis": "inferred",
+    "source": "measured",
+    "note": "taken from the other families; Soika 2025, Nat. Chem. dashes Al-N in a salen complex: \"dative\": \"dash\""
    }
   },
   "science": {
@@ -1106,6 +1130,12 @@
     },
     "basis": "measured",
     "source": "measured"
+   },
+   "dative": {
+    "value": "line",
+    "basis": "measured",
+    "source": "measured",
+    "note": "Kelch 2026, Science (Ru-N, Ir-N and Ir-C all plain, wedged or hashed)"
    }
   }
  }
