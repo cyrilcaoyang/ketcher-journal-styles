@@ -1,0 +1,47 @@
+{
+ "style": "angew",
+ "width": "double",
+ "title": "Nickel-catalysed reductive coupling of a dienoate with benzaldehyde",
+ "source": {
+  "cite": "Bender 2026, Angew Chem Int Ed",
+  "doi": "10.1002/anie.6219487",
+  "where": "Scheme 1 (top), page 2",
+  "licence": "CC BY",
+  "read": "2026-12-28",
+  "taken": "the coupling of 1a-c with benzaldehyde, its conditions, yields and ee of 2a-c",
+  "changed": "redrawn; only the new bond is coloured; complex 4 and ligand L1 are named, not drawn"
+ },
+ "rows": [
+  {
+   "scheme": [
+    {
+     "mol": "{R}N({Boc})/C=C/C=C/C(=O)OC",
+     "id": "1a–c"
+    },
+    "+",
+    {
+     "text": "PhCHO"
+    },
+    {
+     "arrow": "->",
+     "above": [
+      "**4** (10 mol%)",
+      "**L1** (10 mol%)"
+     ],
+     "below": [
+      "Et3B, THF, RT"
+     ]
+    },
+    {
+     "mol": "{Ph}[C@H:1](O)[C@@H:1](C/C=C/C(=O)OC)N({R}){Boc}",
+     "flip": "x",
+     "label": [
+      "**2a** R = H, 91%, 91% *ee*",
+      "**2b** R = Me, 84%, 91% *ee*",
+      "**2c** R = Bn, 88%, 86% *ee*"
+     ]
+    }
+   ]
+  }
+ ]
+}

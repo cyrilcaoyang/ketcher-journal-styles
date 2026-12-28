@@ -27,10 +27,12 @@ def canvas_centred(canvas):
     return getattr(canvas, 'centre', True)
 
 
-def svg(canvas, w, h, style, background=None, title=''):
+def svg(canvas, w, h, style, background=None, title='', credit=()):
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{_n(w)}pt" height="{_n(h)}pt" viewBox="0 0 {_n(w)} {_n(h)}">']
     if title:
         out.append(f'<title>{escape(title)}</title>')
+    if credit:
+        out.append(f'<desc>Source: {escape(" | ".join(credit))}</desc>')
     if background:
         out.append(f'<rect width="100%" height="100%" fill="{background}"/>')
     for q in canvas.prims:
@@ -65,7 +67,7 @@ def svg(canvas, w, h, style, background=None, title=''):
     return '\n'.join(out) + '\n</svg>\n'
 
 
-def pdf(canvas, w, h, style, background=None, title=''):
+def pdf(canvas, w, h, style, background=None, title='', credit=()):
     from reportlab.lib.colors import HexColor
     from reportlab.pdfbase import pdfmetrics
     from reportlab.pdfbase.ttfonts import TTFont
@@ -79,6 +81,8 @@ def pdf(canvas, w, h, style, background=None, title=''):
     c = Canvas(buf, pagesize=(w, h), invariant=1)
     c.setTitle(title or 'Chemical drawing')
     c.setCreator('ketcher-journal-styles')
+    if credit:
+        c.setSubject('Source: ' + ' | '.join(credit))
     if background:
         c.setFillColor(HexColor(background))
         c.rect(0, 0, w, h, stroke=0, fill=1)
@@ -150,7 +154,7 @@ def png(pdf_bytes, dpi=600, transparent=False):
     return im
 
 
-def save(canvas, path, style, width=None, dpi=600, formats=None, background=None, title=''):
+def save(canvas, path, style, width=None, dpi=600, formats=None, background=None, title='', credit=()):
     """Write path with each suffix in formats (default: the suffix of path). Returns the files written."""
     from . import cdxml, ket
     path = Path(path)
@@ -164,13 +168,13 @@ def save(canvas, path, style, width=None, dpi=600, formats=None, background=None
     for f in formats:
         p = stem.with_name(stem.name + '.' + f)
         if f == 'svg':
-            p.write_text(svg(canvas, w, h, style, background, title), encoding='utf-8')
+            p.write_text(svg(canvas, w, h, style, background, title, credit), encoding='utf-8')
         elif f == 'cdxml':
             p.write_text(cdxml.document(canvas, style, w, h), encoding='utf-8')
         elif f == 'ket':
             p.write_text(json.dumps(ket.document(canvas, style), ensure_ascii=False, indent=1), encoding='utf-8')
         else:
-            data = data or pdf(canvas, w, h, style, background, title)
+            data = data or pdf(canvas, w, h, style, background, title, credit)
             if f == 'pdf':
                 p.write_bytes(data)
             else:

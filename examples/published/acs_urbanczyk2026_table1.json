@@ -1,0 +1,45 @@
+{
+ "style": "acs",
+ "width": "single",
+ "title": "Photocatalytic cross-coupling to an allylic amine",
+ "source": {
+  "cite": "Urbańczyk 2026, Org. Lett.",
+  "doi": "10.1021/acs.orglett.5c04971",
+  "where": "Table 1, page 1953",
+  "licence": "CC BY 4.0",
+  "read": "2026-12-28",
+  "taken": "the reaction, its conditions, compound numbers and the 73% yield of entry 1",
+  "changed": "redrawn; the yield is given under the product instead of in the table; the new bond is coloured"
+ },
+ "rows": [
+  {
+   "scheme": [
+    {
+     "mol": "{Ph}/C=C/{B(OH)2}",
+     "id": "1"
+    },
+    "+",
+    {
+     "mol": "{PhthNO}C(=O)CN{Boc}",
+     "id": "2"
+    },
+    {
+     "arrow": "->",
+     "above": [
+      "4CzIPN (1 mol %)"
+     ],
+     "below": [
+      "Ph3N (10 mol %)",
+      "DMSO, blue LEDs",
+      "rt, Ar, 2 h"
+     ]
+    },
+    {
+     "mol": "{Ph}/[CH:1]=[CH:1]/[CH2:1]N{Boc}",
+     "id": "3",
+     "yield": 73
+    }
+   ]
+  }
+ ]
+}

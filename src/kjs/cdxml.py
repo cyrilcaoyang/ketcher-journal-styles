@@ -61,6 +61,9 @@ def _molecule(doc, mol, x0, y0, u):
         if a.hapto:
             inner.append((k, a, f'p="{x:.2f} {y:.2f}"'))
             continue
+        if a.cut:
+            inner.append(f'<n {" ".join(at)} NodeType="ExternalConnectionPoint" ExternalConnectionType="Wavy"/>')
+            continue
         if L:
             runs = list(L.runs)
             for r, _, _ in L.extra:

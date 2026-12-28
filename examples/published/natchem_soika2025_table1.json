@@ -1,0 +1,63 @@
+{
+ "style": "natchem",
+ "width": "double",
+ "title": "Enantioselective photocyclization with an aluminium-salen complex",
+ "source": {
+  "cite": "Soika 2025, Nat. Chem.",
+  "doi": "10.1038/s41557-025-01857-1",
+  "where": "Table 1, page 1385",
+  "licence": "CC BY 4.0",
+  "read": "2026-12-28",
+  "taken": "the reaction, conditions, catalyst Al-1 with its drawn configuration, and the dashed Al-N bonds",
+  "changed": "redrawn; only Al-1 is shown, with its groups written out; stereodescriptors are ours, read from the drawing; no grey ring fill"
+ },
+ "dative": "dash",
+ "rows": [
+  {
+   "scheme": [
+    {
+     "mol": "O=C(Nc1ccccc1)C1=CCCCC1",
+     "id": "1a"
+    },
+    {
+     "arrow": "->",
+     "above": [
+      "**Al-1** (10 mol%)",
+      "additive (1.5 equiv.)"
+     ],
+     "below": [
+      "Solvent, *T*",
+      "15 h, 400 nm"
+     ]
+    },
+    {
+     "mol": "O=C1Nc2ccccc2[C@H]2CCCC[C@H]12",
+     "label": "*trans*-**2a**",
+     "cip": true
+    },
+    "+",
+    {
+     "mol": "O=C1Nc2ccccc2[C@H]2CCCC[C@@H]12",
+     "label": "*cis*-**2a**",
+     "cip": true
+    }
+   ]
+  },
+  {
+   "grid": {
+    "cells": [
+     {
+      "complex": {
+       "metal": "Al",
+       "ligands": [
+        "CC(C)(C)c1cc(C=[N:92][C@@H]2CCCC[C@H]2[N:93]=Cc2cc(cc(c2[O:94])C(C)(C)C)C(C)(C)C)c([O:91])c(c1)C(C)(C)C",
+        "Cl"
+       ]
+      },
+      "id": "Al-1"
+     }
+    ]
+   }
+  }
+ ]
+}

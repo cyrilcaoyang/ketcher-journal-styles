@@ -1,6 +1,7 @@
 {
  "style": "acs", "width": "double",
  "title": "Proline-catalysed aldol reaction (List 2000, J. Am. Chem. Soc.)",
+ "source": {"cite": "List 2000, J. Am. Chem. Soc.", "doi": "10.1021/ja994280y", "read": "2026-12-28", "taken": "the reaction, conditions, yields and ee of six products", "changed": "our own drawing and numbering"},
  "rows": [
   {"scheme": [
     {"mol": "CC(=O)C", "label": "20 vol%"}, "+",

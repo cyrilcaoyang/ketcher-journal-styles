@@ -106,7 +106,7 @@ def merge(runs):
 
 _EL = ('He|Li|Be|Ne|Na|Mg|Al|Si|Cl|Ar|Ca|Sc|Ti|Cr|Mn|Fe|Co|Ni|Cu|Zn|Ga|Ge|As|Se|Br|Kr|Rb|Sr|Zr|Nb|Mo|Ru|Rh|Pd|'
        'Ag|Cd|In|Sn|Sb|Te|Xe|Cs|Ba|La|Ce|Sm|Yb|Hf|Ta|Re|Os|Ir|Pt|Au|Hg|Tl|Pb|Bi|H|D|B|C|N|O|F|P|S|K|V|Y|W|I')
-_GRP = 'Cp\ue000|dppf|dppe|dppp|dba|cod|acac|bpy|phen|pin|cat|glyme|TMS|TES|TBS|TIPS|Boc|Cbz|Me|Et|Pr|Bu|Ph|Ac|Bz|Bn|Ts|Tf|Ms|Cy|Cp|Mes|Piv'
+_GRP = 'Cp\ue000|[Cc]umyl|[Aa]ryl|[Aa]lkyl|dppf|dppe|dppp|dba|cod|acac|bpy|phen|pin|cat|glyme|TMS|TES|TBS|TIPS|Boc|Cbz|Me|Et|Pr|Bu|Ph|Ac|Bz|Bn|Ts|Tf|Ms|Cy|Cp|Mes|Piv'
 _FORMULA = re.compile(rf'^[\[(]*(?:(?:[tins](?=Bu|Pr))|(?:{_GRP}|{_EL})(?:\d+(?:\.\d+)?)?|\((?:\([RS]\)-)?[A-Za-z]{{2,10}}\)\d*|\(dF\(CF3\)ppy\)\d*|[(\[]|[)\]](?:\d+)?|[·•]\d*)+(?P<ch>\d?[+\-−])?$')
 _DIATOMIC = {'H2', 'D2', 'N2', 'O2', 'F2', 'Cl2', 'Br2', 'I2', 'O3', 'P4', 'S8'}
 _SPLIT = re.compile(r'(\s+|[,;/]\s*|(?<=\w)\s*→\s*|=)')
@@ -125,8 +125,10 @@ def _formula(tok):
         core = core[:-1]
     lead, tail = tok[:tok.index(core)], tok[tok.index(core) + len(core):]
     m = _FORMULA.match(core)
-    if not m or not re.match(r'[\[(]*[A-Zt-tins]', core):
+    if not m or not re.match(r'[\[(]*(?:[A-Ztins]|cumyl|aryl|alkyl)', core):
         return tok
+    if (q := re.search(r'\](\d[+\-−])$', core) or re.search(rf'^(?!(?:H|D|N|O|C|F|Cl|Br|I|S|P)\d)(?:{_EL})(\d[+\-−])$', core)):     # [Ru(bpy)3]2+, Fe2+
+        return lead + _formula(core[:q.start(1)]) + '^{' + q.group(1).replace('-', '−') + '}' + tail
     units = re.findall(rf'(?:{_GRP}|{_EL})', core)
     if len(units) == 1 and not re.search(r'[()\[\]]', core) and core not in _DIATOMIC and not m.group('ch'):
         return tok                                      # P1, C6, B3 ... are more often names than formulas
@@ -136,7 +138,7 @@ def _formula(tok):
     return lead + body + (f'^{{{ch.replace("-", "−")}}}' if ch else '') + tail
 
 
-_LEAD = re.compile(r'(Δ|Λ|fac|mer|cis|trans|rac|meso|syn|anti|\((?:R|S|E|Z|[RS](?:,[RS])+)\))-(?=.)')
+_LEAD = re.compile(r'(Δ|Λ|\*?(?:fac|mer|cis|trans|rac|meso|syn|anti)\*?|\((?:R|S|E|Z|[RS](?:,[RS])+)\))-(?=.)')
 
 
 def _token(tok):
@@ -144,6 +146,7 @@ def _token(tok):
     m = _LEAD.match(tok)
     if m:                                                    # fac-Ir(ppy)3, (R)-BINAP, Δ-[Ru(bpy)3]
         p = m.group(1)
+        p = p.strip('*')
         p = p if p in 'ΔΛ' else re.sub('[A-Za-z]+', r'*\g<0>*', p)
         return p + '-' + _token(tok[m.end():])
     if re.match(r'[−–+±-][A-Z(\[]', tok):                     # -H2O, +CO2
@@ -151,6 +154,9 @@ def _token(tok):
     out = _formula(tok)
     if out == tok and re.search('[·•]', tok):
         return '·'.join(_formula(p) for p in re.split('[·•]', tok))
+    if out == tok and '–' in tok:                            # H3B–SMe2, Ph–B(OH)2
+        parts = [_formula(p) for p in tok.split('–')]
+        out = '–'.join(parts) if parts != tok.split('–') else tok
     return re.sub(r'\(([RS])\)-', r'(*\1*)-', out)
 
 
@@ -158,7 +164,8 @@ def _prefix(s, how):
     def f(m):
         p, g = m.groups()
         return {'super': f'^{{*{p}*}}{g}', 'italic': f'*{p}*{g}', 'hyphen': f'*{p}*-{g}'}[how]
-    return re.sub(r'(?<![a-z\-*])([tins])-?(Bu|Pr)(?![a-z])', f, s)
+    s = re.sub(r'\*([tins])\*-?(Bu|Pr)(?![a-z])', r'\1\2', s)            # *t*-Bu, *t*Bu: the house form as well
+    return re.sub(r'(?<![a-z*])([tins])-?(Bu|Pr)(?![a-z])', f, s)
 
 
 def wording(s, style):
@@ -180,6 +187,8 @@ def rich(s, style, formulas=True):
     if formulas:
         s = s.replace('Cp*', 'Cp\ue000')                       # the star of Cp* is not a mark for italics
         s = re.sub(r'\((\d*[RS](?:,\s?\d*[RS])+)\)', lambda m: '(' + re.sub('[RS]', r'*\g<0>*', m.group(1)) + ')', s)     # (S,S)
+        s = re.sub(r'(?<![A-Za-z*])([tins])-(?=(?:Bu|Pr)(?![a-z]))', r'\1', s)
+        s = re.sub(r'\*(fac|mer|cis|trans|rac|meso|syn|anti|[tins])\*(?=-?[A-Z\[(])', r'\1', s)      # italics that come by themselves
         s = wording(s, style)
         parts = _SPLIT.split(s)
         s = ''.join(p if (k % 2 or '{' in p or '*' in p) else _token(p) for k, p in enumerate(parts))

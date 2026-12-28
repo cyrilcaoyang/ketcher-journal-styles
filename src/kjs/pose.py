@@ -191,6 +191,10 @@ def orient(mol, style):
                 for i, j in ((b.a, b.b), (b.b, b.a)):
                     if A[j].el == 'O' and len(mol.nbrs(j)) == 1:
                         score -= (0.22 if b.order == 2 else 0.05) * (P[j][1] - P[i][1])
+            for i, a in enumerate(A):                          # the open end of a fragment at the upper left, in every cell
+                if a.cut and mol.nbrs(i):
+                    j = mol.nbrs(i)[0][0]
+                    score += 4 * (1 - math.cos(math.atan2(P[i][1] - P[j][1], P[i][0] - P[j][0]) - math.radians(150)))
             for i, j in shared:
                 score -= 0.12 * (abs(P[i][0] - P[j][0]) < 0.1)
             if ends:                                           # the longest chain runs across the page

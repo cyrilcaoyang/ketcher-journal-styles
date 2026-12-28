@@ -1,0 +1,136 @@
+{
+ "style": "acs",
+ "width": "double",
+ "title": "Ways to show stereochemistry",
+ "rows": [
+  {
+   "grid": {
+    "align": false,
+    "columns": 4,
+    "cells": [
+     {
+      "mol": "OC(=O)[C@@H]1CCCN1",
+      "cip": true,
+      "label": "centre with its descriptor",
+      "source": {
+       "cite": "PubChem CID 145742",
+       "url": "https://pubchem.ncbi.nlm.nih.gov/compound/145742",
+       "licence": "public domain",
+       "read": "2026-12-28",
+       "taken": "L-proline"
+      }
+     },
+     {
+      "mol": "c1ccc2c(c1)ccc([P:91](c1ccccc1)c1ccccc1)c2-c1c([P:92](c2ccccc2)c2ccccc2)ccc2ccccc12",
+      "axis": "R",
+      "cip": true,
+      "label": "(R)-BINAP, chiral axis",
+      "source": [
+       {
+        "cite": "Miyashita 1980, J. Am. Chem. Soc.",
+        "doi": "10.1021/ja00547a020",
+        "read": "2026-12-28, Crossref record only",
+        "taken": "background: the paper that reported BINAP"
+       },
+       {
+        "cite": "PubChem CID 634876",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/634876",
+        "licence": "public domain",
+        "read": "2026-12-28",
+        "taken": "structure (without its hand)"
+       }
+      ]
+     },
+     {
+      "mol": "CC(C)(C)[C@H]1COC(=[N:91]1)c1cccc([n:92]1)C1=[N:93][C@H](CO1)C(C)(C)C",
+      "label": "(S,S)-*t*Bu-pybox, as it binds",
+      "source": {
+       "cite": "Kelch 2026, Science",
+       "doi": "10.1126/science.aeb5832",
+       "read": "2026-12-28",
+       "taken": "the ligand scaffold, Fig. 1D",
+       "where": "Fig. 1, D and F, page 189"
+      }
+     },
+     {
+      "mol": "C[C:8](O)c1ccccc1",
+      "label": "wavy bond: both epimers",
+      "source": {
+       "cite": "PubChem CID 7409",
+       "url": "https://pubchem.ncbi.nlm.nih.gov/compound/7409",
+       "licence": "public domain",
+       "read": "2026-12-28",
+       "taken": "1-phenylethanol"
+      }
+     },
+     {
+      "complex": {
+       "metal": "Ru",
+       "ligands": [
+        {
+         "lig": "bpy",
+         "n": 3
+        }
+       ],
+       "chirality": "Δ"
+      },
+      "salt": "2+",
+      "label": "Δ-[Ru(bpy)3]2+",
+      "source": {
+       "cite": "PubChem CID 65240",
+       "url": "https://pubchem.ncbi.nlm.nih.gov/compound/65240",
+       "licence": "public domain",
+       "read": "2026-12-28",
+       "taken": "composition; both enantiomers drawn by the program"
+      }
+     },
+     {
+      "complex": {
+       "metal": "Ru",
+       "ligands": [
+        {
+         "lig": "bpy",
+         "n": 3
+        }
+       ],
+       "chirality": "Λ"
+      },
+      "salt": "2+",
+      "label": "Λ-[Ru(bpy)3]2+",
+      "source": {
+       "cite": "PubChem CID 65240",
+       "url": "https://pubchem.ncbi.nlm.nih.gov/compound/65240",
+       "licence": "public domain",
+       "read": "2026-12-28",
+       "taken": "composition; both enantiomers drawn by the program"
+      }
+     },
+     {
+      "mol": "O=C1Nc2ccccc2[C@H]2CCCC[C@H]12",
+      "cip": true,
+      "label": "*trans* ring fusion",
+      "source": {
+       "cite": "Soika 2025, Nat. Chem.",
+       "doi": "10.1038/s41557-025-01857-1",
+       "read": "2026-12-28",
+       "taken": "trans-2a, Table 1",
+       "where": "Table 1, page 1385",
+       "licence": "CC BY 4.0"
+      }
+     },
+     {
+      "mol": "CC(C)[C@@H]1CC[C@@H](C)C[C@H]1O",
+      "label": "(–)-menthol",
+      "source": {
+       "cite": "PubChem CID 16666",
+       "url": "https://pubchem.ncbi.nlm.nih.gov/compound/16666",
+       "licence": "public domain",
+       "read": "2026-12-28",
+       "taken": "(-)-menthol"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

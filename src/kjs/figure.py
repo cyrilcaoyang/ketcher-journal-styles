@@ -5,6 +5,7 @@ See AGENTS.md for the spec. Everything is in points, y down; every text size and
 import copy
 import json
 import math
+import re
 from pathlib import Path
 
 from . import chem, draw, metal, pose, styles
@@ -31,7 +32,43 @@ def _lines(v):
     return v.split('\n') if isinstance(v, str) else [str(s) for s in v]
 
 
-MOL_KEYS = {'mol', 'complex', 'id', 'label', 'rotate', 'flip', 'align', 'abbreviate', 'methyl', 'brackets', 'layout', 'axis', 'cip', 'salt'}
+SOURCE_KEYS = {'cite', 'doi', 'url', 'where', 'licence', 'read', 'taken', 'changed'}
+
+
+def sources(spec):
+    """Every source named in a figure: [(what it covers, source)], the whole figure first, then single compounds."""
+    out = []
+
+    def add(what, src):
+        for q in src if isinstance(src, list) else [src]:
+            if not isinstance(q, dict):
+                raise SpecError(f'"source" is an object with {", ".join(sorted(SOURCE_KEYS))}, or a list of them, not {q!r}')
+            _known(q, SOURCE_KEYS, 'source')
+            if not q.get('cite') or not (q.get('doi') or q.get('url')):
+                raise SpecError('a source needs "cite" (first author, year, journal abbreviation) and "doi" or "url"')
+            out.append((what, q))
+
+    def walk(d):
+        for v in d.values() if isinstance(d, dict) else d:
+            if isinstance(v, dict) and v.get('source') and ('mol' in v or 'complex' in v):
+                name = v.get('id') or v.get('label') or v.get('mol') or v['complex'].get('metal')
+                add(str(name if not isinstance(name, list) else name[0]), v['source'])
+            if isinstance(v, (dict, list)):
+                walk(v)
+    if spec.get('source'):
+        add('figure', spec['source'])
+    walk({k: v for k, v in spec.items() if k == 'rows'})
+    return out
+
+
+def credit(spec):
+    """One line per source, written into the SVG and PDF."""
+    return ['; '.join([(f'{what}: ' if what != 'figure' else '') + q['cite'] + (f', {q["where"]}' if q.get('where') else ''),
+                       'https://doi.org/' + q['doi'] if q.get('doi') else q['url']] + ([q['licence']] if q.get('licence') else []))
+            for what, q in sources(spec)]
+
+
+MOL_KEYS = {'mol', 'source', 'complex', 'id', 'label', 'rotate', 'flip', 'align', 'abbreviate', 'methyl', 'brackets', 'layout', 'axis', 'cip', 'salt'}
 CELL_KEYS = MOL_KEYS | {'yield', 'ee', 'er', 'dr', 'rr', 'note'}
 
 
@@ -40,6 +77,7 @@ class Figure:
         self.spec = json.loads(Path(spec).read_text(encoding='utf-8')) if isinstance(spec, (str, Path)) else spec
         self.base = Path(spec).parent if isinstance(spec, (str, Path)) else Path(base)
         _known(self.spec, {'style', 'size', 'width', 'rows', 'title', 'background', 'gap', 'dative', 'source'}, 'figure')
+        self.credit = credit(self.spec)
         self.style = st = styles.get(self.spec.get('style', 'acs'), self.spec.get('size', 'print'))
         if self.spec.get('dative'):
             if self.spec['dative'] not in ('line', 'dash', 'arrow'):
@@ -81,9 +119,16 @@ class Figure:
             if not p.exists():
                 raise SpecError(f'no such structure file: {p}')
             src = str(p)
+        bite = isinstance(src, str) and len(set(re.findall(r':(9\d)[\]}]', src))) > 1
+
+        if isinstance(src, str) and re.search(r'(?<![\[\w])\*', re.sub(r'\{[^}]*\}', '', src)):
+            ref = None                                       # fragments line up by their open end, not by the last product
+
         def make(methyl):
             sty = copy.copy(st)
             sty.methyl = methyl
+            if bite:
+                return metal.free_ligand(src, sty, d.get('axis'), d.get('abbreviate', 'default'), d.get('rotate', 0), d.get('flip')), sty
             return chem.prepare(src, sty, d.get('abbreviate', 'default'), d.get('rotate', 0), d.get('flip'),
                                 ref if d.get('align', True) else None, d.get('layout'), d.get('axis')), sty
         m, sty = make(d.get('methyl', st.methyl))
@@ -593,8 +638,10 @@ def render(spec, path, dpi=600, formats=None, style=None, base='.'):
     """Draw a spec and write it. Returns (files, (width, height) in points, notes)."""
     from . import output
     if style:
-        spec = {**(json.loads(Path(spec).read_text(encoding='utf-8')) if isinstance(spec, (str, Path)) else spec), 'style': style}
+        if isinstance(spec, (str, Path)):                    # structure files are named relative to the figure's own folder
+            base, spec = Path(spec).parent, json.loads(Path(spec).read_text(encoding='utf-8'))
+        spec = {**spec, 'style': style}
     fig = Figure(spec, base)
     cv = fig.build()
-    files, size = output.save(cv, path, fig.style, fig.page, dpi, formats, fig.spec.get('background'), fig.spec.get('title', ''))
+    files, size = output.save(cv, path, fig.style, fig.page, dpi, formats, fig.spec.get('background'), fig.spec.get('title', ''), fig.credit)
     return files, size, fig.notes

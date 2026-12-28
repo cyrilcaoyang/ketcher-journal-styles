@@ -11,7 +11,7 @@ from kjs import chem, cli, draw, figure, ket, output, pose, styles
 from kjs import text as T
 
 ROOT = Path(__file__).parent.parent
-EXAMPLES = sorted((ROOT / 'examples').glob('*.json'))
+EXAMPLES = sorted((ROOT / 'examples').glob('**/*.json'))
 STYLES = styles.names()
 MOLS = {
     'penicillin G': 'CC1([C@@H](N2[C@H](S1)[C@@H](C2=O)NC(=O)CC3=CC=CC=C3)C(=O)O)C',
@@ -179,3 +179,9 @@ def test_command_line(tmp_path, capsys):
     assert cli.main(['check', str(ROOT / 'examples' / 'panels.json'), '-s', 'science']) == 0
     assert cli.main(['ketcher-settings', 'nature']) == 0
     assert '"bondLength": 40' in capsys.readouterr().out
+
+
+def test_another_style_keeps_the_folder_of_the_figure(tmp_path):
+    """structures/morphine.mol is found when the style is changed on the way."""
+    files, _, _ = figure.render(ROOT / 'examples/natural_products.json', tmp_path / 'x.svg', style='nature')
+    assert files[0].exists()

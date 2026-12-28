@@ -1,0 +1,96 @@
+{
+ "style": "science",
+ "width": "double",
+ "title": "Photocatalyst families and a charge-transfer pybox ligand",
+ "source": {
+  "cite": "Kelch 2026, Science",
+  "doi": "10.1126/science.aeb5832",
+  "where": "Fig. 1, C, D and F, page 189",
+  "licence": "not open access: nothing is copied, the compounds are drawn anew",
+  "read": "2026-12-28",
+  "taken": "which compounds are shown, the two reactions, their conditions and yields, and how the complexes are drawn",
+  "changed": "our own drawing and layout; no excited states, no colour for charge transfer"
+ },
+ "rows": [
+  {
+   "panel": "A",
+   "title": "A charge-transfer photocatalyst and a chiral pybox complex"
+  },
+  {
+   "grid": {
+    "align": false,
+    "columns": 2,
+    "cells": [
+     {
+      "complex": {
+       "metal": "Ru",
+       "ox": "II",
+       "ligands": [
+        {
+         "lig": "bpy",
+         "n": 3
+        }
+       ],
+       "chirality": "Λ"
+      },
+      "salt": "(PF6)2",
+      "label": "[Ru(bpy)3](PF6)2"
+     },
+     {
+      "complex": {
+       "metal": "M",
+       "ligands": [
+        "CC(C)(C)[C@H]1COC(=[N:91]1)c1cc(cc([n:92]1)C1=[N:93][C@H](CO1)C(C)(C)C)-n1c2ccccc2c2ccccc12"
+       ]
+      },
+      "label": "Cz-*t*Bu-pybox + Lewis acid"
+     }
+    ]
+   }
+  },
+  {
+   "panel": "B",
+   "title": "Two-step synthesis of the ligand"
+  },
+  {
+   "scheme": [
+    {
+     "mol": "COC(=O)c1cc(Cl)cc(n1)C(=O)OC",
+     "id": "1",
+     "flip": "y"
+    },
+    {
+     "arrow": "->",
+     "above": [
+      "1) (*S*)-*tert*-leucinol",
+      "130 °C, 3 h, neat"
+     ],
+     "below": [
+      "2) DAST, CH2Cl2",
+      "−78 °C to rt, 16 h"
+     ]
+    },
+    {
+     "mol": "CC(C)(C)[C@H]1COC(=[N:91]1)c1cc(Cl)cc([n:92]1)C1=[N:93][C@H](CO1)C(C)(C)C",
+     "id": "2",
+     "yield": 72
+    },
+    {
+     "arrow": "->",
+     "above": [
+      "carbazole (5 equiv)",
+      "K3PO4 (5 equiv)"
+     ],
+     "below": [
+      "DMSO, 80 °C, 21 h"
+     ]
+    },
+    {
+     "mol": "CC(C)(C)[C@H]1COC(=[N:91]1)c1cc(cc([n:92]1)C1=[N:93][C@H](CO1)C(C)(C)C)-[n:1]1[c:1]2[cH:1][cH:1][cH:1][cH:1][c:1]2[c:1]2[cH:1][cH:1][cH:1][cH:1][c:1]12",
+     "id": "L1",
+     "yield": 78
+    }
+   ]
+  }
+ ]
+}

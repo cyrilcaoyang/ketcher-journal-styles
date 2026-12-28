@@ -29,6 +29,11 @@ class Atom:
     def p(self):
         return self.x, self.y
 
+    @property
+    def cut(self):
+        """The open end of a fragment ('*' in SMILES)."""
+        return self.el == '*' and not self.label and not self.group and not self.hapto
+
 
 class Bond:
     __slots__ = ('a', 'b', 'order', 'mark', 'ring', 'chelate', 'plain')
@@ -218,7 +223,8 @@ def load(source, abbreviate='default', layout=None, smart=False, metal=False):
     m.dearomatize()
     out = Mol()
     proxy = m.clone()                         # labels stand in as odd elements, so that R groups can be checked too
-    for i, t in labels.items():
+    cuts = {a.index(): '*' for a in m.iterateAtoms() if a.symbol() == '*' and a.index() not in labels}
+    for i, t in {**labels, **cuts}.items():
         proxy.getAtom(i).resetAtom('U')
         proxy.getAtom(i).setIsotope(proxy_isotope(t))
         proxy.getAtom(i).setImplicitHCount(0)
@@ -307,6 +313,9 @@ def _read(out, m, full, groups, labels, maps):
                 q.h = a.countImplicitHydrogens()
             except IndigoException:
                 q.label = q.el
+        if q.el == '*' and q.src not in labels and q.src not in named:      # a cut bond: the rest of the molecule is not shown
+            q.h, q.label = 0, None
+            continue
         if q.rad == 0 and q.src not in labels and q.src not in named and a.radicalElectrons() and q.map < 91:
             q.rad = min(a.radicalElectrons(), 2)
         if q.rad and q.el == 'C':

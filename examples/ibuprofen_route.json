@@ -1,6 +1,7 @@
 {
  "style": "acs", "width": "double",
  "title": "Three-step route to ibuprofen (Elango 1991, US Patent 4,981,995)",
+ "source": {"cite": "Elango 1991, US Patent 4,981,995", "url": "https://patents.google.com/patent/US4981995A", "read": "2026-12-28", "licence": "patent text", "taken": "the three steps and their conditions", "changed": "our own drawing"},
  "rows": [
   {"scheme": [
     {"mol": "CC(C)Cc1ccccc1", "id": "1"},

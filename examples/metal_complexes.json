@@ -1,0 +1,228 @@
+{
+ "style": "acs",
+ "width": "double",
+ "title": "Metal complexes, each with the paper that reported it",
+ "rows": [
+  {
+   "grid": {
+    "align": false,
+    "columns": 4,
+    "cells": [
+     {
+      "complex": {
+       "metal": "Ru",
+       "geometry": "square pyramidal",
+       "ligands": [
+        {
+         "lig": "SIMes",
+         "at": "up"
+        },
+        {
+         "lig": "PCy3",
+         "at": "-90"
+        },
+        {
+         "lig": "Cl",
+         "at": "left back"
+        },
+        {
+         "lig": "Cl",
+         "at": "left front"
+        },
+        {
+         "lig": "[CH:91]c1ccccc1",
+         "order": 2,
+         "at": "0"
+        }
+       ]
+      },
+      "label": "Grubbs II",
+      "source": [
+       {
+        "cite": "Scholl 1999, Org. Lett.",
+        "doi": "10.1021/ol990909q",
+        "read": "2026-12-28",
+        "taken": "the compound; the publication names the ligand and the parent complex",
+        "where": "complex 9a, page 953"
+       },
+       {
+        "cite": "PubChem CID 11147261",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/11147261",
+        "licence": "public domain",
+        "read": "2026-12-28",
+        "taken": "composition"
+       }
+      ]
+     },
+     {
+      "complex": {
+       "metal": "Pd",
+       "geometry": "square planar",
+       "ligands": [
+        {
+         "lig": "IPr",
+         "at": "up"
+        },
+        {
+         "lig": "c1cc(Cl)c[n:91]c1",
+         "at": "down"
+        },
+        {
+         "lig": "Cl",
+         "at": "left"
+        },
+        {
+         "lig": "Cl",
+         "at": "right"
+        }
+       ]
+      },
+      "label": "PEPPSI-IPr",
+      "source": {
+       "cite": "O'Brien 2006, Chemistry A European J",
+       "doi": "10.1002/chem.200600251",
+       "read": "2026-12-28",
+       "taken": "the compound",
+       "where": "complex 4, Scheme 1, page 4744"
+      }
+     },
+     {
+      "complex": {
+       "metal": "Mn",
+       "ligands": [
+        "CC(C)(C)c1cc(C=[N:92][C@@H]2CCCC[C@H]2[N:93]=Cc2cc(cc(c2[O:94])C(C)(C)C)C(C)(C)C)c([O:91])c(c1)C(C)(C)C",
+        "Cl"
+       ]
+      },
+      "label": "Jacobsen’s catalyst (*R*,*R*)",
+      "source": {
+       "cite": "Jacobsen 1991, J. Am. Chem. Soc.",
+       "doi": "10.1021/ja00018a068",
+       "read": "2026-12-28",
+       "taken": "the compound; the (R,R) hand is our choice of the two reported",
+       "where": "complex 5, page 7063"
+      }
+     },
+     {
+      "complex": {
+       "metal": "Ir",
+       "ligands": [
+        {
+         "lig": "dF(CF3)ppy",
+         "n": 2
+        },
+        "dtbbpy"
+       ],
+       "isomer": "trans-N",
+       "chirality": "Δ"
+      },
+      "salt": "PF6",
+      "label": "[Ir(dF(CF3)ppy)2(dtbbpy)]PF6",
+      "source": {
+       "cite": "Lowry 2005, Chem. Mater.",
+       "doi": "10.1021/cm051312+",
+       "read": "2026-12-28",
+       "taken": "the compound, with the pyridine nitrogens trans; the Δ hand is our choice, the salt is racemic",
+       "where": "complex 1, Figure 1, page 5713"
+      }
+     },
+     {
+      "complex": {
+       "metal": "Pt",
+       "geometry": "square planar",
+       "ligands": [
+        "NH3",
+        "NH3",
+        "Cl",
+        "Cl"
+       ]
+      },
+      "label": "cisplatin",
+      "source": [
+       {
+        "cite": "Rosenberg 1969, Nature",
+        "doi": "10.1038/222385a0",
+        "read": "2026-12-28, Crossref record only",
+        "taken": "background; the structure is from PubChem"
+       },
+       {
+        "cite": "PubChem CID 5702198",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/5702198",
+        "licence": "public domain",
+        "read": "2026-12-28",
+        "taken": "structure"
+       }
+      ]
+     },
+     {
+      "complex": {
+       "metal": "Fe",
+       "ligands": [
+        "Cp",
+        "Cp"
+       ]
+      },
+      "label": "ferrocene",
+      "source": [
+       {
+        "cite": "Wilkinson 1952, J. Am. Chem. Soc.",
+        "doi": "10.1021/ja01128a527",
+        "read": "2026-12-28, Crossref record only",
+        "taken": "background: the paper that proposed the sandwich structure"
+       },
+       {
+        "cite": "PubChem CID 7611",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/7611",
+        "licence": "public domain",
+        "read": "2026-12-28",
+        "taken": "composition"
+       }
+      ]
+     },
+     {
+      "complex": {
+       "metal": "Ir",
+       "ligands": [
+        {
+         "lig": "ppy",
+         "n": 3
+        }
+       ],
+       "isomer": "fac",
+       "chirality": "Λ"
+      },
+      "label": "*fac*-Ir(ppy)3",
+      "source": {
+       "cite": "PubChem CID 45358635",
+       "url": "https://pubchem.ncbi.nlm.nih.gov/compound/45358635",
+       "licence": "public domain",
+       "read": "2026-12-28",
+       "taken": "composition; the fac isomer is our choice"
+      }
+     },
+     {
+      "complex": {
+       "metal": "Pd",
+       "geometry": "square planar",
+       "ligands": [
+        {
+         "lig": "BINAP",
+         "axis": "R"
+        },
+        "Cl",
+        "Cl"
+       ]
+      },
+      "label": "[PdCl2((R)-BINAP)]",
+      "source": {
+       "cite": "Miyashita 1980, J. Am. Chem. Soc.",
+       "doi": "10.1021/ja00547a020",
+       "read": "2026-12-28, Crossref record only",
+       "taken": "background: the paper that reported BINAP; the palladium complex is our illustration"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

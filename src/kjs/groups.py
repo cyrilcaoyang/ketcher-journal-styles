@@ -41,6 +41,6 @@ GROUPS = {
     'TBS': ('*[Si](C)(C)C(C)(C)C', 'TBS', 'TBS', '', 1), 'TIPS': ('*[Si](C(C)C)(C(C)C)C(C)C', 'TIPS', 'TIPS', '', 1),
     'TBDPS': ('*[Si](c1ccccc1)(c1ccccc1)C(C)(C)C', 'TBDPS', 'TBDPS', '', 1),
     # carbon groups that are usually drawn; ask for them by name
-    'Ph': ('*c1ccccc1', 'Ph', 'Ph', '', 0), 'tBu': ('*C(C)(C)C', 'tBu', 'tBu', '', 0), 'iPr': ('*C(C)C', 'iPr', 'iPr', '', 0),
+    'Ph': ('*c1ccccc1', 'Ph', 'Ph', '', 0), 'tBu': ('*C(C)(C)C', 'tBu', 'tBu', '', 1), 'iPr': ('*C(C)C', 'iPr', 'iPr', '', 0),
     'Et': ('*CC', 'Et', 'Et', '', 0), 'nBu': ('*CCCC', 'nBu', 'nBu', '', 0), 'Cy': ('*C1CCCCC1', 'Cy', 'Cy', '', 0),
 }

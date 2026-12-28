@@ -32,6 +32,8 @@ def _add_mol(root, name, mol, dx, dy, proxy=False):
     for i, a in enumerate(mol.atoms):
         if a.hapto:                               # a ring bound through its face: Ketcher's haptic bond, below
             faces[i] = f'ag-{len(faces)}'
+        elif a.cut and not proxy:
+            continue                              # Ketcher marks the atom that is left with an attachment point
         elif a.metal:
             at[i] = put(a.el, a.x, a.y)
         elif a.group:
@@ -51,8 +53,8 @@ def _add_mol(root, name, mol, dx, dy, proxy=False):
                 bonds.append({'type': order, 'atoms': [ids[p], ids[q]]})
             sgroups.append({'type': 'SUP', 'atoms': sorted(ids.values()), 'name': g['name'], 'expanded': False,
                             'id': len(sgroups), 'attachmentPoints': [{'attachmentAtom': ids[a.src]}]})
-        elif a.label and proxy:
-            at[i] = put('U', a.x, a.y, 0, proxy_isotope(a.label))
+        elif (a.label or a.cut) and proxy:
+            at[i] = put('U', a.x, a.y, 0, proxy_isotope(a.label or '*'))
         elif a.label and re.fullmatch(r"R\^?\{?(\d{1,2})\}?", a.label):
             k = int(re.sub(r'\D', '', a.label))
             atoms.append({'type': 'rg-label', 'location': [round(a.x + dx, 4), round(a.y + dy, 4), 0], '$refs': [f'rg-{k}']})
@@ -63,6 +65,9 @@ def _add_mol(root, name, mol, dx, dy, proxy=False):
         if b.b in faces:
             root['root']['connections'].append({'type': 'haptic', 'endpoint1': {'moleculeId': name, 'atomId': str(at[b.a])},
                                                 'endpoint2': {'moleculeId': name, 'attachmentGroupId': faces[b.b]}})
+            continue
+        if b.b not in at or b.a not in at:
+            atoms[at[b.a if b.a in at else b.b]]['attachmentPoints'] = 1
             continue
         pair = [at[b.a], at[b.b]]
         if b.order == 9 and not b.mark and mol.atoms[b.a].metal:

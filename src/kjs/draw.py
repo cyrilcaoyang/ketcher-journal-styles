@@ -196,7 +196,7 @@ def _charge(q):
 
 def _visible(mol, i, style, opts):
     a = mol.atoms[i]
-    if a.hapto:
+    if a.hapto or a.cut:
         return False
     nb = mol.nbrs(i)
     if a.el != 'C' or a.label or a.group or a.charge or a.iso or a.rad or not nb:
@@ -485,6 +485,19 @@ def draw(mol, style, **opts):
             cv.line(at(ca), at(L - cb), lw, col, 'butt', (1.6 * lw, 1.6 * lw))
             if b.order == 4:
                 cv.line(at(ca), at(L - cb), lw, col)
+    for i, a in enumerate(mol.atoms):
+        if a.cut and mol.nbrs(i):                # a wavy line across the end of a cut bond
+            x0, y0 = P[mol.nbrs(i)[0][0]]
+            x1, y1 = P[i]
+            L = math.dist((x0, y0), (x1, y1)) or 1
+            d, n = ((x1 - x0) / L, (y1 - y0) / L), (-(y1 - y0) / L, (x1 - x0) / L)
+            at = lambda t, o=0.0: (x1 + n[0] * t + d[0] * o, y1 + n[1] * t + d[1] * o)
+            m, half = 6, 0.42 * u
+            step, sg = 2 * half / m, []
+            for q in range(m):
+                t, o = -half + q * step, (1 if q % 2 else -1) * 0.09 * u
+                sg.append((at(t + step * 0.35, o), at(t + step * 0.65, o), at(t + step)))
+            cv.curve(at(-half), sg, '#000000', lw)
     for path in mol.front:
         cv.poly(_ribbon([P[i] for i in path], lw / 2, style.bold / 2))
     for r in mol.circles:                        # an aromatic ring seen from the side: an ellipse

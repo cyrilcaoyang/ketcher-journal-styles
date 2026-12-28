@@ -382,6 +382,27 @@ def build(spec, style, rotate=0):
     return mol
 
 
+def free_ligand(source, style, axis=None, abbreviate='default', rotate=0, flip=None):
+    """A ligand without its metal, but turned as it binds: the donors numbered from 91 point to the same spot."""
+    n = len(set(re.findall(r':(9\d)[\]}]', source)))
+    raw = {'lig': source, 'abbreviate': abbreviate, **({'axis': axis} if axis else {}), **({'flip': True} if flip else {})}
+    m = build({'metal': 'M', 'geometry': 'flat' if n > 2 else 'square planar', 'ligands': [raw]}, style, rotate)
+    k = next(i for i, a in enumerate(m.atoms) if a.metal)
+    for i, b in m.nbrs(k):
+        m.atoms[i].h += b.order == 1                        # O-M is O-H again
+    m.bonds = [b for b in m.bonds if k not in (b.a, b.b)]
+    for b in m.bonds:                                       # the metal is the last atom but for added hydrogens
+        b.a, b.b = b.a - (b.a > k), b.b - (b.b > k)
+    drop = lambda r: [i - (i > k) for i in r]
+    m.rings = [drop(r) for r in m.rings if k not in r]
+    m.front, m.circles = [drop(r) for r in m.front], [drop(r) for r in m.circles]
+    m.axes = [type(q)(*[v - (v > k) if isinstance(v, int) else v for v in q]) if isinstance(q, tuple) and hasattr(q, '_fields') else q for q in m.axes]
+    del m.atoms[k]
+    for b in m.bonds:
+        b.chelate = False
+    return m
+
+
 def _place(ligs, geo, spec, theta):
     """Give every donor a site and turn each ligand onto its sites. Returns the donor vectors of the chelates."""
     table, isomer = SITES[geo], spec.get('isomer')

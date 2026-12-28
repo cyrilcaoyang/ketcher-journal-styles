@@ -1,0 +1,218 @@
+"""Metal complexes, chiral axes, descriptors and the stated sources of the examples."""
+import json
+import math
+from pathlib import Path
+
+import pytest
+
+from kjs import chem, cip, draw, figure, ket, metal, output, styles
+from kjs import text as T
+
+ROOT = Path(__file__).parent.parent
+EXAMPLES = sorted((ROOT / 'examples').glob('**/*.json'))
+STYLES = styles.names()
+SALEN = 'CC(C)(C)c1cc(C=[N:92][C@@H]2CCCC[C@H]2[N:93]=Cc2cc(cc(c2[O:94])C(C)(C)C)C(C)(C)C)c([O:91])c(c1)C(C)(C)C'
+PYBOX = 'CC(C)(C)[C@H]1COC(=[N:91]1)c1cccc([n:92]1)C1=[N:93][C@H](CO1)C(C)(C)C'
+COMPLEXES = {
+    'Ru(bpy)3': {'metal': 'Ru', 'ox': 'II', 'ligands': [{'lig': 'bpy', 'n': 3}], 'chirality': 'Δ'},
+    'Ir(ppy)3': {'metal': 'Ir', 'ligands': [{'lig': 'ppy', 'n': 3}], 'isomer': 'fac', 'chirality': 'Λ'},
+    'Ir photocatalyst': {'metal': 'Ir', 'ligands': [{'lig': 'dF(CF3)ppy', 'n': 2}, 'dtbbpy'], 'isomer': 'trans-N', 'chirality': 'Δ'},
+    'NiBr2(dtbbpy)': {'metal': 'Ni', 'geometry': 'tetrahedral', 'ligands': ['dtbbpy', 'Br', 'Br']},
+    'BINAP-Pd': {'metal': 'Pd', 'geometry': 'square planar', 'ligands': [{'lig': 'BINAP', 'axis': 'R'}, 'Cl', 'Cl']},
+    'pybox': {'metal': 'M', 'ligands': [PYBOX]}, 'salen': {'metal': 'Al', 'ligands': [SALEN, 'Cl']},
+    'Cp*Ir': {'metal': 'Ir', 'ligands': ['Cp*', 'bpy', 'Cl']}, 'ferrocene': {'metal': 'Fe', 'ligands': ['Cp', 'Cp']},
+    'cymene': {'metal': 'Ru', 'ligands': ['p-cymene', 'Cl', 'Cl', 'PPh3']},
+    'Grubbs II': {'metal': 'Ru', 'geometry': 'square pyramidal', 'ligands': [
+        {'lig': 'SIMes', 'at': 'up'}, {'lig': 'PCy3', 'at': '-90'}, {'lig': 'Cl', 'at': 'left back'}, {'lig': 'Cl', 'at': 'left front'},
+        {'lig': '[CH:91]c1ccccc1', 'order': 2, 'at': '0'}]},
+}
+AXES = {
+    'BINOL': 'Oc1ccc2ccccc2c1-c1c(O)ccc2ccccc12', 'NOBIN': 'Nc1ccc2ccccc2c1-c1c(O)ccc2ccccc12',
+    'BINAP': 'c1ccc2c(c1)ccc(P(c1ccccc1)c1ccccc1)c2-c1c(P(c2ccccc2)c2ccccc2)ccc2ccccc12',
+    'MOP': 'COc1ccc2ccccc2c1-c1c(P(c2ccccc2)c2ccccc2)ccc2ccccc12', 'biphenyl': 'Cc1cccc(O)c1-c1c(C)cccc1OC',
+    'SEGPHOS': 'c1ccc(cc1)P(c1ccccc1)c1ccc2OCOc2c1-c1c(ccc2OCOc12)P(c1ccccc1)c1ccccc1',
+    'QUINAP': 'c1ccc(cc1)P(c1ccccc1)c1ccc2ccccc2c1-c1nccc2ccccc12',
+}
+# Unit vectors metal -> donor of tris-chelates in the PDB chemical component dictionary (model coordinates; read 2026-12-28).
+# The letter is the one in the name of the entry.
+PDB = {
+    ('V7F', 'Λ'): [[(.647, .722, .244), (.868, -.451, -.209)], [(-.148, .27, -.951), (-.611, -.714, -.342)], [(-.018, -.345, .938), (-.748, .541, .385)]],
+    ('IRQ', 'Λ'): [[(.16, -.822, .547), (-.937, -.218, .272)], [(.081, .562, .823), (.962, .267, -.06)], [(-.098, -.445, -.89), (-.185, .762, -.621)]],
+    ('V70', 'Δ'): [[(.534, .536, -.654), (.85, -.526, -.04)], [(.37, .571, .733), (-.312, -.444, .84)], [(-.511, -.481, -.712), (-.781, .616, -.102)]],
+    ('KKC', 'Δ'): [[(.316, .516, .796), (-.864, .125, .487)], [(.219, -.833, .507), (.877, -.221, -.427)], [(-.34, -.482, -.808), (-.302, .743, -.597)]],
+}
+
+
+@pytest.mark.parametrize('style', STYLES)
+def test_complexes(style):
+    st = styles.get(style)
+    for name, spec in COMPLEXES.items():
+        m = metal.build(spec, st)
+        assert not [n for n in m.notes if not n.startswith('NOTE')], (name, m.notes)
+        cv = draw.draw(m, st)
+        assert all(math.isfinite(v) for v in cv.box()), name
+
+
+@pytest.mark.parametrize('entry', PDB)
+def test_delta_and_lambda_follow_the_pdb(entry):
+    pairs = PDB[entry]
+    assert metal.helicity(pairs) == entry[1]
+    for k in range(3):                                    # two of the three chelates give the same letter
+        assert metal.helicity(pairs[:k] + pairs[k + 1:]) == entry[1]
+    assert metal.helicity([[tuple(-v for v in a), tuple(-v for v in b)] for a, b in pairs]) != entry[1]
+
+
+@pytest.mark.parametrize('want', 'ΔΛ')
+def test_a_complex_has_the_hand_that_was_asked_for(want):
+    """Read back from the drawing: wedged donors lie in front of the page, hashed ones behind it."""
+    m = metal.build({'metal': 'Ru', 'ligands': [{'lig': 'bpy', 'n': 3}], 'chirality': want}, styles.get('acs'))
+    k = next(i for i, a in enumerate(m.atoms) if a.metal)
+    vec, ligand = {}, {}
+    for i, b in m.nbrs(k):
+        a = m.atoms[i]
+        r = math.hypot(a.x, a.y)
+        z = {'up': 1, 'down': -1}.get(b.mark, 0) * 0.707
+        s = math.sqrt(1 - z * z) / r
+        vec[i] = (a.x * s, a.y * s, z)
+        todo, seen = [i], {i, k}
+        while todo:
+            q = todo.pop()
+            for j, _ in m.nbrs(q):
+                if j not in seen:
+                    seen.add(j)
+                    todo.append(j)
+        ligand.setdefault(frozenset(seen), []).append(i)
+    assert len(ligand) == 3
+    assert metal.helicity([[vec[a], vec[b]] for a, b in ligand.values()]) == want
+
+
+def test_complex_mistakes():
+    st = styles.get('acs')
+    for spec, words in (({'metal': 'Pd', 'ligands': ['dppe', 'Cl', 'Cl']}, 'geometry'), ({'metal': 'Pd', 'geometry': 'cube', 'ligands': ['Cl']}, 'geometry'),
+                        ({'metal': 'Ru', 'ligands': []}, 'ligands'), ({'metal': 'Ru', 'geometry': 'octahedral', 'ligands': ['xyz']}, 'not in the table'),
+                        ({'metal': 'Ni', 'geometry': 'tetrahedral', 'ligands': ['dtbbpy', 'Br', 'Br'], 'chirality': 'Δ'}, 'not chiral')):
+        with pytest.raises(ValueError, match=words):
+            metal.build(spec, st)
+
+
+def test_a_free_ligand_is_drawn_as_it_binds():
+    st = styles.get('science')
+    m = metal.free_ligand(PYBOX, st)
+    assert not any(a.metal for a in m.atoms)
+    n = [a for a in m.atoms if a.el == 'N']
+    assert len(n) == 3 and max(math.dist(a.p, b.p) for a in n for b in n) < 3.8
+    assert sorted(chem.cip_labels(m).values()) == ['S', 'S']
+    assert sum(a.h for a in metal.free_ligand(SALEN, st).atoms if a.el == 'O') == 2
+
+
+def test_complexes_survive_ket_and_cdxml(tmp_path):
+    spec = {'style': 'nature', 'width': 'double', 'rows': [{'grid': {'align': False, 'cells': [
+        {'complex': COMPLEXES[n]} for n in ('Ru(bpy)3', 'BINAP-Pd', 'NiBr2(dtbbpy)')]}}]}
+    fig, files, _ = _render(spec, tmp_path)
+    for f in ('x.ket', 'x.cdxml'):
+        m = chem.I.loadMoleculeFromFile(str(tmp_path / f))
+        assert sorted(c.countAtoms() for c in m.iterateComponents()) == [23, 37, 49]
+    k = json.loads((tmp_path / 'x.ket').read_text())
+    bonds = [b for v in k.values() if isinstance(v, dict) for b in v.get('bonds', [])]
+    assert sum(b['type'] == 9 for b in bonds) == 2 + 2 + 2           # the dative bonds that carry no wedge
+
+
+def _render(spec, tmp_path):
+    f = tmp_path / 'x.json'
+    f.write_text(json.dumps(spec), encoding='utf-8')
+    return figure.render(str(f), str(tmp_path / 'x.svg'), 100, ['svg', 'ket', 'cdxml', 'pdf'])
+
+
+def test_haptic_bonds_in_ket(tmp_path):
+    _render({'style': 'acs', 'rows': [{'grid': {'cells': [{'complex': COMPLEXES['ferrocene']}]}}]}, tmp_path)
+    k = json.loads((tmp_path / 'x.ket').read_text())
+    assert [c['type'] for c in k['root']['connections']] == ['haptic', 'haptic']
+
+
+@pytest.mark.parametrize('name', AXES)
+def test_axis_against_rdkit(name):
+    """RDKit's own CIP code reads the hand of the axis from our wedge (Ra is M, Sa is P)."""
+    Chem = pytest.importorskip('rdkit.Chem')
+    from rdkit.Chem import rdCIPLabeler
+    for want, code in (('R', 'M'), ('S', 'P')):
+        m = chem.prepare(AXES[name], styles.get('acs'), axis=want, abbreviate='none')
+        q = chem.I.loadMolecule(json.dumps(ket.mol_nodes([(m, 0, 0)])))
+        r = Chem.MolFromMolBlock(q.molfile())
+        rdCIPLabeler.AssignCIPLabels(r)
+        assert [b.GetProp('_CIPCode') for b in r.GetBonds() if 'ATROP' in str(b.GetStereo())] == [code], (name, want)
+
+
+def test_axis_front_edge():
+    """The ring that carries the bold edge changes with the hand; QUINAP: the ring nitrogen outranks carbon."""
+    st = styles.get('acs')
+    for name, smi in AXES.items():
+        a, b = (chem.prepare(smi, st, axis=w) for w in 'RS')
+        assert a.front and b.front and set(a.front[0]) != set(b.front[0]), name
+    m = chem.load(AXES['QUINAP'])
+    n = next(i for i, q in enumerate(m.atoms) if q.el == 'N')
+    axis = [i for i, _ in m.nbrs(n) if len(m.nbrs(i)) == 3][0]
+    other = [i for i, _ in m.nbrs(axis) if i != n and any(axis in r and i in r for r in m.rings)][0]
+    assert cip.higher(m, axis, n, other) > 0
+    with pytest.raises(ValueError):
+        chem.prepare('c1ccccc1-c1ccccc1', st, axis='R')
+
+
+def test_descriptors_and_wavy_bond():
+    st = styles.get('science')
+    m = chem.prepare('OC(=O)[C@@H]1CCCN1', st)
+    assert list(chem.cip_labels(m).values()) == ['S']
+    m = chem.prepare('C[C:8](O)c1ccccc1', st)
+    assert [b.mark for b in m.bonds].count('either') == 1
+
+
+@pytest.mark.parametrize('given, shown', [
+    ('Δ-[Ru(bpy)3]2+', 'Δ-[Ru(bpy)_3]^2+'), ('[Ru(bpy)3](PF6)2', '[Ru(bpy)_3](PF_6)_2'), ('fac-Ir(ppy)3', '/fac/-Ir(ppy)_3'), ('*fac*-Ir(ppy)3', '/fac/-Ir(ppy)_3'),
+    ('(S,S)-tBu-pybox', '(/S/,/S/)-/t/-Bu-pybox'), ('[Cp*RhCl2]2', '[Cp*RhCl_2]_2'), ('Fe2+', 'Fe^2+'), ('H3B–SMe2', 'H_3B–SMe_2'), ('n-Bu4NF', '/n/-Bu_4NF'),
+    ('[Ir(dF(CF3)ppy)2(dtbbpy)]PF6', '[Ir(dF(CF_3)ppy)_2(dtbbpy)]PF_6')])
+def test_names_of_complexes(given, shown):
+    got = ''.join('_' + r.text if r.script < 0 else '^' + r.text if r.script > 0 else f'/{r.text}/' if r.italic else r.text for r in T.rich(given, styles.get('science')))
+    assert got == shown
+
+
+@pytest.mark.parametrize('path', EXAMPLES, ids=lambda p: p.stem)
+def test_every_example_states_its_source(path):
+    """Either the whole figure or each of its compounds says where it comes from and when that was read."""
+    spec = json.loads(path.read_text(encoding='utf-8'))
+    src = figure.sources(spec)
+    assert src, f'{path.name} has no source'
+    for _, q in src:
+        assert q.get('read') and q.get('taken'), (path.name, q)
+    if 'source' not in spec:
+        cells = [c for r in spec['rows'] for c in r.get('grid', {}).get('cells', [])]
+        assert cells and all(c.get('source') for c in cells), path.name
+    if path.parent.name == 'published':
+        assert all(q.get('where') and q.get('licence') and q.get('changed') for _, q in src)
+
+
+def _marks(name, k):
+    """Stereocentres of compound k of a published example: {element of the substituent on the wedge: (up or down, above or below)}"""
+    fig = figure.Figure(str(ROOT / 'examples' / 'published' / f'{name}.json'))
+    fig.build()
+    m = [m for m, *_ in fig.canvas.mols][k]
+    out = []
+    for b in m.bonds:
+        if b.mark in ('up', 'down'):
+            a, z = m.atoms[b.a], m.atoms[b.b]
+            out.append((z.el, b.mark, 'above' if z.y > a.y + 0.3 else 'below' if z.y < a.y - 0.3 else 'level'))
+    return sorted(out)
+
+
+def test_redrawn_wedges_are_those_of_the_paper():
+    """Read off the published drawings by eye, in the orientation in which they are printed."""
+    assert _marks('angew_bender2026_scheme1', 1) == [('N', 'up', 'below'), ('O', 'down', 'above')]       # 2a: OH hashed up, N wedged down
+    assert sorted(q[1] for q in _marks('science_kelch2026_fig1', 4)) == ['down', 'up']                   # L1: one tBu wedged, one hashed
+    al = _marks('natchem_soika2025_table1', 3)
+    assert [q for q in al if q[0] == 'N'] == [('N', 'down', 'below'), ('N', 'up', 'below')]
+
+
+def test_source_is_written_into_the_files(tmp_path):
+    spec = json.loads((ROOT / 'examples/published/acs_urbanczyk2026_table1.json').read_text(encoding='utf-8'))
+    _render(spec, tmp_path)
+    assert '10.1021/acs.orglett.5c04971' in (tmp_path / 'x.svg').read_text(encoding='utf-8')
+    with pytest.raises(figure.SpecError):
+        figure.sources({'source': {'cite': 'nobody'}})

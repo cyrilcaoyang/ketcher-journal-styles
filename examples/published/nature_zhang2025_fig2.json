@@ -1,0 +1,121 @@
+{
+ "style": "nature",
+ "width": "double",
+ "title": "Deaminative arylation of amines",
+ "source": {
+  "cite": "Zhang 2025, Nature",
+  "doi": "10.1038/s41586-025-09725-1",
+  "where": "Fig. 2, page 916",
+  "licence": "CC BY 4.0",
+  "read": "2026-12-28",
+  "taken": "the coupling of amine 1d with phenylboronic acid, its conditions, and twelve boronic acids of panel b with yields",
+  "changed": "redrawn; a selection of the published entries; footnote signs left out except *"
+ },
+ "rows": [
+  {
+   "panel": "a",
+   "title": "Coupling of a benzylic amine"
+  },
+  {
+   "scheme": [
+    {
+     "mol": "COc1ccc(cc1)C(C)[N:2]1[CH2:2][CH2:2][CH2:2][CH2:2]1",
+     "id": "1d"
+    },
+    "+",
+    {
+     "mol": "O[B](O)[c:1]1[cH:1][cH:1][cH:1][cH:1][cH:1]1",
+     "label": "2.0 equiv."
+    },
+    {
+     "arrow": "->",
+     "above": [
+      "H3B–SMe2 (1.0 equiv.), THF, r.t., 1 h",
+      "then bathophen (1.2 mol%)",
+      "Cu(CH3CN)4(PF6) (1.0 mol%)"
+     ],
+     "below": [
+      "cumylO2SiMe3 (3.0 equiv.)",
+      "EtOAc, r.t., 16 h"
+     ]
+    },
+    {
+     "mol": "COc1ccc(cc1)C(C)[c:1]1[cH:1][cH:1][cH:1][cH:1][cH:1]1",
+     "id": "2a",
+     "yield": 80
+    }
+   ]
+  },
+  {
+   "panel": "b",
+   "title": "Scope of boronic acids"
+  },
+  {
+   "grid": {
+    "columns": 6,
+    "cells": [
+     {
+      "mol": "*c1ccc(cc1)-c1ccccc1",
+      "id": "2s",
+      "yield": 56
+     },
+     {
+      "mol": "*c1ccc(OC)cc1",
+      "id": "2t",
+      "yield": 50
+     },
+     {
+      "mol": "*c1ccc(F)cc1",
+      "id": "2u",
+      "yield": 73
+     },
+     {
+      "mol": "*c1ccc(C(F)(F)F)cc1",
+      "id": "2v",
+      "yield": 62
+     },
+     {
+      "mol": "*c1cccc(OC)c1",
+      "id": "2w",
+      "yield": "54%*"
+     },
+     {
+      "mol": "*c1cccc(C(F)(F)F)c1",
+      "id": "2x",
+      "yield": 53
+     },
+     {
+      "mol": "*c1cn(C(=O)OC(C)(C)C)c2ccccc12",
+      "id": "2ab",
+      "yield": "42%*"
+     },
+     {
+      "mol": "*c1ccc2occc2c1",
+      "id": "2ac",
+      "yield": 56
+     },
+     {
+      "mol": "*c1cccs1",
+      "id": "2af",
+      "yield": 43
+     },
+     {
+      "mol": "*c1cnoc1",
+      "id": "2ah",
+      "yield": 59
+     },
+     {
+      "mol": "*c1ccc(F)nc1",
+      "id": "2ai",
+      "yield": 57
+     },
+     {
+      "mol": "*c1cnc(Cl)nc1",
+      "id": "2ak",
+      "yield": 36
+     }
+    ]
+   }
+  }
+ ]
+}

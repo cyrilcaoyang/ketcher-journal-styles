@@ -1,4 +1,4 @@
-"""The same three figures in every style, on one sheet:  python tools/comparison_sheet.py docs/images/comparison.png"""
+"""The same four figures in every style, on one sheet:  python tools/comparison_sheet.py docs/images/comparison.png"""
 import json
 import sys
 from pathlib import Path
@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw, ImageFont
 from kjs import figure, output, styles
 from kjs.text import FONT_DIR
 
-ROOT, DPI = Path(__file__).parent.parent, 300
+ROOT, DPI = Path(__file__).resolve().parent.parent, 220
 PX = DPI / 72
 
 
@@ -17,14 +17,20 @@ def specs():
     aldol = json.loads((ROOT / 'examples/aldol_scope.json').read_text(encoding='utf-8'))
     cells = aldol['rows'][2]['grid']['cells']
     aldol = {'rows': [aldol['rows'][0], {'section': 'Aldehyde scope'}, {'grid': {'columns': 3, 'cells': [cells[0], cells[3], cells[5]]}}]}
-    return [('Suzuki–Miyaura coupling', suzuki, 'single'), ('Scope table with stereochemistry (List 2000, J. Am. Chem. Soc.)', aldol, 'single'),
-            ('Complex structure (strychnine)', {'rows': [{'scheme': [{'mol': 'C1CN2CC3=CCO[C@H]4CC(=O)N5[C@H]6[C@H]4[C@H]3C[C@H]2[C@@]61C7=CC=CC=C75'}]}]}, 90)]
+    metal = json.loads((ROOT / 'examples/metal_complexes.json').read_text(encoding='utf-8'))['rows'][0]['grid']['cells']
+    stereo = json.loads((ROOT / 'examples/stereochemistry.json').read_text(encoding='utf-8'))['rows'][0]['grid']['cells']
+    ru = {**stereo[4], 'salt': '(PF6)2', 'label': 'Δ-[Ru(bpy)3](PF6)2'}
+    strychnine = {'mol': 'C1CN2CC3=CCO[C@H]4CC(=O)N5[C@H]6[C@H]4[C@H]3C[C@H]2[C@@]61C7=CC=CC=C75', 'label': 'strychnine'}
+    row = lambda *cells: {'rows': [{'grid': {'align': False, 'cells': list(cells)}}]}
+    return [('Suzuki–Miyaura coupling', suzuki, 'single'), ('Scope table (List 2000, J. Am. Chem. Soc.)', aldol, 'single'),
+            ('Metal complexes (Jacobsen 1991, J. Am. Chem. Soc.)', row(ru, metal[2]), 'single'),
+            ('Stereochemistry: axis, centres, ring fusion', row({**stereo[1], 'label': '(R)-BINAP'}, {**stereo[2], 'label': '(S,S)-tBu-pybox'}, strychnine), 'single')]
 
 
 def main(out):
     font = lambda n, z: ImageFont.truetype(str(FONT_DIR / f'LiberationSans-{n}.ttf'), round(z * PX))
     left, gap, top = 92, 20, 26
-    cols, rows, notes = [262, 262, 95], [], []
+    cols, rows, notes = [262] * 4, [], []
     for key in styles.names():
         st, ims = styles.get(key), []
         for _, spec, width in specs():
