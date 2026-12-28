@@ -131,6 +131,7 @@
       "complex": {
        "metal": "Pt",
        "geometry": "square planar",
+       "isomer": "cis",
        "ligands": [
         "NH3",
         "NH3",
