@@ -21,8 +21,9 @@ The commands below assume that `kjs` is on the path (`. .venv/bin/activate`), or
 
 1. **Choose the style** from the journal: `acs`, `angew`, `nature` (Nature itself), `natchem` (Nature Chemistry, Nat. Commun. and the other
    Nature journals) or `science`. A journal name such as `jacs`, `orglett` or `angewandte` also works. If none is named, use `acs` and say so.
-2. **Get the structures right.** Take SMILES from the user, a paper or PubChem. Do not write the SMILES of a complicated or chiral
-   molecule from memory: look it up, or say that it is unchecked.
+2. **Get the structures right.** Take SMILES from the user, a paper or PubChem
+   (`curl https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/<name>/property/SMILES/JSON`). Do not write the SMILES of a complicated or
+   chiral molecule from memory. If you must, leave its `source` out and tell the user that it is unchecked.
 3. **Write the spec** as a JSON file (below). Start from the closest file in `examples/`.
 4. **Check and draw:** `kjs check fig.json`, then `kjs draw fig.json -o out/fig.png --formats png,svg,pdf,ket,cdxml`.
    Lines that start with `PROBLEM` must be solved. `NOTE` lines are to be read.
@@ -51,7 +52,7 @@ kjs scheme 'Brc1ccccc1 + OB(O)c1ccccc1 -> c1ccccc1-c1ccccc1' -s angew --above 'P
 - **Do not force a look.** Do not change line widths, fonts or sizes to please the eye; the style holds them. If a style value is wrong,
   correct it in `styles.json` with its source.
 - **Colour carries meaning**: the bond that forms, or the part that varies. At most three colours. The figure must still read in grey.
-- **Bold is for compound numbers**, not for emphasis.
+- **Bold is for compound numbers**, not for emphasis. The style itself sets panel letters and titles.
 
 ## The spec
 
@@ -100,7 +101,7 @@ kjs scheme 'Brc1ccccc1 + OB(O)c1ccccc1 -> c1ccccc1-c1ccccc1' -s angew --above 'P
 | `align` | `false`: do not overlay on the previous product |
 | `abbreviate` | `default`, `none`, or names such as `"Boc,Ph,OMe"` |
 | `methyl` | `all`, `hetero`, `none`: where Me is written |
-| `cip` | `true`: writes (*R*), (*S*), (*E*), (*Z*) and axis descriptors |
+| `cip` | `true`: writes (*R*), (*S*), (*E*), (*Z*) in place, and (*R*<sub>a</sub>), (*S*<sub>a</sub>) at an axis. If one lands inside a small ring, `rotate` or `flip` may help |
 | `axis` | `R` or `S`: the configuration of a biaryl axis |
 | `brackets` | `true`, or the text outside them: `"‡"`, `"n"`, `"+"` |
 | `salt` | corner bracket of a complex ion with its counter-ion or charge: `"PF6"`, `"2+"` |
@@ -112,7 +113,8 @@ kjs scheme 'Brc1ccccc1 + OB(O)c1ccccc1 -> c1ccccc1-c1ccccc1' -s angew --above 'P
 
 **Sources:** `cite` and `doi` or `url` (required), `where` (scheme, page), `licence`, `read` (date), `taken`, `changed`. They go into the SVG and PDF.
 
-**Text** is formatted by itself: `K2CO3`, `[Ru(bpy)3]2+`, `n-BuLi`, `(S,S)`, `80 °C`, `mol%`. By hand: `*italic*`, `**bold**`, `^{…}`, `_{…}`.
+**Text** is formatted by itself: `K2CO3`, `RuCl2[(R)-BINAP]`, `[Ru(bpy)3]2+`, `n-BuLi`, `(S,S)`, `R1`, `80 °C`, `mol%`. By hand: `*italic*`, `**bold**`,
+`^{…}`, `_{…}`. A word with one mark set by hand gets no automatic subscripts, so set all of them.
 
 ### Marks inside a SMILES
 
@@ -139,7 +141,10 @@ kjs scheme 'Brc1ccccc1 + OB(O)c1ccccc1 -> c1ccccc1-c1ccccc1' -s angew --above 'P
   Options in the object form: `lig`, `n` (how many), `at` (`"left front"`, or degrees), `order` (2 for an alkylidene), `axis`, `flip`, `turn`, `abbreviate`.
 - `isomer`: `fac`, `mer`, `cis`, `trans`, `trans-N`, `cis-N`. `chirality`: `Δ` or `Λ` for two or three chelate rings.
 - Wedged bonds point to the reader, hashed bonds away. The program places the donors from the geometry and checks Δ/Λ with the IUPAC skew-line rule.
-- A ligand alone in its binding shape: a `mol` with two or more donors marked `:91`, `:92`.
+- A ligand alone in its binding shape: a `mol` with two or more donors marked `:91`, `:92`. Two donors face right, those of a pincer face down;
+  `rotate` and `flip` turn the whole ligand and keep its shape.
+- To show a ligand or catalyst beside a scheme, put it over the arrow, or write `{"text": "(R)-BINAP ="}` in front of it. A structure that simply
+  follows the product reads as a second product.
 
 ### Stereochemistry
 

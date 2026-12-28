@@ -112,8 +112,8 @@ def run(a):
         spec['size'] = a.size
     if a.cmd == 'check':
         fig = figure.Figure(spec, base)
-        fig.build()
-        return _report([], (fig.page, fig.height), fig.notes)
+        cv = fig.build()
+        return _report([], output.frame(cv, fig.page), fig.notes)
     return _report(*figure.render(spec, a.out, a.dpi, formats, base=base))
 
 

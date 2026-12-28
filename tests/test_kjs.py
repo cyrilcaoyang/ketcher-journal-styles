@@ -213,3 +213,14 @@ def test_short_superscripts():
         assert [(r.text, r.script) for r in T.rich(s, st)] == [('Ar', 0), ('1', 1)]
     assert [(r.text, r.script) for r in T.rich('R2 = Me', st)] == [('R', 0), ('2', 1), (' = Me', 0)]
     assert [(r.text, r.script) for r in T.rich('R2NH', st)] == [('R', 0), ('2', -1), ('NH', 0)]
+
+
+@pytest.mark.parametrize('text, want', [
+    ('RuCl2[(R)-BINAP]', 'RuCl_2[(/R)-BINAP]'),
+    ('RuCl_{2}[(R)-BINAP], H2', 'RuCl_2[(/R)-BINAP], H_2'),
+    ('RuCl2[(R)-BINAP][(R,R)-DPEN]', 'RuCl_2[(/R)-BINAP][(/R,/R)-DPEN]'),
+    ('(1R,2S)-3a', '(1/R,2/S)-3a'),
+    ('(2S,5R)', '(2/S,5/R)')])
+def test_stereo_prefixes_inside_formulas(text, want):
+    runs = T.rich(text, styles.get('angew'))
+    assert ''.join(('/' if r.italic else '') + {0: '', -1: '_', 1: '^'}[r.script] + r.text for r in runs) == want

@@ -108,7 +108,7 @@ def merge(runs):
 _EL = ('He|Li|Be|Ne|Na|Mg|Al|Si|Cl|Ar|Ca|Sc|Ti|Cr|Mn|Fe|Co|Ni|Cu|Zn|Ga|Ge|As|Se|Br|Kr|Rb|Sr|Zr|Nb|Mo|Ru|Rh|Pd|'
        'Ag|Cd|In|Sn|Sb|Te|Xe|Cs|Ba|La|Ce|Sm|Yb|Hf|Ta|Re|Os|Ir|Pt|Au|Hg|Tl|Pb|Bi|H|D|B|C|N|O|F|P|S|K|V|Y|W|I|R')
 _GRP = 'Cp\ue000|[Cc]umyl|[Aa]ryl|[Aa]lkyl|dppf|dppe|dppp|dba|cod|acac|bpy|phen|pin|cat|glyme|TMS|TES|TBS|TIPS|Boc|Cbz|Me|Et|Pr|Bu|Ph|Ac|Bz|Bn|Ts|Tf|Ms|Cy|Cp|Mes|Piv'
-_FORMULA = re.compile(rf'^[\[(]*(?:(?:[tins](?=Bu|Pr))|(?:{_GRP}|{_EL})(?:\d+(?:\.\d+)?)?|\((?:\([RS]\)-)?[A-Za-z]{{2,10}}\)\d*|\(dF\(CF3\)ppy\)\d*|[(\[]|[)\]](?:\d+)?|[·•]\d*)+(?P<ch>\d?[+\-−])?$')
+_FORMULA = re.compile(rf'^[\[(]*(?:(?:[tins](?=Bu|Pr))|(?:{_GRP}|{_EL})(?:\d+(?:\.\d+)?)?|[(\[](?:\((?:[RS]\ue001)?[RS]\)-)?[A-Za-z]{{2,10}}[)\]]\d*|\(dF\(CF3\)ppy\)\d*|[(\[]|[)\]](?:\d+)?|[·•]\d*)+(?P<ch>\d?[+\-−])?$')
 _DIATOMIC = {'H2', 'D2', 'N2', 'O2', 'F2', 'Cl2', 'Br2', 'I2', 'O3', 'P4', 'S8'}
 _SPLIT = re.compile(r'(\s+|[,;/]\s*|(?<=\w)\s*→\s*|=)')
 
@@ -139,7 +139,7 @@ def _formula(tok):
     return lead + body + (f'^{{{ch.replace("-", "−")}}}' if ch else '') + tail
 
 
-_LEAD = re.compile(r'(Δ|Λ|\*?(?:fac|mer|cis|trans|rac|meso|syn|anti)\*?|\((?:R|S|E|Z|[RS](?:,[RS])+)\))-(?=.)')
+_LEAD = re.compile(r'(Δ|Λ|\*?(?:fac|mer|cis|trans|rac|meso|syn|anti)\*?|\((?:R|S|E|Z|[RS](?:\ue001[RS])+)\))-(?=.)')
 
 
 def _token(tok):
@@ -187,7 +187,7 @@ def rich(s, style, formulas=True):
     """Text for one line -> runs, with formulas, tBu prefixes and house wording applied."""
     if formulas:
         s = s.replace('Cp*', 'Cp\ue000')                       # the star of Cp* is not a mark for italics
-        s = re.sub(r'\((\d*[RS](?:,\s?\d*[RS])+)\)', lambda m: '(' + re.sub('[RS]', r'*\g<0>*', m.group(1)) + ')', s)     # (S,S)
+        s = re.sub(r'\((\d*[RS](?:,\s?\d*[RS])+)\)', lambda m: m.group(0).replace(',', '\ue001'), s)          # (S,S) is one word
         s = re.sub(r'(?<![A-Za-z*])([tins])-(?=(?:Bu|Pr)(?![a-z]))', r'\1', s)
         s = re.sub(r'\*(fac|mer|cis|trans|rac|meso|syn|anti|[tins])\*(?=-?[A-Z\[(])', r'\1', s)      # italics that come by themselves
         s = re.sub(r"(?<![\w\[({-])(R|Ar)(\d(?![\w(\[])|1(?=[A-Z(])|'+)", lambda m: m.group(1) + ('^' if style.rgroup == 'super' or "'" in m.group(2) else '_')
@@ -195,6 +195,8 @@ def rich(s, style, formulas=True):
         s = wording(s, style)
         parts = _SPLIT.split(s)
         s = ''.join(p if (k % 2 or '{' in p or '*' in p) else _token(p) for k, p in enumerate(parts))
+        s = re.sub(r'\((\d*[RS](?:\ue001\s?\d*[RS])+)\)', lambda m: '(' + re.sub('[RS]', r'*\g<0>*', m.group(1)) + ')', s).replace('\ue001', ',')
+        s = re.sub(r'(?<!\*)\(([RSEZ])\)-(?!\*)', r'(*\1*)-', s)            # also in a line that has marks set by hand
         s = _prefix(s, style.prefix)
     out = merge(_parse(s))
     for r in out:
