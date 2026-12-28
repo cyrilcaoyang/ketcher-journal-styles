@@ -265,4 +265,25 @@ def test_ket_has_the_atoms_that_were_drawn(path):
     assert seen or path.stem in NO_FORMULA
 
 
+@pytest.mark.parametrize('donor, h, label', [('N', 0, 'N'), ('NH', 1, 'NH')])
+def test_sulfonamide_donor_keeps_its_own_hydrogens(donor, h, label):
+    """The label NHTs would give a metal amide a hydrogen that it does not have."""
+    m = metal.build({'metal': 'Ru', 'geometry': 'piano stool', 'ligands': ['p-cymene', 'Cl', f'[NH2:91]CC[{donor}:92]S(=O)(=O)c1ccc(C)cc1']}, styles.get('acs'))
+    n = [a for i, a in enumerate(m.atoms) if a.el == 'N' and any(m.atoms[j].group and m.atoms[j].group['name'] == 'Ts' for j, _ in m.nbrs(i))]
+    assert [(a.h, a.group) for a in n] == [(h, None)]
+
+
+@pytest.mark.parametrize('cx', [
+    {'metal': 'Cu', 'ligands': ['phen', 'Cl']},
+    {'metal': 'Fe', 'geometry': 'trigonal bipyramidal', 'ligands': ['dppe', 'CO', 'CO', 'CO']},
+    {'metal': 'Zn', 'geometry': 'trigonal bipyramidal', 'ligands': ['bpy', 'bpy', 'Cl']},
+    {'metal': 'V', 'geometry': 'square pyramidal', 'ligands': ['acac', 'acac', {'lig': '{O:91}', 'order': 2, 'at': 'up'}]},
+    {'metal': 'Fe', 'ligands': ['terpy', 'Cl', 'Cl']}])
+def test_chelates_find_their_sites(cx):
+    m = metal.build(cx, styles.get('acs'))
+    k = next(i for i, a in enumerate(m.atoms) if a.metal)
+    angles = sorted(math.degrees(math.atan2(m.atoms[j].y - m.atoms[k].y, m.atoms[j].x - m.atoms[k].x)) % 360 for j, _ in m.nbrs(k))
+    assert min((b - a) % 360 for a, b in zip(angles, angles[1:] + angles[:1])) > 30
+
+
 NO_FORMULA = {'acs_urbanczyk2026_table1', 'angew_bender2026_scheme1'}          # an R group in every structure

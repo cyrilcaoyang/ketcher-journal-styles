@@ -179,7 +179,7 @@ Every value with its source, and whether it was stated, measured or inferred: `d
 
 ## Limits: say so instead of drawing something wrong
 
-- Not possible: planar chirality, alkenes bound sideways (η², as in cod), η³-allyls, bridged dimers, chairs and Haworth forms, curved electron arrows.
+- Not possible: planar chirality, alkenes bound sideways (η², as in cod), η³-allyls, bridged dimers, two pincers on one metal, chairs and Haworth forms, curved electron arrows.
   Draw these in Ketcher and use the `.ket` file for the structure.
 - Δ/Λ is assigned for two and three chelate rings only. R/S at a metal is not assigned.
 - What Ketcher itself does not show from a `.ket` file: ring-to-metal bonds (3.21.0), corner brackets, colours, dashes. See `docs/KETCHER_GAPS.md`.

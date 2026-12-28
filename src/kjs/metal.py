@@ -289,6 +289,12 @@ def _default_sites(geo, ligs, isomer):
             out[k] = ['up']
             mono.remove(k)
         pairs, order = [('right', 'front')], ['left', 'right', 'front']
+    elif geo == 'square pyramidal':
+        pairs, order = [('left back', 'left front'), ('right back', 'right front')], ['up', 'right back', 'right front', 'left back', 'left front']
+    elif geo == 'trigonal bipyramidal':                                       # a small bite angle joins an axial and an equatorial site
+        pairs, order = [('up', 'left'), ('down', 'right front')], ['up', 'down', 'right back', 'right front', 'left']
+    elif geo == 'trigonal planar' and ch:
+        pairs, order = [('135', '225')], ['0']
     else:
         pairs, order = [], list(SITES[geo])
     for k, p in zip(ch, pairs):
@@ -412,6 +418,12 @@ def _place(ligs, geo, spec, theta):
         main['sites'] = [(math.degrees(math.atan2(main['mol'].atoms[i].y, main['mol'].atoms[i].x)), 0, (0, 0, 0)) for i in main['don']]
         rest = [l for l in ligs if l is not main]
         taken = [s[0] for s in main['sites']]
+        gap = lambda: max(((b - a) % 360 or 360, a) for t in [sorted(a % 360 for a in taken)] for a, b in zip(t, t[1:] + t[:1]))
+        open_ = [l for l in rest if l['at'] is None and len(l['don']) == 1]
+        if len(open_) == 2 and len(rest) == 2 and gap()[0] > 140:      # two single donors share the open side of a pincer evenly
+            w, a = gap()
+            for l, f in zip(open_, (1 / 3, 2 / 3)):
+                l['at'] = [f'{(a + f * w + 180) % 360 - 180:.1f}']
         for l in rest:
             if len(l['don']) > 1:
                 raise ValueError('a flat complex takes one pincer or macrocycle and single donors besides it')
@@ -428,7 +440,11 @@ def _place(ligs, geo, spec, theta):
         for k, l in enumerate(ligs):
             names = l['at'] or auto.get(k)
             if names is None or len(names) != len(l['don']):
-                raise ValueError(f'ligand {l["name"]}: {len(l["don"])} donor(s) need as many sites in "at"; {geo} has {", ".join(table)}')
+                n = len(l['don'])
+                if n > 2 and not l['at']:
+                    raise ValueError(f'ligand {l["name"]} has {n} donors: name {n} sites in "at" ({geo} has {", ".join(table)}), '
+                                     'or leave "geometry" out to draw it flat with the metal inside')
+                raise ValueError(f'ligand {l["name"]}: {n} donor(s) need as many sites in "at"; {geo} has {", ".join(table)}')
             l['names'] = names
             l['sites'] = [_site(s, table) for s in names]
         free = [l for l in ligs if len(l['don']) == 2 and l['at'] is None]

@@ -164,6 +164,8 @@ def _find_groups(m, wanted, keep, donors=frozenset()):
             if frag & keep or (frag - {j}) & donors or not 1 < len(frag) or m.countAtoms() - len(frag) < 4:
                 continue
             for name in keys.get(_fragment_key(m, i, [j] + sorted(frag - {j})), []):
+                if j in donors and name.startswith('NH'):
+                    continue                                      # on a metal it is an amide without its H, or a free NH donor
                 on, default = GROUPS[name][3:5]
                 if (not on or a.symbol() in _split_el(on)) and (name in wanted or (default and 'default' in wanted)):
                     hits.append((i, j, frag, name))
