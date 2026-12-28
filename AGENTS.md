@@ -101,7 +101,7 @@ kjs scheme 'Brc1ccccc1 + OB(O)c1ccccc1 -> c1ccccc1-c1ccccc1' -s angew --above 'P
 | `align` | `false`: do not overlay on the previous product |
 | `abbreviate` | `default`, `none`, or names such as `"Boc,Ph,OMe"` |
 | `methyl` | `all`, `hetero`, `none`: where Me is written |
-| `cip` | `true`: writes (*R*), (*S*), (*E*), (*Z*) in place, and (*R*<sub>a</sub>), (*S*<sub>a</sub>) at an axis. If one lands inside a small ring, `rotate` or `flip` may help |
+| `cip` | `true`: writes (*R*), (*S*), (*E*), (*Z*) in place, and (*R*<sub>a</sub>), (*S*<sub>a</sub>) at an axis. If one lands inside a small ring, `rotate` or `flip` may help. No effect on a `complex`: write Δ or Λ in its `label` |
 | `axis` | `R` or `S`: the configuration of a biaryl axis |
 | `brackets` | `true`, or the text outside them: `"‡"`, `"n"`, `"+"` |
 | `salt` | corner bracket of a complex ion with its counter-ion or charge: `"PF6"`, `"2+"` |
@@ -141,8 +141,8 @@ kjs scheme 'Brc1ccccc1 + OB(O)c1ccccc1 -> c1ccccc1-c1ccccc1' -s angew --above 'P
   Options in the object form: `lig`, `n` (how many), `at` (`"left front"`, or degrees), `order` (2 for an alkylidene), `axis`, `flip`, `turn`, `abbreviate`.
 - `isomer`: `fac`, `mer`, `cis`, `trans`, `trans-N`, `cis-N`. `chirality`: `Δ` or `Λ` for two or three chelate rings.
 - Wedged bonds point to the reader, hashed bonds away. The program places the donors from the geometry and checks Δ/Λ with the IUPAC skew-line rule.
-- A ligand alone in its binding shape: a `mol` with two or more donors marked `:91`, `:92`. Two donors face right, those of a pincer face down;
-  `rotate` and `flip` turn the whole ligand and keep its shape.
+- A ligand alone in its binding shape: a `mol` with two or more donors marked `:91`, `:92`. Two donors face right, `:91` above
+  `:92` (swap the numbers to turn it over); those of a pincer face down. `rotate` and `flip` turn the whole ligand and keep its shape.
 - To show a ligand or catalyst beside a scheme, put it over the arrow, or write `{"text": "(R)-BINAP ="}` in front of it. A structure that simply
   follows the product reads as a second product.
 

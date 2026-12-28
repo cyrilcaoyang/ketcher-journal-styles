@@ -166,6 +166,8 @@ class Figure:
             self.salt(cv, d['salt'])
         for n in m.notes:
             self.note(n, name)
+        if d.get('cip'):
+            self.note('NOTE "cip" has no effect on a complex: write Δ, Λ, (R) or (S) in its "label"', name)
         return m, cv
 
     def salt(self, cv, text):
