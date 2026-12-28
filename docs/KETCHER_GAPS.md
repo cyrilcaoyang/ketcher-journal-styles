@@ -1,0 +1,188 @@
+# Where Ketcher and Indigo fall short of a journal figure
+
+Checked on 28 December 2026 against Ketcher 3.21.0 (the released app), Indigo 1.49.0 (the Python wheel) and the current source of
+both: ketcher commit `89d7685` of 28 December 2026 and Indigo commit `197e3f4` of 25 December 2026. Line links point at those commits.
+
+"Editor" is Ketcher, the canvas you draw on. "Renderer" is Indigo, which makes the picture when you export one and which `kjs` uses
+for its chemistry. Nothing here has been sent upstream; the proposals are written so that each could become one issue.
+
+**Can Ketcher match a journal's bond style?** For the whole drawing, mostly: Settings holds the bond length, line and wedge widths,
+double-bond spacing, hash spacing and label size, there is an ACS button, and `kjs ketcher-settings angew` writes the closest settings
+for each style here. For a single bond, no: see gap 1.
+
+![The same .ket file on Ketcher's canvas and drawn by kjs](images/gaps/ketcher_canvas.png)
+
+## Summary
+
+| # | Gap | Where | What `kjs` does | Upstream |
+|---|---|---|---|---|
+| 1 | No style for one bond: bold, dashed, plain metal bond, colour | Editor, file format, renderer | Draws them itself | [ketcher issue 10647](https://github.com/epam/ketcher/issues/10647) and [Indigo issue 3788](https://github.com/epam/Indigo/issues/3788), open: bold only |
+| 2 | Contracted groups: bold, no subscript, no `MeO2C` | Editor; the renderer lacks the reversed form | Own labels | No issue found |
+| 3 | Wedge lost on a coordination bond | Editor | Writes a single bond with a wedge | No issue found |
+| 4 | Ring-to-metal (haptic) bond not shown | Editor 3.21.0 | Draws it; keeps it in the file | In the source since, not in the release tested |
+| 5 | Sub- and superscripts half size in text | Editor | Own text | [ketcher issue 13168](https://github.com/epam/ketcher/issues/13168), open |
+| 6 | Only one preset, no journal choice | Editor | `kjs ketcher-settings <style>` | ACS only: [ketcher issue 4987](https://github.com/epam/ketcher/issues/4987), closed |
+| 7 | A fractional font size empties the whole drawing, with no message | Editor | Writes whole numbers | No issue found |
+| 8 | Layout: tilted chains, wedges on ring bonds, squeezed ligands | Renderer | Own turning, wedges and metal templates | No issue found |
+| 9 | Arrow head size and shape fixed | Renderer | Own arrows | No issue found |
+| 10 | SVG text saved as outlines | Renderer | Live text | No issue found |
+| 11 | Hash spacing and label margin are not what was asked for | Renderer | Exact values | [Indigo issue 2246](https://github.com/epam/Indigo/issues/2246) added the settings, closed |
+| 12 | No chiral axis: R/S for an axis is not computed | Renderer | Own assignment, tested against RDKit | No issue found |
+| 13 | `Me` cannot be chosen instead of `CH3` | Both | Setting in each style | No issue found |
+
+"No issue found" means a search of both trackers on that day for the words of the gap, not proof that none exists.
+
+## 1. No style for a single bond
+
+**Example.** The bold front edge of the upper ring in (*R*)-BINAP, the plain Ru–N lines in the picture above, or one bond in the
+colour of the bond that forms.
+
+**What journals need.** Bender 2026, Angew Chem Int Ed, draws its two atropisomers with bold front edges (Scheme 7). Metal–ligand bonds are
+plain lines in Kelch 2026, Science, and Xu 2025, J. Am. Chem. Soc., and dashed in Soika 2025, Nat. Chem. The schemes measured in Nature
+colour the bond that forms.
+
+**Limit.** A Ketcher bond has a type (single, double, dative, haptic and so on), a stereo mark and a highlight behind it
+([bond.ts:56](https://github.com/epam/ketcher/blob/89d76855eb264c2f0b9ff954155b9da1ffee14f0/packages/ketcher-core/src/domain/entities/bond.ts#L56)), and nothing for width, dash or colour. A dative bond is always an arrow. One bold edge can be had by a
+side effect: Ketcher draws a bond thick when wedges come in at both of its ends ([rebond.ts:801](https://github.com/epam/ketcher/blob/89d76855eb264c2f0b9ff954155b9da1ffee14f0/packages/ketcher-core/src/application/render/restruct/rebond.ts#L801)).
+
+**Workaround.** `kjs` draws the bonds itself. In the `.ket` file it writes a ring in the Kekulé form wedge, double bond, wedge, so
+that Ketcher shows the bold edge, as in the picture. Dashes and colours are not in the `.ket` file.
+
+**Proposal.** An optional `display` object on a KET bond, `{"width": "bold", "line": "dash", "color": "#C00000", "arrow": false}`, that changes
+the picture and not the chemistry, read by both programs and mapped to CDXML `Display`, `Order="dative"` and `color`. The open issues
+cover bold single, double and aromatic bonds; dash, colour and the plain dative line would be the rest.
+
+## 2. Labels of contracted groups
+
+**Example.** `CF3`, `CO2Me` and `PPh2` at the right of the picture.
+
+![Indigo and kjs: labels](images/gaps/labels_and_joins.png)
+
+**What journals need.** Regular weight, real subscripts, italic *t* in *t*Bu, and the label turned round when the bond comes from the
+right: MeO<sub>2</sub>C–, F<sub>3</sub>C–, NC–.
+
+**Limit.** The editor draws the group name as one string at weight 700 ([reatom.ts:544](https://github.com/epam/ketcher/blob/89d76855eb264c2f0b9ff954155b9da1ffee14f0/packages/ketcher-core/src/application/render/restruct/reatom.ts#L544)), centred on the mean of all atoms of the
+hidden group ([sgroup.ts:411](https://github.com/epam/ketcher/blob/89d76855eb264c2f0b9ff954155b9da1ffee14f0/packages/ketcher-core/src/domain/entities/sgroup.ts#L411)), so the bond can end in the wrong place. The renderer writes `CN` on both sides
+(see the reaction under gap 9).
+
+**Workaround.** Own labels with subscripts and a reversed form. In the `.ket` file the hidden atoms are placed so that their mean is the
+attachment atom.
+
+**Proposal.** Typeset the group name as a formula at the normal weight, put the attachment atom's letter on the bond, and add a
+reversed name to the built-in group templates (CDXML has the same idea in `LabelAlignment`).
+
+## 3. A wedge on a coordination bond disappears
+
+**Example.** Δ- and Λ-[Ru(bpy)<sub>3</sub>]<sup>2+</sup> with N→Ru bonds of type 9 and stereo marks: both look the same.
+
+**Limit.** The dative branch of the bond renderer does not look at the stereo mark ([rebond.ts:992](https://github.com/epam/ketcher/blob/89d76855eb264c2f0b9ff954155b9da1ffee14f0/packages/ketcher-core/src/application/render/restruct/rebond.ts#L992)). Indigo also refuses to load a wedge at
+an octahedral centre ("direction of bond makes no sense") unless `ignore-stereochemistry-errors` is set, as Ketcher does.
+
+**Workaround.** `kjs` writes a marked coordination bond as a single bond, with the valence of the donor given so that Ketcher adds no
+hydrogen.
+
+**Proposal.** Draw the wedge or hash when a dative or coordination bond has a stereo mark, with no arrow head.
+
+![Indigo and kjs: tris(bipyridine)ruthenium](images/gaps/metal.png)
+
+## 4. Haptic bonds
+
+**Example.** Ferrocene in the picture above: the rings and the iron stand apart.
+
+**Limit.** KET has a haptic connection and the current source reads and draws it ([rebond.ts:1002](https://github.com/epam/ketcher/blob/89d76855eb264c2f0b9ff954155b9da1ffee14f0/packages/ketcher-core/src/application/render/restruct/rebond.ts#L1002)). The released app 3.21.0 that was
+tested opens the file and shows no bond. The cyclopentadienyl ring has no Kekulé form with one hydrogen on every carbon, so `kjs` writes it as
+aromatic, which gives the right formula.
+
+**Workaround.** The connection is in the file, so a later Ketcher should show it. `kjs` draws the line to the ring centre itself.
+
+**Proposal.** None yet: test again with the next release.
+
+## 5. Sub- and superscripts in text
+
+**Limit.** Text blocks scale the subscript setting by a further 0.5 ([retext.ts:316](https://github.com/epam/ketcher/blob/89d76855eb264c2f0b9ff954155b9da1ffee14f0/packages/ketcher-core/src/application/render/restruct/retext.ts#L316)). In the picture the 3 in the name of the
+ruthenium complex is hard to read.
+
+**What journals need.** About 0.75 of the text size in every style measured, and never under 4.5 pt (ACS) or 5 pt (Nature).
+
+**Proposal.** Use the subscript setting as it is. [ketcher issue 13168](https://github.com/epam/ketcher/issues/13168) asks for a fixed 10 px; a share of the text size would also hold in
+the ACS preset.
+
+## 6. Presets
+
+**Limit.** One preset, for ACS ([constants.ts:39](https://github.com/epam/ketcher/blob/89d76855eb264c2f0b9ff954155b9da1ffee14f0/packages/ketcher-react/src/constants.ts#L39)). It uses the ACS drawing sheet (14.4 pt bonds), which journals print at about 60 %.
+
+**Workaround.** `kjs ketcher-settings <style>` writes a file for Settings, Load.
+
+**Proposal.** Turn the ACS button into a list of named presets kept as data, so that Wiley, Nature and Science can be added without code.
+
+## 7. A fractional font size empties the drawing
+
+**Example.** Any `.ket` text part with `"font": {"size": 27.5}`. `setMolecule` returns without an error and the canvas is empty.
+
+**Limit.** The schema accepts whole numbers only ([schema.json:816](https://github.com/epam/ketcher/blob/89d76855eb264c2f0b9ff954155b9da1ffee14f0/packages/ketcher-core/src/domain/serializers/ket/schema.json#L816)), and the failure is not reported.
+
+**Proposal.** Accept a number, and report which part of a file failed the schema.
+
+## 8. Layout and wedges
+
+**Example.** Penicillin G and testosterone, each from its SMILES.
+
+![Indigo and kjs: penicillin G](images/gaps/orientation.png)
+![Indigo and kjs: testosterone](images/gaps/wedges.png)
+
+**What journals need.** Bonds at multiples of 30° (Nature's guide asks for 120° angles), no wedge on a ring bond when a
+substituent or a hydrogen can carry it (Brecher 2008, Pure and Applied Chemistry; Angewandte's guidelines point to it), labels that do not touch.
+
+**Limit.** Indigo's default layout does not turn the finished drawing to the 30° grid, places wedges on ring bonds without adding the ring-fusion
+hydrogen, and does not know coordination geometry. The option `smart-layout` does better on bridged systems and is off by default.
+
+**Workaround.** `kjs` picks between both layouts, turns the drawing, moves wedges to exocyclic bonds and adds the hydrogens. Metal
+complexes come from geometry templates.
+
+**Proposal.** Three separate steps in the layout call, each with its own option: turn to the grid, prefer exocyclic wedges with explicit
+fusion hydrogens, and use a template for square planar and octahedral centres.
+
+## 9. Reaction arrows
+
+![Indigo and kjs: a reaction](images/gaps/reaction.png)
+
+**Limit.** Head width and length are both half of a plus sign ([render_common.cpp:394](https://github.com/epam/Indigo/blob/197e3f476370d3444102241c448716bc3b86b662/core/render2d/src/render_common.cpp#L394)) and the shape is a plain triangle.
+
+**What journals need.** In the measured papers the head is about 10 line widths long and 5 wide with a notched back, or, in Nature's own redrawn figures, an open head.
+
+**Proposal.** Options `render-arrow-head-length`, `render-arrow-head-width` and `render-arrow-head-shape`.
+
+## 10. SVG text as outlines
+
+**Example.** Phenol exported as SVG: no `<text>` element, two glyph outlines.
+
+**What journals need.** Nature's figure guide asks for editable text and says not to outline it.
+
+**Proposal.** An option `render-svg-text: "live"` that writes `<text>` with the font name.
+
+## 11. Settings that do not give what they say
+
+- Hash spacing: the renderer adds the line width to the number asked for ([render_common.cpp:321](https://github.com/epam/Indigo/blob/197e3f476370d3444102241c448716bc3b86b662/core/render2d/src/render_common.cpp#L321)), so 2.5 pt becomes 3.1 pt.
+- Label margin: fixed at 1.3 line widths ([render_common.cpp:340](https://github.com/epam/Indigo/blob/197e3f476370d3444102241c448716bc3b86b662/core/render2d/src/render_common.cpp#L340)). The ACS sheet asks for 1.6 pt, which is 2.7 line widths. The editor has the same fixed buffer; [ketcher issue 13168](https://github.com/epam/ketcher/issues/13168) asks to change it.
+- Wedge width in the editor: 1.4 times the setting plus the outline ([draw.ts:1191](https://github.com/epam/ketcher/blob/89d76855eb264c2f0b9ff954155b9da1ffee14f0/packages/ketcher-core/src/application/render/draw.ts#L1191)). `kjs ketcher-settings` corrects for it.
+- Font: the renderer uses Noto Sans unless `render-fonts` holds a list of objects such as `[{"name": "Arial", "data": "<base64>"}]`. The pictures here use it.
+
+**Proposal.** Add `render-label-margin`, and say in the manual whether hash spacing is measured between bars or between their centres.
+
+## 12. Chiral axes
+
+![Indigo and kjs: BINAP](images/gaps/axis.png)
+
+**Limit.** The left picture comes from a SMILES without an axis, because SMILES cannot state one here. Indigo has no option to
+set or compute R or S for an axis, so the choice cannot be checked. Planar chirality is missing as well, also in `kjs`.
+
+**Workaround.** `"axis": "R"` in `kjs` picks the ring edge to draw bold. The assignment agrees with RDKit in all 36 test cases.
+
+**Proposal.** Accept atropisomer bonds with a wedge at one end (as molfiles from other programs have them) and report the descriptor.
+
+## 13. `Me` or `CH3`
+
+**Limit.** The label settings say whether a methyl is written, not how. Where the papers
+read here write a methyl group, they write Me: on every carbon in the ACS and Science papers, on heteroatoms only in Nature's guide.
+
+**Proposal.** A setting for the terminal carbon label: none, `CH3` or `Me`.

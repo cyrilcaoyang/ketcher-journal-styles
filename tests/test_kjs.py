@@ -185,3 +185,31 @@ def test_another_style_keeps_the_folder_of_the_figure(tmp_path):
     """structures/morphine.mol is found when the style is changed on the way."""
     files, _, _ = figure.render(ROOT / 'examples/natural_products.json', tmp_path / 'x.svg', style='nature')
     assert files[0].exists()
+
+
+def test_the_rule_book_is_true():
+    """The JSON in AGENTS.md draws, every key it names exists, and it is short enough for every agent to read whole."""
+    text = (ROOT / 'AGENTS.md').read_text(encoding='utf-8')
+    assert len(text.encode()) < 24000
+    assert (ROOT / 'CLAUDE.md').read_text().strip() == '@AGENTS.md'
+    blocks = re.findall(r'```json\n(.*?)```', text, re.S)
+    assert len(blocks) >= 2
+    for b in blocks:
+        spec = json.loads(b.replace('"mol": "…"', '"mol": "c1ccccc1C(F)(F)F"'))
+        figure.Figure(spec if 'rows' in spec else {'rows': [{'scheme': [spec]}]}).build()
+    part = text[text.index('**Structures**'):text.index('**Arrows:**')]
+    named = {k for line in part.splitlines() if line.startswith('| `') for k in re.findall(r'`([a-z]+)`', line.split('|')[1])}
+    assert named == figure.CELL_KEYS
+    from kjs import ligands, metal
+    for n in [*ligands.LIGANDS, *ligands.HAPTO, *(s for s in metal.SITES)]:
+        assert n in text, n
+    for path in re.findall(r'`((?:src|docs|tools|examples|tests)/[^`*]+)`', text):
+        assert (ROOT / path.split(',')[0]).exists(), path
+
+
+def test_short_superscripts():
+    st = styles.get('acs')
+    for s in ('Ar^1', 'Ar^{1}'):
+        assert [(r.text, r.script) for r in T.rich(s, st)] == [('Ar', 0), ('1', 1)]
+    assert [(r.text, r.script) for r in T.rich('R2 = Me', st)] == [('R', 0), ('2', 1), (' = Me', 0)]
+    assert [(r.text, r.script) for r in T.rich('R2NH', st)] == [('R', 0), ('2', -1), ('NH', 0)]

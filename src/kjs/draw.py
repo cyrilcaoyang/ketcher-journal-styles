@@ -220,8 +220,8 @@ def _label_text(a, side, style, opts):
         if a.metal:
             return s, 'metal'
         m = re.fullmatch(r"([A-Z][a-z]?)(\d+|[a-z]?'*)", s)
-        if s[0] == 'R' and m and m.group(2):
-            s = f'R^{{{m.group(2)}}}' if style.rgroup == 'super' else f'R_{{{m.group(2)}}}'
+        if m and m.group(1) in ('R', 'Ar') and m.group(2):
+            s = m.group(1) + ('^' if style.rgroup == 'super' or "'" in s else '_') + '{' + m.group(2).replace("'", '′') + '}'
         elif not re.search(r'[_^{*]', s):
             s = T._formula(s)
         return s, 'last' if side == 'left' else 'first'

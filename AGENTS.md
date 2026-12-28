@@ -1,0 +1,207 @@
+# Drawing chemistry figures in journal styles
+
+This is the rule book for every agent (Claude, Codex, Gemini, others). `CLAUDE.md` imports it, `SKILL.md` points to it.
+Part 1 is for drawing a figure. Part 2 is for changing this repository.
+
+`kjs` turns a short JSON file into a figure in the style of ACS, Wiley, Nature or Science journals, and into files that open in
+Ketcher (`.ket`) and ChemDraw (`.cdxml`). You decide the chemistry and the layout; the program sets every width, size and font.
+
+# Part 1: drawing a figure
+
+## Set-up, once
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -e .      # Python 3.10 or newer; or: uv venv && uv pip install -e .
+.venv/bin/kjs styles
+```
+
+The commands below assume that `kjs` is on the path (`. .venv/bin/activate`), or call `.venv/bin/kjs`.
+
+## Steps
+
+1. **Choose the style** from the journal: `acs`, `angew`, `nature` (Nature itself), `natchem` (Nature Chemistry, Nat. Commun. and the other
+   Nature journals) or `science`. A journal name such as `jacs`, `orglett` or `angewandte` also works. If none is named, use `acs` and say so.
+2. **Get the structures right.** Take SMILES from the user, a paper or PubChem. Do not write the SMILES of a complicated or chiral
+   molecule from memory: look it up, or say that it is unchecked.
+3. **Write the spec** as a JSON file (below). Start from the closest file in `examples/`.
+4. **Check and draw:** `kjs check fig.json`, then `kjs draw fig.json -o out/fig.png --formats png,svg,pdf,ket,cdxml`.
+   Lines that start with `PROBLEM` must be solved. `NOTE` lines are to be read.
+5. **Open the PNG and look at it.** A command that ends without an error is not a good figure. Go through this list:
+   - Each structure is the right compound: atoms, charges, every stereocentre, *E*/*Z*, Δ/Λ.
+   - No label touches another label, a bond or an arrow. Nothing is cut off.
+   - Related products are drawn the same way round, and the part that changes stands out.
+   - Conditions, numbers, yields and ee are complete and match the source.
+   - The figure fits the column, with text no smaller than the journal allows.
+6. **Fix and draw again** until the list is clean (see "When it looks wrong"). Then look once more.
+7. **Hand over** the picture and the editable files. Say which style was used, what you did not check, and where the structures came from.
+
+Quick commands for small jobs:
+
+```bash
+kjs mol 'CC(=O)Oc1ccccc1C(=O)O' -s jacs -o aspirin.png --label Aspirin
+kjs scheme 'Brc1ccccc1 + OB(O)c1ccccc1 -> c1ccccc1-c1ccccc1' -s angew --above 'Pd(PPh3)4 (5 mol%)' --below 'K2CO3, 80 °C' -o suzuki.svg
+```
+
+## Rules
+
+- **Do not invent chemistry.** No made-up yields, ee, conditions or compound numbers. For a template, leave them out.
+- **State the source.** A figure or compound taken from a paper gets a `source` entry (below). Give first author, year and the journal
+  abbreviation from Crossref (`short-container-title`). If you read only the bibliographic record, say so in `read`.
+- **Do not copy published figures.** Redraw, cite, and write what you changed.
+- **Do not force a look.** Do not change line widths, fonts or sizes to please the eye; the style holds them. If a style value is wrong,
+  correct it in `styles.json` with its source.
+- **Colour carries meaning**: the bond that forms, or the part that varies. At most three colours. The figure must still read in grey.
+- **Bold is for compound numbers**, not for emphasis.
+
+## The spec
+
+```json
+{
+  "style": "acs", "width": "single",
+  "source": {"cite": "Miyaura 1995, Chem. Rev.", "doi": "10.1021/cr00039a007", "read": "2026-12-28, Crossref record only", "taken": "the reaction type"},
+  "rows": [
+    {"scheme": [
+      {"mol": "COc1ccc([Br:12])cc1", "id": "1"}, "+", {"mol": "OB(O)c1ccccc1", "id": "2"},
+      {"arrow": "->", "above": ["Pd(PPh3)4 (3 mol%)"], "below": ["K2CO3 (2 equiv)", "toluene/H2O, 80 °C"]},
+      {"mol": "COc1cc[c:1](cc1)-[c:1]1ccccc1", "id": "3", "yield": 91}
+    ]},
+    {"section": "Scope"},
+    {"grid": {"columns": 3, "cells": [{"mol": "…", "id": "3a", "yield": 88, "ee": 96}]}}
+  ]
+}
+```
+
+(The 91, 88 and 96 above only show where a number goes.)
+
+**Figure:** `rows` (required), `style`, `width` (`single`, `double` or points), `size` (`print`, the default, is the size on the journal page;
+`sheet` is the publisher's drawing sheet for ACS and Wiley), `gap` (space between rows, 1 is normal), `dative` (`line`, `dash`, `arrow`),
+`title` (a name for you, not drawn), `source`, `background`.
+
+**Rows**, one or more of these keys each, drawn from top to bottom:
+
+| Key | Draws |
+|---|---|
+| `scheme` | structures, `"+"`, arrows, `{"text": "…"}`. Long schemes wrap to the next line |
+| `grid` | table of compounds: `cells`, `columns`, `align` (`false`: do not overlay), `ref` (SMILES to overlay on), `gap` |
+| `section` | a heading between rows, in the house form |
+| `panel` with `title` | a panel letter and title |
+| `text` | a footnote; wraps by itself. `align`: `left`, `centre`, `right` |
+| `rule` | `true`: a thin line |
+
+**Structures** (in a scheme, a grid, or above and below an arrow). A plain string is short for `{"mol": …}`.
+
+| Key | Meaning |
+|---|---|
+| `mol` | SMILES, or the path of a `.ket`, `.mol` or `.cdxml` file next to the spec: its drawing is kept |
+| `complex` | a metal complex, instead of `mol` |
+| `id`, `yield`, `ee`, `er`, `dr`, `rr` | number and results, put into the house form (`3a, 88%, 96% ee`). Write `88`, not `"88%"` |
+| `label`, `note` | text lines under it |
+| `rotate`, `flip` | degrees; `x` or `y` |
+| `align` | `false`: do not overlay on the previous product |
+| `abbreviate` | `default`, `none`, or names such as `"Boc,Ph,OMe"` |
+| `methyl` | `all`, `hetero`, `none`: where Me is written |
+| `cip` | `true`: writes (*R*), (*S*), (*E*), (*Z*) and axis descriptors |
+| `axis` | `R` or `S`: the configuration of a biaryl axis |
+| `brackets` | `true`, or the text outside them: `"‡"`, `"n"`, `"+"` |
+| `salt` | corner bracket of a complex ion with its counter-ion or charge: `"PF6"`, `"2+"` |
+| `layout` | `smart` for cages and bridged rings |
+| `source` | where this compound comes from |
+
+**Arrows:** `->`, `<=>` (equilibrium), `=>` (retrosynthesis), `<->` (resonance), `-->` (dashed), `-x>` (does not work).
+`above` and `below` are lists of lines; a line can be a structure. `length` in points.
+
+**Sources:** `cite` and `doi` or `url` (required), `where` (scheme, page), `licence`, `read` (date), `taken`, `changed`. They go into the SVG and PDF.
+
+**Text** is formatted by itself: `K2CO3`, `[Ru(bpy)3]2+`, `n-BuLi`, `(S,S)`, `80 °C`, `mol%`. By hand: `*italic*`, `**bold**`, `^{…}`, `_{…}`.
+
+### Marks inside a SMILES
+
+| Mark | Effect |
+|---|---|
+| `[c:1]`, `:2`, `:3` | colour 1, 2, 3 on the atom; a bond between two atoms of one colour is coloured too |
+| `[Br:11]`, `:12`, `:13` | colour the bond to its neighbour of the same number, or the atom's own bond, not the letter |
+| `{R}`, `{Ar^1}`, `{Boc}` | a label in place of an atom: `O=C{R}`, `c1ccccc1{X}` |
+| `*` | cut bond with a wavy line, for a fragment in a scope table: `*c1ccc(F)cc1` |
+| `[C:8]` | wavy bond at this centre: both epimers |
+| `:91`, `:92`, … | donor atoms of a ligand, in the order of the sites |
+
+### Metal complexes
+
+```json
+{"complex": {"metal": "Ir", "geometry": "octahedral", "ligands": [{"lig": "ppy", "n": 2}, "dtbbpy"], "isomer": "trans-N", "chirality": "Δ"}, "salt": "PF6"}
+```
+
+- `metal`: element symbol, or `M`. `ox`: `"II"` as a superscript.
+- `geometry`: `octahedral`, `square planar`, `tetrahedral`, `square pyramidal`, `trigonal bipyramidal`, `trigonal planar`, `linear`,
+  `piano stool`, `sandwich`, `flat`. Without it the number of donors decides, so name it for four and five.
+- `ligands`: names or SMILES with donors marked `:91`, `:92` …. Names: `bpy dtbbpy phen terpy ppy dF(CF3)ppy en acac dppe dppp BINAP IMes SIMes IPr
+  py MeCN Me Ph OAc Cl Br I F H CO PPh3 PCy3 PMe3 PtBu3 NH3 OH2 OTf THF`, and through a ring face `Cp Cp* benzene p-cymene mesitylene hexamethylbenzene`.
+  Options in the object form: `lig`, `n` (how many), `at` (`"left front"`, or degrees), `order` (2 for an alkylidene), `axis`, `flip`, `turn`, `abbreviate`.
+- `isomer`: `fac`, `mer`, `cis`, `trans`, `trans-N`, `cis-N`. `chirality`: `Δ` or `Λ` for two or three chelate rings.
+- Wedged bonds point to the reader, hashed bonds away. The program places the donors from the geometry and checks Δ/Λ with the IUPAC skew-line rule.
+- A ligand alone in its binding shape: a `mol` with two or more donors marked `:91`, `:92`.
+
+### Stereochemistry
+
+- Give stereocentres in the SMILES. The program chooses wedges outside rings where it can, and adds H at ring fusions.
+- A chiral axis cannot be read from SMILES: give `"axis"`. The bold edge of the upper or lower ring is the front.
+- `"cip": true` prints what was drawn. Compare it with the name of the compound; that catches a wrong SMILES.
+- Overlaid products of the opposite configuration raise a NOTE. Check whether that is meant.
+
+## When it looks wrong
+
+| You see | Do |
+|---|---|
+| Labels collide | `rotate`, `flip`, `"methyl": "hetero"`, or abbreviate a group |
+| Product lies differently from the starting material | `rotate`/`flip`, or `ref` in the grid |
+| Scheme wraps badly | `"width": "double"`, shorter conditions, or two scheme rows |
+| Too many columns | fewer `columns`; the PROBLEM line says how many fit |
+| Cage, macrocycle or chair | draw it in Ketcher and give the `.ket` file as `mol` |
+| Ligand in an odd place | `at` for each ligand, `flip`, `turn` |
+| `PROBLEM: two atoms lie almost on top of each other` | `"layout": "smart"`, else a `.ket` file |
+
+## The styles in short
+
+| | Bond, pt | Line, pt | Labels, pt | Methyl on carbon | *t*Bu | Number and yield | Panel letter |
+|---|---|---|---|---|---|---|---|
+| `acs` | 9.0 | 0.7 | 6 | Me | <sup>*t*</sup>Bu | on one line | A. |
+| `angew` | 9.9 | 0.63 | 7 | bare bond | *t*Bu | on one line | a) |
+| `nature` | 10.8 | 0.6 | 6 | bare bond | *t*Bu | on one line | **a** |
+| `natchem` | 10.8 | 0.6 | 6 | bare bond | *t*Bu | yield below | **a** |
+| `science` | 9.6 | 0.72 | 6.5 | Me | *t*-Bu | yield below | **A**, framed |
+
+Every value with its source, and whether it was stated, measured or inferred: `docs/STYLE_SPEC.md`, or `kjs styles acs`.
+
+## Limits: say so instead of drawing something wrong
+
+- Not possible: planar chirality, alkenes bound sideways (η², as in cod), η³-allyls, bridged dimers, chairs and Haworth forms, curved electron arrows.
+  Draw these in Ketcher and use the `.ket` file for the structure.
+- Δ/Λ is assigned for two and three chelate rings only. R/S at a metal is not assigned.
+- What Ketcher itself does not show from a `.ket` file: ring-to-metal bonds (3.21.0), corner brackets, colours, dashes. See `docs/KETCHER_GAPS.md`.
+- No figure has been compared with ChemDraw yet: `docs/CHEMDRAW_CHECK.md`.
+
+# Part 2: changing this repository
+
+| Path | Holds |
+|---|---|
+| `src/kjs/styles.json` | every style value with basis and source. The only place for numbers of a style |
+| `src/kjs/chem.py`, `pose.py`, `groups.py`, `cip.py` | reading, turning, abbreviations, R/S |
+| `src/kjs/metal.py`, `ligands.py` | complexes and the ligand list |
+| `src/kjs/draw.py`, `figure.py`, `text.py` | bonds and labels; schemes, tables and panels; typesetting |
+| `src/kjs/output.py`, `ket.py`, `cdxml.py` | SVG, PDF, PNG; Ketcher; ChemDraw |
+| `examples/` | specs, each with its source. `examples/published/` holds redrawn schemes |
+| `docs/evidence/` | measurements and the papers they come from |
+| `tools/` | measuring, galleries, opening files in the real Ketcher |
+
+Before you propose a change:
+
+1. `pip install -e '.[test]'` and `pytest -n 4`: everything passes, and a new feature or a fixed bug has a test.
+2. `python tools/gallery.py` and `python tools/comparison_sheet.py`, then **look at the pictures** in all five styles.
+3. After a change to `styles.json`: `python tools/style_spec.py`. A new number needs `basis` (`stated`, `measured`, `inferred`), `source` and the date
+   it was read. Never enter a number from memory.
+4. New examples: published, well-known chemistry with a `source`. No unpublished structures. Images from articles only under a licence that allows it,
+   with the licence named; no article PDFs and no publisher's style files.
+5. After a change to `ket.py`: open a file with `tools/open_in_ketcher.mjs` and look.
+6. Commits carry the person's name only: no AI co-author lines and no "Generated with" lines.
+7. Do not open issues at epam/ketcher or epam/Indigo without the owner's yes.
+8. Keep this file under 24,000 bytes; some agents read no further.
