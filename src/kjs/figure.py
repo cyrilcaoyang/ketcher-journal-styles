@@ -244,7 +244,7 @@ class Figure:
         L = d.get('length') and float(d['length']) or max(need + 1.1 * st.text, 3.2 * st.bond)
         cv = Canvas()
         self.head(cv, 0, 0, L, kind)
-        gap = 0.36 * st.text + (0.25 * st.text if kind in ('<=>', '=>') else 0)
+        gap = 0.36 * st.text + {'<=>': 0.25, '=>': 0.25, '-x>': 0.5}.get(kind, 0) * st.text        # clear of the double line or the cross
         y = -gap
         for n, (c, h, _, extra) in enumerate(reversed(blocks['above'])):
             if n:                                              # lines of text keep an even spacing

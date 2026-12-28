@@ -61,6 +61,7 @@ def _add_mol(root, name, mol, dx, dy, proxy=False):
             at[i] = len(atoms) - 1
         else:
             at[i] = put(re.sub(r'[*_^{}]', '', a.label) if a.label else a.el, a.x, a.y, a.charge, a.iso, a.rad)
+    odd = {k for i in faces if len(mol.atoms[i].hapto) % 2 for k in mol.atoms[i].hapto}
     for b in mol.bonds:
         if b.b in faces:
             root['root']['connections'].append({'type': 'haptic', 'endpoint1': {'moleculeId': name, 'atomId': str(at[b.a])},
@@ -74,6 +75,8 @@ def _add_mol(root, name, mol, dx, dy, proxy=False):
             pair.reverse()                        # Ketcher's dative arrow runs from the donor to the metal
         # Ketcher draws no wedge on a dative bond: a marked one is written as a single bond, or Δ and Λ would look alike
         d = {'type': 1 if b.order == 9 and b.mark else b.order, 'atoms': pair}
+        if {b.a, b.b} <= odd:
+            d['type'] = 4                         # cyclopentadienyl: no Kekulé form gives every carbon one hydrogen
         if b.mark:
             d['stereo'] = _STEREO[b.mark]
         if b.order == 9 and b.mark and not proxy:
@@ -83,8 +86,12 @@ def _add_mol(root, name, mol, dx, dy, proxy=False):
     node = {'type': 'molecule', 'atoms': atoms}
     if bonds:
         node['bonds'] = bonds
-    for a, b, _, i, o, o2 in mol.axes:             # a chiral axis: one wedge from the axis atom along a single ring bond
-        for d in bonds:
+    done = set()
+    for path in [] if proxy else mol.front:        # the bold front edge of a ring, in the one form Ketcher can draw
+        if all(k in at for k in path):
+            done.update(path if _front_edge(bonds, [at[k] for k in path]) else ())
+    for a, b, _, i, o, o2 in mol.axes:             # else a chiral axis: one wedge from the axis atom along a single ring bond
+        for d in [] if i in done else bonds:
             for end, up in ((o, 1), (o2, 6)):
                 if set(d['atoms']) == {at[i], at[end]} and d['type'] == 1 and not any(q.get('stereo') and at[i] in q['atoms'] for q in bonds):
                     d['atoms'], d['stereo'] = [at[i], at[end]], up
@@ -116,6 +123,50 @@ def _text_node(t, unit, style):
             'paragraphs': [{'alignment': 'left', 'parts': parts}]}
 
 
+def _front_edge(bonds, path):
+    """Ketcher draws a bond thick when a wedge comes in at each end (checkStereoBold in rebond.ts), and a wedge only on a
+    single bond. So the ring is written in the Kekulé form wedge, double bond, wedge along its front. False: no such form."""
+    if len(path) != 4:
+        return False
+    a, b, c, d = path
+    at = {frozenset(e['atoms']): e for e in bonds if e['type'] in (1, 2)}
+    edges = [at.get(frozenset(p)) for p in ((a, b), (b, c), (c, d))]
+    if not all(edges) or any(e.get('stereo') for e in edges):
+        return False
+    pi = {k for e in at.values() if e['type'] == 2 for k in e['atoms']}
+    links = {k: [next(iter(p - {k})) for p in at if k in p and p <= pi] for k in pi}
+    ring, todo = {b, c}, [b]                                 # the conjugated atoms that hang together with the front edge
+    if not ring <= pi:
+        return False
+    while todo:
+        for n in links[todo.pop()]:
+            if n not in ring:
+                ring.add(n)
+                todo.append(n)
+
+    def match(left):
+        if not left:
+            return []
+        k = min(left, key=lambda q: sum(n in left for n in links[q]))
+        for n in links[k]:
+            if n in left and {k, n} not in ({a, b}, {c, d}):
+                rest = match(left - {k, n})
+                if rest is not None:
+                    return [frozenset((k, n)), *rest]
+        return None
+
+    new = match(frozenset(ring - {b, c}))
+    if new is None:
+        return False
+    double = {*new, frozenset((b, c))}
+    for p, e in at.items():
+        if p <= ring:
+            e['type'] = 2 if p in double else 1
+    for e, pair in ((edges[0], [a, b]), (edges[2], [d, c])):
+        e['atoms'], e['stereo'] = pair, 1
+    return True
+
+
 def document(canvas, style):
     """The whole figure as a .ket dict."""
     u = style.bond
@@ -128,7 +179,7 @@ def document(canvas, style):
         nodes.append({'type': 'plus', 'location': [round(x / u, 4), round(-y / u, 4), 0], 'prop': {}})
     for t in canvas.texts:
         nodes.append(_text_node(t, u, style))
-    return root
+    return {'ket_version': '2.0.0', **root}                   # without it Indigo reads the file but drops the text
 
 
 def settings(style):

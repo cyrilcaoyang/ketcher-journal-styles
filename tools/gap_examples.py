@@ -17,9 +17,10 @@ from kjs import chem, draw, figure, output, styles
 from kjs.text import FONT_DIR
 
 ST = styles.get('acs', 'sheet')                       # 14.4 pt bonds, 0.6 pt lines, Arial 10: what Ketcher's ACS button sets
-ACS = {'render-bond-length': 14.4, 'render-bond-thickness': 0.6, 'render-bond-thickness-unit': 'pt', 'render-bond-spacing': 0.18,
+FONT = json.dumps([{'name': 'Liberation Sans', 'data': base64.b64encode((FONT_DIR / 'LiberationSans-Regular.ttf').read_bytes()).decode()}])
+ACS = {'ignore-stereochemistry-errors': True, 'render-valences-visible': False, 'bond-length': 14.4, 'bond-length-unit': 'pt', 'render-fonts': FONT, 'render-stereo-style': 'none', 'render-bond-thickness': 0.6, 'render-bond-thickness-unit': 'pt', 'render-bond-spacing': 0.18,
        'render-stereo-bond-width': 2.0, 'render-stereo-bond-width-unit': 'pt', 'render-hash-spacing': 2.5, 'render-hash-spacing-unit': 'pt',
-       'render-font-size': 10, 'render-font-size-unit': 'pt', 'render-font-size-sub': 10, 'render-font-size-sub-unit': 'pt',
+       'render-font-size': 10, 'render-font-size-unit': 'pt', 'render-font-size-sub': 7.5, 'render-font-size-sub-unit': 'pt',
        'render-label-mode': 'terminal-hetero', 'render-coloring': False, 'render-margins': '4, 4', 'image-resolution': 300,
        'render-background-color': '1, 1, 1'}
 
@@ -84,20 +85,17 @@ def main(out):
     print('options refused:', refused or 'none')
     pen = 'CC1([C@@H](N2[C@H](S1)[C@@H](C2=O)NC(=O)CC3=CC=CC=C3)C(=O)O)C'
     pair(out, 'labels_and_joins', native('COC(=O)c1ccc(NC(C)=O)cc1')[0], ours('COC(=O)c1ccc(NC(C)=O)cc1', abbreviate='none'))
-    pair(out, 'wedges', native('C[C@@]12CCC(=O)C=C1CC[C@@H]1[C@@H]2CC[C@]2(C)[C@@H](O)CC[C@@H]12')[0], ours('C[C@@]12CCC(=O)C=C1CC[C@@H]1[C@@H]2CC[C@]2(C)[C@@H](O)CC[C@@H]12'))
+    pair(out, 'wedges', native('C[C@]12CC[C@H]3[C@H]([C@@H]1CC[C@@H]2O)CCC4=CC(=O)CC[C@]34C')[0], ours('C[C@]12CC[C@H]3[C@H]([C@@H]1CC[C@@H]2O)CCC4=CC(=O)CC[C@]34C'))
     pair(out, 'orientation', native(pen)[0], ours(pen))
     im, ket = ours_scheme([{'mol': 'Brc1ccccc1'}, {'arrow': '->', 'above': ['Pd(PPh3)4 (5 mol %)'], 'below': ['K2CO3, 80 °C']}, {'mol': 'N#Cc1ccccc1'}])
     pair(out, 'reaction', native(ket, 'loadReaction', layout=False)[0], im)
+    ru = {'complex': {'metal': 'Ru', 'geometry': 'octahedral', 'ligands': ['bpy'] * 3, 'chirality': 'Delta'}}
+    im, ket = ours_scheme([ru])
+    pair(out, 'metal', native(ket, layout=True)[0], im)
+    im, ket = ours_scheme([{'mol': 'c1ccc(cc1)P(c1ccccc1)c1ccc2ccccc2c1-c1c(P(c2ccccc2)c2ccccc2)ccc2ccccc12', 'axis': 'R'}])
+    pair(out, 'axis', native('c1ccc(cc1)P(c1ccccc1)c1ccc2ccccc2c1-c1c(P(c2ccccc2)c2ccccc2)ccc2ccccc12')[0], im)
     svg, _ = native('Oc1ccccc1', fmt='svg')
     print('SVG: <text> elements', len(re.findall('<text', svg)), '; glyph outlines', len(re.findall('<symbol|<use ', svg)))
-    fonts = json.dumps([base64.b64encode((FONT_DIR / 'LiberationSans-Regular.ttf').read_bytes()).decode()])
-    for v in (fonts,):
-        ind, ren, _ = engine()
-        try:
-            ind.setOption('render-fonts', v)
-            print('render-fonts: accepted a JSON list')
-        except Exception as e:
-            print('render-fonts:', str(e)[:200])
 
 
 if __name__ == '__main__':

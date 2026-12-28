@@ -216,3 +216,53 @@ def test_source_is_written_into_the_files(tmp_path):
     assert '10.1021/acs.orglett.5c04971' in (tmp_path / 'x.svg').read_text(encoding='utf-8')
     with pytest.raises(figure.SpecError):
         figure.sources({'source': {'cite': 'nobody'}})
+
+
+@pytest.mark.parametrize('cell', [
+    {'mol': 'c1ccc(cc1)P(c1ccccc1)c1ccc2ccccc2c1-c1c(P(c2ccccc2)c2ccccc2)ccc2ccccc12', 'axis': 'R'},
+    {'mol': 'Oc1ccc2ccccc2c1-c1c(O)ccc2ccccc12', 'axis': 'S'}])
+def test_front_edge_reaches_ketcher(cell):
+    """Ketcher draws a double bond thick when a wedge comes in at both ends, so the ring is written that way round."""
+    f = figure.Figure({'style': 'acs', 'rows': [{'grid': {'columns': 1, 'cells': [cell]}}]})
+    m = ket.document(f.build(), f.style)['mol0']
+    ends = {b['atoms'][1] for b in m['bonds'] if b.get('stereo') == 1}
+    assert sum(b['type'] == 2 and set(b['atoms']) <= ends for b in m['bonds']) == 1
+    for i, a in enumerate(m['atoms']):                            # still a proper structure
+        assert a['label'] != 'C' or sum(b['type'] for b in m['bonds'] if i in b['atoms']) <= 4
+
+
+@pytest.mark.parametrize('path', sorted((ROOT / 'examples').rglob('*.json')), ids=lambda p: p.stem)
+def test_ket_has_the_atoms_that_were_drawn(path):
+    """Every element and hydrogen in the picture is in the .ket file, as Indigo counts them."""
+    from collections import Counter
+    from indigo import Indigo
+    ind = Indigo()
+    ind.setOption('ignore-stereochemistry-errors', True)
+    f = figure.Figure(json.loads(path.read_text()), base=path.parent)
+    cv = f.build()
+    doc = ket.document(cv, f.style)
+    seen = 0
+    for n, (m, _, _) in enumerate(cv.mols):
+        if any(a.cut or a.el == 'M' or a.label and not a.metal for a in m.atoms):
+            continue                                              # R groups and fragments have no formula
+        want = Counter()
+        for a in m.atoms:
+            if a.group:
+                want.update(el for el, _, _ in a.group['full'].values())
+            elif not a.hapto:
+                want[a.el] += 1
+                want['H'] += a.h
+        got = Counter()
+        one = {'ket_version': '2.0.0', 'root': {'nodes': [{'$ref': f'mol{n}'}], 'connections': [], 'templates': []}, f'mol{n}': doc[f'mol{n}']}
+        back = ind.loadMolecule(json.dumps(one))                  # keep it: Indigo crashes if an atom outlives its molecule
+        for a in back.iterateAtoms():
+            got[a.symbol()] += 1
+            got['H'] += a.countImplicitHydrogens()
+        if any(a.group for a in m.atoms):                         # hydrogens inside a contracted label are not counted here
+            del want['H'], got['H']
+        assert +want == +got, (n, m.source)
+        seen += 1
+    assert seen or path.stem in NO_FORMULA
+
+
+NO_FORMULA = {'acs_urbanczyk2026_table1', 'angew_bender2026_scheme1'}          # an R group in every structure
