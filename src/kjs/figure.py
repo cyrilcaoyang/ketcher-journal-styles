@@ -160,17 +160,26 @@ class Figure:
             raise SpecError('"complex" is an object with metal, geometry and ligands, and replaces "mol"')
         sty = copy.copy(self.style)
         sty.methyl = d.get('methyl', sty.methyl)
-        m = metal.build(d['complex'], sty, d.get('rotate', 0))
+        cx, ion = dict(d['complex']), re.fullmatch(r'(\d*)([+\-\u2212\u2013])', str(d.get('salt', '')).strip())
+        if ion:
+            q = int(ion.group(1) or 1) * (1 if ion.group(2) == '+' else -1)
+            if cx.setdefault('charge', q) != q:
+                raise SpecError(f'"salt" says {d["salt"]} but the "charge" of the complex is {cx["charge"]}')
+        m = metal.build(cx, sty, d.get('rotate', 0))
+        if d.get('salt') and not cx.get('charge'):
+            self.note('NOTE the .ket and .cdxml files hold no charge: give the ion its "charge", e.g. 1, inside "complex"', name)
+        if cx.get('charge') and not d.get('salt') and not d.get('brackets'):
+            self.note('NOTE the charge is in the files but not in the picture: add "salt" with the charge or the counter-ion', name)
         cv = draw.draw(m, sty)
         if d.get('salt'):
-            self.salt(cv, d['salt'])
+            self.salt(cv, d['salt'], 'cdxml' if ion else True)  # Ketcher shows the charge on the metal and no bracket
         for n in m.notes:
             self.note(n, name)
         if d.get('cip'):
             self.note('NOTE "cip" has no effect on a complex: write Δ, Λ, (R) or (S) in its "label"', name)
         return m, cv
 
-    def salt(self, cv, text):
+    def salt(self, cv, text, record=True):
         """The corner bracket of a complex ion, with the counter-ion or the charge outside it."""
         st = self.style
         _, y0, x1, _ = cv.box()
@@ -179,7 +188,7 @@ class Figure:
         cv.line((x - a, y), (x, y), st.line, cap='butt')
         cv.line((x, y - st.line / 2), (x, y + a), st.line, cap='butt')
         runs = T.rich(str(text), st)
-        cv.text(x + 0.35 * st.text, y + T.CAP * st.text + 0.15 * st.text, runs, st.text)
+        cv.text(x + 0.35 * st.text, y + T.CAP * st.text + 0.15 * st.text, runs, st.text, record=record)
 
     def note(self, text, what=''):
         level = 'NOTE' if text.startswith('NOTE') or 'is that meant?' in text else 'PROBLEM'
@@ -590,7 +599,7 @@ class Figure:
         st, cv = self.style, self.canvas
         boxes = [(o, b) for w, o, b in cv.ink if w == 'label']
         text = []
-        for x, y, runs, size, colour, w in cv.texts:
+        for x, y, runs, size, colour, w, _ in cv.texts:
             i = T.ink(runs, size, x, y)
             if i:
                 text.append((T.plain(runs), (min(b[0] for b in i), min(b[1] for b in i), max(b[2] for b in i), max(b[3] for b in i))))

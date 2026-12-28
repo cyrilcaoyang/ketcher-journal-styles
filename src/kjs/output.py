@@ -156,7 +156,6 @@ def png(pdf_bytes, dpi=600, transparent=False):
 
 def save(canvas, path, style, width=None, dpi=600, formats=None, background=None, title='', credit=()):
     """Write path with each suffix in formats (default: the suffix of path). Returns the files written."""
-    from . import cdxml, ket
     path = Path(path)
     formats = [f.lstrip('.') for f in (formats or [path.suffix.lstrip('.') or 'png'])]
     bad = set(formats) - set(KINDS)
@@ -167,18 +166,32 @@ def save(canvas, path, style, width=None, dpi=600, formats=None, background=None
     stem, out, data = (path.with_suffix('') if path.suffix.lstrip('.') in KINDS else path), [], None
     for f in formats:
         p = stem.with_name(stem.name + '.' + f)
-        if f == 'svg':
-            p.write_text(svg(canvas, w, h, style, background, title, credit), encoding='utf-8')
-        elif f == 'cdxml':
-            p.write_text(cdxml.document(canvas, style, w, h), encoding='utf-8')
-        elif f == 'ket':
-            p.write_text(json.dumps(ket.document(canvas, style), ensure_ascii=False, indent=1), encoding='utf-8')
-        else:
-            data = data or pdf(canvas, w, h, style, background, title, credit)
-            if f == 'pdf':
-                p.write_bytes(data)
-            else:
-                im = png(data, dpi)
-                im.save(p, dpi=(dpi, dpi))
+        try:
+            data = _write(f, p, canvas, w, h, style, dpi, background, title, credit, data)
+        except OSError:
+            raise                                              # a full disk or a closed folder says so itself
+        except Exception as e:
+            left = [q for q in formats if q not in {o.suffix[1:] for o in out}]
+            raise RuntimeError(f'could not write {p}: {type(e).__name__}: {e}. Written before: {", ".join(map(str, out)) or "nothing"}; '
+                               f'missing: {", ".join(left)}. This is a bug in kjs: please report the spec') from e
         out.append(p)
     return out, (w, h)
+
+
+def _write(f, p, canvas, w, h, style, dpi, background, title, credit, data):
+    """One file. Returns the PDF bytes if they were made, for the PNG that is drawn from them."""
+    from . import cdxml, ket
+    if f == 'svg':
+        p.write_text(svg(canvas, w, h, style, background, title, credit), encoding='utf-8')
+    elif f == 'cdxml':
+        p.write_text(cdxml.document(canvas, style, w, h), encoding='utf-8')
+    elif f == 'ket':
+        p.write_text(json.dumps(ket.document(canvas, style), ensure_ascii=False, indent=1), encoding='utf-8')
+    else:
+        data = data or pdf(canvas, w, h, style, background, title, credit)
+        if f == 'pdf':
+            p.write_bytes(data)
+        else:
+            im = png(data, dpi)
+            im.save(p, dpi=(dpi, dpi))
+    return data

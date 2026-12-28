@@ -1,15 +1,15 @@
 {
  "style": "acs", "width": "double",
  "title": "Three-step route to ibuprofen (Elango 1991, US Patent 4,981,995)",
- "source": {"cite": "Elango 1991, US Patent 4,981,995", "url": "https://patents.google.com/patent/US4981995A", "read": "2026-12-28", "licence": "patent text", "taken": "the three steps and their conditions", "changed": "our own drawing"},
+ "source": {"cite": "Elango 1991, US Patent 4,981,995", "url": "https://patents.google.com/patent/US4981995A", "read": "2026-12-28", "licence": "patent text", "where": "Example 1 (step 1), Example 3A (step 2), Examples 4 and 5 (step 3)", "taken": "the three steps and their conditions; the pressure in step 2 is not stated in Example 3A", "changed": "our own drawing"},
  "rows": [
   {"scheme": [
     {"mol": "CC(C)Cc1ccccc1", "id": "1"},
     {"arrow": "->", "above": ["Ac2O (2 equiv)", "HF"], "below": ["80 °C, 3 h"]},
     {"mol": "CC(C)Cc1ccc(cc1)C(C)=O", "id": "2"},
-    {"arrow": "->", "above": ["H2 (100 psig)", "Raney Ni"], "below": ["70 °C, 3 h"]},
+    {"arrow": "->", "above": ["H2", "Raney Ni"], "below": ["70 °C, 3 h"]},
     {"mol": "CC(C)Cc1ccc(cc1)C(C)O", "id": "3"},
-    {"arrow": "->", "above": ["CO", "PdCl2(PPh3)2"], "below": ["aq HCl, 130 °C"]},
+    {"arrow": "->", "above": ["CO", "PdCl2(PPh3)2"], "below": ["aq HCl, 125-129 °C"]},
     {"mol": "CC(C)Cc1ccc(cc1)[CH:1](C)[C:1](=O)O", "id": "4", "label": "ibuprofen"}
   ]}
  ]

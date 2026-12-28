@@ -110,7 +110,7 @@ def test_files(tmp_path):
     files, (w, h), _ = figure.render(ROOT / 'examples' / 'suzuki.json', tmp_path / 'x', dpi=300, formats=list(output.KINDS), style='nature')
     assert {f.suffix for f in files} == {'.' + k for k in output.KINDS}
     svg = minidom.parse(str(tmp_path / 'x.svg'))
-    assert 'Pd(PPh' in ''.join(t.firstChild.data for t in svg.getElementsByTagName('tspan'))         # live text
+    assert 'NaHCO' in ''.join(t.firstChild.data for t in svg.getElementsByTagName('tspan'))         # live text
     assert (tmp_path / 'x.pdf').read_bytes().startswith(b'%PDF')
     from PIL import Image
     im = Image.open(tmp_path / 'x.png')

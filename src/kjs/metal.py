@@ -8,7 +8,7 @@ import re
 
 from . import chem, cip, pose
 from .chem import Atom, Bond, Mol
-from .ligands import ABBREVIATE, HAPTO, LIGANDS
+from .ligands import ABBREVIATE, HAPTO, LABELS, LIGANDS
 
 R2 = math.sqrt(0.5)
 # site: (direction on paper in degrees, depth: 1 in front, -1 behind, unit vector with z towards the reader)
@@ -32,8 +32,8 @@ SITES = {
     'sandwich': _flat(up=(90, 0), down=(-90, 0)),
     'flat': {},                                       # a pincer, salen or porphyrin: the ligand itself sets the directions
 }
-KEYS = {'metal', 'ox', 'geometry', 'ligands', 'isomer', 'chirality', 'salt'}
-LIG_KEYS = {'lig', 'at', 'n', 'order', 'flip', 'axis', 'abbreviate', 'turn'}
+KEYS = {'metal', 'ox', 'charge', 'geometry', 'ligands', 'isomer', 'chirality', 'salt'}
+LIG_KEYS = {'lig', 'at', 'n', 'order', 'flip', 'axis', 'abbreviate', 'turn', 'circle'}
 
 
 # ---------- one ligand ----------
@@ -178,8 +178,8 @@ def _apex(mol, don, theta):
     mol.apex = (0.0, 0.0)
 
 
-def _hapto(name):
-    """A ring bound through its face, in perspective, with the metal straight below it."""
+def _hapto(name, circle=True):
+    """A ring bound through its face, in perspective, with the metal straight below it. circle: show the delocalised electrons."""
     size, subs = HAPTO[name]
     m, r, f = Mol(), 0.5 / math.sin(math.pi / size), 0.34
     start = -math.pi / 2 + math.pi / size if size == 5 else 0.0            # an edge, not a corner, faces the reader
@@ -211,7 +211,7 @@ def _hapto(name):
                 m.atoms.append(q)
                 m.bonds.append(Bond(i, len(m.atoms) - 1, 1))
     m.front.append(_front_path(m, size))
-    if size == 6:
+    if circle:
         m.circles.append(list(range(size)))
     c = Atom('*')
     c.hapto = list(range(size))
@@ -309,28 +309,64 @@ def _default_sites(geo, ligs, isomer):
     return out
 
 
-def _isomer_ok(ligs, isomer):
-    """fac and mer: three equal donors mutually cis or not; trans-N, cis-N: the N donors of two equal chelates."""
-    if not isomer or isomer in ('cis', 'trans'):
+_DOT = lambda a, b: sum(x * y for x, y in zip(a, b))
+_ALL_CIS = lambda us: all(abs(_DOT(a, b)) < 0.1 for a, b in itertools.combinations(us, 2))
+_TRANS = lambda us: _DOT(*us) < -0.9
+WITH_ISOMERS = ('octahedral', 'square planar', 'square pyramidal', 'trigonal bipyramidal')
+
+
+def _isomer_ok(ligs, isomer, geo):
+    """Does the arrangement on the sites have the isomer asked for? Judged from the donor directions, never from the order
+    of the ligands. 'cis', 'trans': the two single donors beside chelates, else the pairs of equal donors. 'fac', 'mer': three
+    equal donors. 'trans-N', 'cis-Cl', 'trans-PPh3': the two donors with this element or ligand name. Several: comma."""
+    if not isomer:
         return True
-    v = [(l['name'], l['mol'].atoms[i].el, s[2]) for l in ligs for i, s in zip(l['don'], l['sites'])]
-    dot = lambda a, b: sum(x * y for x, y in zip(a, b))
-    kinds = {}
-    for name, el, u in v:
-        kinds.setdefault((name, el), []).append(u)
-    if isomer in ('fac', 'mer'):
-        three = [u for u in kinds.values() if len(u) == 3]
-        if not three:
-            raise ValueError(f'"isomer": "{isomer}" needs three equal donors')
-        cis = all(abs(dot(a, b)) < 0.1 for a, b in itertools.combinations(three[0], 2))
-        return cis == (isomer == 'fac')
-    m = re.fullmatch(r'(cis|trans)-([A-Z][a-z]?)', isomer)
-    if not m:
-        raise ValueError('"isomer" is cis, trans, fac, mer, or for example "trans-N"')
-    two = [u for (_, el), u in kinds.items() if el == m.group(2) and len(u) == 2]
-    if not two:
-        raise ValueError(f'"isomer": "{isomer}" needs two equal ligands with a {m.group(2)} donor each')
-    return (dot(*two[0]) < -0.9) == (m.group(1) == 'trans')
+    if geo not in WITH_ISOMERS:
+        raise ValueError(f'"isomer" has no meaning for a {geo} metal; it is for {", ".join(WITH_ISOMERS)}')
+    all_, kinds = [(l, l['mol'].atoms[i].el, s[2]) for l in ligs for i, s in zip(l['don'], l['sites'])], {}
+    for l, el, u in all_:                                 # equal donors; two of one chelate are no pair, they are always cis
+        if sum(a is l and e == el for a, e, _ in all_) == 1:
+            kinds.setdefault((l['name'], el), []).append(u)
+    for word in re.split(r'\s*,\s*', str(isomer).strip()):
+        if word in ('fac', 'mer'):
+            three = [u for u in kinds.values() if len(u) == 3]
+            if not three or geo != 'octahedral':
+                raise ValueError(f'"isomer": "{word}" needs an octahedral metal with three equal donors')
+            if any(_ALL_CIS(u) != (word == 'fac') for u in three):
+                return False
+            continue
+        m = re.fullmatch(r'(cis|trans)(?:-(.+))?', word)
+        if not m:
+            raise ValueError('"isomer" is cis, trans, fac, mer, or names the pair, for example "trans-N", "cis-Cl" or "trans-PPh3, cis-Cl"')
+        if m.group(2):
+            two = [u for (n, el), u in kinds.items() if m.group(2) in (n, el) and len(u) == 2]
+            if len(two) != 1:
+                raise ValueError(f'"isomer": "{word}" needs exactly two equal donors {m.group(2)}')
+        else:
+            single = [u for l, _, u in all_ if len(l['don']) == 1]
+            two = [single] if len(single) == 2 and len(all_) > 2 else [u for u in kinds.values() if len(u) == 2]
+            if not two:
+                raise ValueError(f'"isomer": "{word}" needs two equal donors, or two single donors beside chelates; else give "at" for every ligand')
+            if len(two) > 1 and geo != 'square planar':
+                raise ValueError(f'"isomer": "{word}" is not clear with {len(two)} pairs of equal donors: name them, for example '
+                                 f'"{word}-{next(n for (n, _), u in kinds.items() if len(u) == 2)}"')
+        if any(_TRANS(u) != (m.group(1) == 'trans') for u in two):
+            return False
+    return True
+
+
+def _isomer_note(ligs, geo):
+    """What to tell the user when the spec leaves the isomer open, or ''."""
+    chelates = sum(len(l['don']) == 2 for l in ligs)
+    if geo not in ('octahedral', 'square planar') or (geo == 'square planar' and chelates == 1):
+        return ''
+    for a, b in (('cis', 'trans'), ('fac', 'mer')):
+        try:
+            return f'NOTE drawn as the {a if _isomer_ok(ligs, a, geo) else b} isomer; say "isomer" to choose'
+        except ValueError as e:
+            if 'not clear' in str(e):
+                return 'NOTE more than one isomer exists and one was drawn; say which pair is trans or cis, for example "isomer": "trans-N"'
+    return ''
 
 
 # ---------- the complex ----------
@@ -367,7 +403,7 @@ def build(spec, style, rotate=0):
     for l in raw:
         name = l['lig']
         if name in HAPTO:
-            m, don, kinds = _hapto(name)
+            m, don, kinds = _hapto(name, l.get('circle', True))
         else:
             src = LIGANDS.get(name, name)
             if ':9' not in src:
@@ -377,7 +413,10 @@ def build(spec, style, rotate=0):
         ligs.append({'name': name, 'mol': m, 'don': don, 'kinds': kinds, 'at': None if at is None else at if isinstance(at, list) else [at],
                      'raw': l, 'hapto': name in HAPTO})
     chelates = _place(ligs, geo, spec, theta)
+    note = '' if spec.get('isomer') or any(l['at'] for l in ligs) else _isomer_note(ligs, geo)
     mol = _assemble(ligs, metal, spec, style, rotate)
+    if note:
+        mol.notes.append(note)
     hel = helicity(chelates) if geo == 'octahedral' and len(chelates) > 1 else ''
     want = str(spec.get('chirality', '')).replace('Delta', 'Δ').replace('Lambda', 'Λ')
     if want and want != hel:
@@ -413,6 +452,8 @@ def _place(ligs, geo, spec, theta):
     """Give every donor a site and turn each ligand onto its sites. Returns the donor vectors of the chelates."""
     table, isomer = SITES[geo], spec.get('isomer')
     if geo == 'flat':
+        if isomer:
+            raise ValueError('"isomer" has no meaning for a flat complex: give the single donors a direction with "at"')
         main = max(ligs, key=lambda l: len(l['don']))
         _turn_flat(main)
         main['sites'] = [(math.degrees(math.atan2(main['mol'].atoms[i].y, main['mol'].atoms[i].x)), 0, (0, 0, 0)) for i in main['don']]
@@ -441,21 +482,41 @@ def _place(ligs, geo, spec, theta):
             names = l['at'] or auto.get(k)
             if names is None or len(names) != len(l['don']):
                 n = len(l['don'])
-                if n > 2 and not l['at']:
-                    raise ValueError(f'ligand {l["name"]} has {n} donors: name {n} sites in "at" ({geo} has {", ".join(table)}), '
-                                     'or leave "geometry" out to draw it flat with the metal inside')
+                if n > 2:
+                    raise ValueError(f'ligand {l["name"]} has {n} donors: such a ligand is drawn flat with the metal inside. Leave "geometry" out; '
+                                     'beside it only single donors are possible, not a second pincer')
                 raise ValueError(f'ligand {l["name"]}: {n} donor(s) need as many sites in "at"; {geo} has {", ".join(table)}')
-            l['names'] = names
             l['sites'] = [_site(s, table) for s in names]
         free = [l for l in ligs if len(l['don']) == 2 and l['at'] is None]
-        base = [list(l['sites']) for l in free]
-        for swap in itertools.product((0, 1), repeat=len(free)):
-            for l, s, b in zip(free, swap, base):
-                l['sites'] = b[::-1] if s else list(b)
-            if _isomer_ok(ligs, isomer):
-                break
+        mono = [l for l in ligs if len(l['don']) == 1 and l['at'] is None and not l['hapto']]
+        base, spots = [list(l['sites']) for l in free], [l['sites'][0] for l in mono]
+        axial = [table[k] for k in ('up', 'down')] if isomer and geo == 'octahedral' else []
+
+        def ways():
+            """The single donors in every order over their sites, the given order first; of a trans pair the axial sites first."""
+            seen = set()
+            for perm in itertools.permutations(spots) if isomer else [tuple(spots)]:
+                key = tuple(sorted((l['name'], s) for l, s in zip(mono, perm)))
+                if key not in seen:
+                    seen.add(key)
+                    yield perm
+
+        def off_axis(perm):
+            n = [l['name'] for l in mono]
+            return min((sum(s not in axial for l, s in zip(mono, perm) if l['name'] == k) for k in set(n) if n.count(k) == 2), default=0) if axial else 0
+        for perm in sorted(ways(), key=off_axis) if 'trans' in str(isomer) else ways():
+            for l, s in zip(mono, perm):
+                l['sites'] = [s]
+            for swap in itertools.product((0, 1), repeat=len(free)):
+                for l, s, b in zip(free, swap, base):
+                    l['sites'] = b[::-1] if s else list(b)
+                if _isomer_ok(ligs, isomer, geo):
+                    break
+            else:
+                continue
+            break
         else:
-            raise ValueError(f'"isomer": "{isomer}" cannot be reached with these sites; give "at" for every ligand')
+            raise ValueError(f'"isomer": "{isomer}" cannot be reached with these sites' + ('; check "at"' if any(l['at'] for l in ligs) else ''))
         want = str(spec.get('chirality', '')).replace('Delta', 'Δ').replace('Lambda', 'Λ')
         pairs = [[s[2] for s in l['sites']] for l in ligs if len(l['don']) == 2]
         if want and geo == 'octahedral' and helicity(pairs) not in ('', want) and all(l['at'] is None for l in ligs):
@@ -484,6 +545,9 @@ def _place(ligs, geo, spec, theta):
         if len(don) == 1:
             t = math.radians(l['sites'][0][0])
             if l['hapto']:
+                if abs(math.sin(t)) < 0.99:
+                    raise ValueError(f'{l["name"]} is bound through its face and is drawn above or below the metal: use the geometry '
+                                     '"sandwich" or "piano stool", or "at": "up" or "down"')
                 if math.sin(t) < 0:
                     m.transform(lambda x, y: (x, -y))
                     m.front[-1] = _front_path(m, len(m.rings[0]))
@@ -566,7 +630,24 @@ def _assemble(ligs, metal, spec, style, rotate=0):
         if source:
             _check_part(mol, set(rng), source, loose)
     mol.source = '.'.join(p[1] for p in parts if p[1])
+    for a in mol.atoms:
+        if a.label in LABELS and not a.metal:
+            a.hidden, a.src = _behind(a.label), 0
+    # the charge of the whole ion sits on the metal in the files; the picture shows it at the corner bracket
+    own = sum(a.charge + sum(c for _, c, _ in (a.group or a.hidden or {'full': {}})['full'].values()) for a in mol.atoms)
+    M.charge = int(spec.get('charge') or 0) - own
     return mol
+
+
+def _behind(label):
+    """The atoms of a ligand that is drawn as a label, in the form of a condensed group."""
+    m = chem.I.loadMolecule(LABELS[label])
+    m.dearomatize()
+    m.layout()
+    x0, y0, _ = m.getAtom(0).xyz()
+    return {'name': label, 'full': {a.index(): (a.symbol(), a.charge() or 0, 0) for a in m.iterateAtoms()},
+            'xy': {a.index(): (a.xyz()[0] - x0, a.xyz()[1] - y0) for a in m.iterateAtoms()},
+            'bonds': [(b.source().index(), b.destination().index(), b.bondOrder()) for b in m.iterateBonds()]}
 
 
 def _make_room(mol, ligs, style):

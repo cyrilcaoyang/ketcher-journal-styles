@@ -3,7 +3,6 @@ import json
 from pathlib import Path
 
 DATA = json.loads((Path(__file__).parent / 'styles.json').read_text(encoding='utf-8'))
-WEDGE = 1.5      # ChemDraw draws the broad end of a wedge 1.5 x the bold width (measured in all four families)
 SCRIPT = 0.75    # sub- and superscripts are 0.75 x the text size (measured: 6.0 with 4.5, 6.5 with 4.9)
 
 
@@ -19,12 +18,11 @@ class Style:
         self.key, self.size, self.raw = key, size, raw
         self.name, self.journals = raw['name'], raw['journals']
         for k, d in geo.items():
-            setattr(self, k, d['value'])         # bond line bold spacing margin hash label text
+            setattr(self, k, d['value'])         # bond line bold wedge spacing margin hash label text
         for k in ('arrow', 'methyl', 'prefix', 'rgroup', 'charge_on_atom', 'cell', 'cell_sep', 'ratios',
                   'yield_word', 'words', 'panel', 'section', 'colours', 'dative', 'min_text', 'min_line', 'max_height'):
             setattr(self, k, raw[k]['value'])
         self.scale = self.bond / raw['print']['bond']['value']      # sheet : print
-        self.wedge = WEDGE * self.bold
         self.widths = {k: d['value'] for k, d in raw['widths'].items()}
 
     def colour(self, name):

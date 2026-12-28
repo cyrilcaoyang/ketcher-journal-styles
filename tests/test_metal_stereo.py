@@ -1,6 +1,8 @@
 """Metal complexes, chiral axes, descriptors and the stated sources of the examples."""
 import json
+import itertools
 import math
+import re
 from pathlib import Path
 
 import pytest
@@ -243,12 +245,12 @@ def test_ket_has_the_atoms_that_were_drawn(path):
     doc = ket.document(cv, f.style)
     seen = 0
     for n, (m, _, _) in enumerate(cv.mols):
-        if any(a.cut or a.el == 'M' or a.label and not a.metal for a in m.atoms):
+        if any(a.cut or a.el == 'M' or a.label and not a.metal and not a.hidden for a in m.atoms):
             continue                                              # R groups and fragments have no formula
         want = Counter()
         for a in m.atoms:
-            if a.group:
-                want.update(el for el, _, _ in a.group['full'].values())
+            if a.group or a.hidden:
+                want.update(el for el, _, _ in (a.group or a.hidden)['full'].values())
             elif not a.hapto:
                 want[a.el] += 1
                 want['H'] += a.h
@@ -258,7 +260,7 @@ def test_ket_has_the_atoms_that_were_drawn(path):
         for a in back.iterateAtoms():
             got[a.symbol()] += 1
             got['H'] += a.countImplicitHydrogens()
-        if any(a.group for a in m.atoms):                         # hydrogens inside a contracted label are not counted here
+        if any(a.group or a.hidden for a in m.atoms):                         # hydrogens inside a contracted label are not counted here
             del want['H'], got['H']
         assert +want == +got, (n, m.source)
         seen += 1
@@ -284,6 +286,103 @@ def test_chelates_find_their_sites(cx):
     k = next(i for i, a in enumerate(m.atoms) if a.metal)
     angles = sorted(math.degrees(math.atan2(m.atoms[j].y - m.atoms[k].y, m.atoms[j].x - m.atoms[k].x)) % 360 for j, _ in m.nbrs(k))
     assert min((b - a) % 360 for a, b in zip(angles, angles[1:] + angles[:1])) > 30
+
+
+def _directions(m):
+    k = next(i for i, a in enumerate(m.atoms) if a.metal)
+    deg = lambda j: round(math.degrees(math.atan2(m.atoms[j].y - m.atoms[k].y, m.atoms[j].x - m.atoms[k].x)))
+    return [(m.atoms[j].hidden['full'][0][0] if m.atoms[j].hidden else m.atoms[j].el, deg(j)) for j, _ in m.nbrs(k)]
+
+
+def _angle(m, el):
+    a, b = [d for e, d in _directions(m) if e == el]
+    return abs(math.remainder(a - b, 360))
+
+
+@pytest.mark.parametrize('order', sorted(set(itertools.permutations(['Cl', 'Cl', 'NH3', 'NH3']))))
+def test_square_planar_isomers_do_not_depend_on_the_order(order):
+    for iso, want in (('cis', 90), ('trans', 180)):
+        m = metal.build({'metal': 'Pt', 'geometry': 'square planar', 'ligands': list(order), 'isomer': iso}, styles.get('acs'))
+        assert _angle(m, 'Cl') == want and _angle(m, 'N') == want
+
+
+@pytest.mark.parametrize('order', [['Cl', 'Cl'] + ['NH3'] * 4, ['NH3'] * 4 + ['Cl', 'Cl'], ['NH3', 'Cl', 'NH3', 'NH3', 'Cl', 'NH3']])
+def test_octahedral_isomers_do_not_depend_on_the_order(order):
+    st, cx = styles.get('acs'), lambda **k: metal.build({'metal': 'Co', 'geometry': 'octahedral', **k}, styles.get('acs'))
+    assert _angle(cx(ligands=order, isomer='trans'), 'Cl') == 180
+    assert _angle(cx(ligands=order, isomer='cis'), 'Cl') != 180
+    three = [x for x in order if x == 'Cl'] + ['Cl'] + ['NH3'] * 3
+    for iso, n in (('fac', 0), ('mer', 1)):                    # opposite pairs among three equal ligands
+        for lig in (three, three[::-1], three[::2] + three[1::2]):
+            d = [a for e, a in _directions(cx(ligands=lig, isomer=iso)) if e == 'Cl']
+            assert sum(abs(math.remainder(a - b, 360)) == 180 for a, b in itertools.combinations(d, 2)) == n
+
+
+def test_isomers_that_cannot_be_are_refused():
+    cx = lambda **k: metal.build(k, styles.get('acs'))
+    with pytest.raises(ValueError, match='above or below'):                             # a ring beside the metal would show its edge
+        cx(metal='Fe', geometry='linear', ligands=['Cp', 'Cp'])
+    with pytest.raises(ValueError, match='cannot be reached'):                          # sites given by hand contradict the name
+        cx(metal='Pt', geometry='square planar', isomer='trans', ligands=[{'lig': 'Cl', 'at': 'up left'}, {'lig': 'Cl', 'at': 'up right'}, 'NH3', 'NH3'])
+    with pytest.raises(ValueError, match='cannot be reached'):
+        cx(metal='Pd', geometry='square planar', isomer='trans', ligands=['dppe', 'Cl', 'Cl'])
+    with pytest.raises(ValueError, match='not clear'):
+        cx(metal='Ru', geometry='octahedral', isomer='trans', ligands=['CO', 'CO', 'Cl', 'Cl', 'PPh3', 'PPh3'])
+    with pytest.raises(ValueError, match='no meaning'):
+        cx(metal='Ni', geometry='tetrahedral', isomer='cis', ligands=['CO', 'CO', 'PPh3', 'PPh3'])
+    m = cx(metal='Ru', geometry='octahedral', isomer='trans-PPh3, cis-Cl', ligands=['CO', 'Cl', 'PPh3', 'CO', 'Cl', 'PPh3'])
+    assert _angle(m, 'P') == 180 and _angle(m, 'Cl') != 180
+    assert any('isomer' in n for n in cx(metal='Pt', geometry='square planar', ligands=['Cl', 'Cl', 'NH3', 'NH3']).notes)
+
+
+def _files(item, formats=('ket', 'cdxml')):
+    f = figure.Figure({'style': 'acs', 'rows': [{'grid': {'columns': 1, 'cells': [item]}}]})
+    cv = f.build()
+    from kjs import cdxml
+    return ket.document(cv, f.style), cdxml.document(cv, f.style, 500, 500), f.notes
+
+
+@pytest.mark.parametrize('cx, salt, formula, charge', [
+    ({'metal': 'Pt', 'geometry': 'square planar', 'ligands': ['Cl', 'Cl', 'NH3', 'NH3'], 'isomer': 'cis'}, None, {'Pt': 1, 'Cl': 2, 'N': 2, 'H': 6}, 0),
+    ({'metal': 'Co', 'geometry': 'octahedral', 'ligands': [{'lig': 'NH3', 'n': 6}]}, '3+', {'Co': 1, 'N': 6, 'H': 18}, 3),
+    ({'metal': 'Fe', 'geometry': 'trigonal bipyramidal', 'ligands': ['dppe', 'CO', 'CO', 'CO']}, None, {'Fe': 1, 'C': 29, 'H': 24, 'O': 3, 'P': 2}, 0),
+    ({'metal': 'Rh', 'geometry': 'square planar', 'ligands': ['PPh3', 'PPh3', 'PPh3', 'Cl']}, None, {'Rh': 1, 'C': 54, 'H': 45, 'P': 3, 'Cl': 1}, 0),
+    ({'metal': 'Ru', 'ox': 'II', 'ligands': ['bpy'] * 3, 'chirality': 'Δ'}, '2+', {'Ru': 1, 'C': 30, 'H': 24, 'N': 6}, 2),
+    ({'metal': 'Ir', 'ligands': ['ppy', 'ppy', 'bpy'], 'isomer': 'trans-N', 'charge': 1}, 'PF6', {'Ir': 1, 'C': 32, 'H': 24, 'N': 4}, 1),
+])
+def test_files_hold_the_whole_ion(cx, salt, formula, charge):
+    """Ligands drawn as labels are there with all atoms, and the charge is chemistry, not only text at the bracket."""
+    from collections import Counter
+    from indigo import Indigo
+    ind = Indigo()
+    ind.setOption('ignore-stereochemistry-errors', True)
+    doc, xml, _ = _files({'complex': cx, **({'salt': salt} if salt else {})})
+    back = ind.loadMolecule(json.dumps({'ket_version': '2.0.0', 'root': {'nodes': [{'$ref': 'mol0'}], 'connections': [], 'templates': []}, 'mol0': doc['mol0']}))
+    got = Counter()
+    for a in back.iterateAtoms():
+        got[a.symbol()] += 1
+        got['H'] += a.countImplicitHydrogens()
+    assert +got == Counter(formula)
+    assert sum(a.charge() or 0 for a in back.iterateAtoms()) == charge
+    assert sum(map(int, re.findall(r'Charge="(-?\d+)"', xml))) == charge
+
+
+def test_charge_is_not_written_twice():
+    """Ketcher shows it on the metal and drops the bracket: a loose '2+' beside the ion would read as a second charge."""
+    for salt, times in (('2+', 0), ('(PF6)2', 1)):
+        doc, xml, _ = _files({'complex': {'metal': 'Ru', 'ligands': ['bpy'] * 3, 'chirality': 'Δ', 'charge': 2}, 'salt': salt})
+        assert sum(n.get('type') == 'text' for n in doc['root']['nodes']) == times
+
+
+def test_charge_and_bracket_must_agree():
+    with pytest.raises(ValueError, match='charge'):
+        _files({'complex': {'metal': 'Ru', 'ligands': ['bpy'] * 3, 'chirality': 'Δ', 'charge': 3}, 'salt': '2+'})
+    assert any('"charge"' in n[1] for n in _files({'complex': {'metal': 'Ru', 'ligands': ['bpy'] * 3, 'chirality': 'Δ'}, 'salt': '(PF6)2'})[2])
+
+
+def test_heavy_hydrogen_in_cdxml():
+    for smi, iso in (('[2H][C@](F)(Cl)Br', 2), ('[3H]c1ccccc1', 3)):
+        assert f'Element="1" NumHydrogens="0" Isotope="{iso}"' in _files({'mol': smi, 'cip': True})[1]
 
 
 NO_FORMULA = {'acs_urbanczyk2026_table1', 'angew_bender2026_scheme1'}          # an R group in every structure

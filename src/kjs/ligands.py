@@ -27,6 +27,9 @@ LIGANDS = {
     'PPh3': '{PPh3:91}', 'PCy3': '{PCy3:91}', 'PMe3': '{PMe3:91}', 'PtBu3': '{PtBu3:91}', 'NH3': '{NH3:91}', 'OH2': '{OH2:91}',
     'OTf': '{OTf:91}', 'THF': '{thf:91}',
 }
+# what a ligand label stands for, donor first; the files for Ketcher and ChemDraw hold these atoms
+LABELS = {'CO': '[C-]#[O+]', 'PPh3': 'P(c1ccccc1)(c1ccccc1)c1ccccc1', 'PCy3': 'P(C1CCCCC1)(C1CCCCC1)C1CCCCC1', 'PMe3': 'P(C)(C)C',
+          'PtBu3': 'P(C(C)(C)C)(C(C)(C)C)C(C)(C)C', 'NH3': 'N', 'OH2': 'O', 'OTf': '[O]S(=O)(=O)C(F)(F)F', 'thf': 'O1CCCC1'}
 # rings bound through their face: (ring size, substituents by ring position)
 HAPTO = {'Cp': (5, {}), 'Cp*': (5, {k: 'Me' for k in range(5)}), 'benzene': (6, {}), 'p-cymene': (6, {0: 'iPr', 3: 'Me'}),
          'mesitylene': (6, {0: 'Me', 2: 'Me', 4: 'Me'}), 'hexamethylbenzene': (6, {k: 'Me' for k in range(6)})}

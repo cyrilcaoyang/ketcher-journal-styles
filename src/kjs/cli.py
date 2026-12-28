@@ -56,7 +56,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     try:
         return run(a)
-    except (ValueError, OSError) as e:
+    except (ValueError, OSError, RuntimeError) as e:
         print(f'kjs: {e}', file=sys.stderr)
         return 2
 

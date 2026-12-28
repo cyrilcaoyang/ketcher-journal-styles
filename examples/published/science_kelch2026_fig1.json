@@ -25,6 +25,7 @@
       "complex": {
        "metal": "Ru",
        "ox": "II",
+       "charge": 2,
        "ligands": [
         {
          "lig": "bpy",

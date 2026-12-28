@@ -38,7 +38,7 @@ From Python:
 ```python
 from kjs import figure
 files, size, notes = figure.render({'style': 'nature', 'rows': [{'scheme': [
-    {'mol': 'Brc1ccccc1'}, {'arrow': '->', 'above': ['Pd(PPh3)4']}, {'mol': 'N#Cc1ccccc1'}]}]}, 'cyanation.svg')
+    {'mol': 'CC(=O)c1ccccc1'}, {'arrow': '->', 'above': ['NaBH4'], 'below': ['MeOH']}, {'mol': 'CC(O)c1ccccc1'}]}]}, 'reduction.svg')
 ```
 
 The file format is described in [AGENTS.md](AGENTS.md#the-spec); the files in [`examples/`](examples) are good starting points.
@@ -83,6 +83,7 @@ To ask Codex: `codex exec -m gpt-6-astra "Read AGENTS.md, then add …"`.
 Code: [Apache-2.0](LICENSE), the licence of Ketcher and Indigo (both by EPAM Systems). The bundled Liberation Sans fonts are under the SIL Open Font License
 ([text](src/kjs/fonts/LICENSE-OFL.txt)); they have the same widths as Arial.
 
-The images in [`docs/published/`](docs/published) are cropped from open-access articles and stay under the CC BY 4.0 licence of each article:
+The images in [`docs/published/`](docs/published) are cropped from open-access articles and stay under the licence of each article,
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/):
 Urbańczyk 2026, Org. Lett.; Bender 2026, Angew Chem Int Ed; Zhang 2025, Nature; Soika 2025, Nat. Chem. Links and details are in [docs/EXAMPLES.md](docs/EXAMPLES.md).
 Journal names belong to their publishers.

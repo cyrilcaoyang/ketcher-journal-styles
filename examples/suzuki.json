@@ -1,13 +1,13 @@
 {
  "style": "acs", "width": "single",
- "title": "Suzuki-Miyaura coupling (typical conditions)",
- "source": {"cite": "Miyaura 1995, Chem. Rev.", "doi": "10.1021/cr00039a007", "read": "2026-12-28, Crossref record only", "taken": "the reaction type; the substrates and conditions are typical ones chosen for the example, not one entry of the review"},
+ "title": "Suzuki-Miyaura coupling (Alazemi 2022, ACS Omega)",
+ "source": {"cite": "Alazemi 2022, ACS Omega", "doi": "10.1021/acsomega.2c01809", "where": "section 2.4", "licence": "CC BY-NC-ND 4.0 (facts only, nothing copied)", "read": "2026-12-28", "taken": "substrates, conditions and isolated yield of one coupling", "changed": "our own drawing and numbering; ChsB-Pd is the authors' palladium catalyst on a chitosan support; MW is microwave heating"},
  "rows": [
   {"scheme": [
     {"mol": "COc1ccc([Br:12])cc1", "id": "1"}, "+",
-    {"mol": "OB(O)c1ccccc1", "id": "2"},
-    {"arrow": "->", "above": ["Pd(PPh3)4 (3 mol %)"], "below": ["K2CO3 (2 equiv)", "toluene/H2O, 80 °C"]},
-    {"mol": "COc1cc[c:1](cc1)-[c:1]1ccccc1", "id": "3"}
+    {"mol": "OB(O)c1ccccc1", "id": "2", "label": "1.2 equiv"},
+    {"arrow": "->", "above": ["ChsB-Pd", "(0.0051 mol %)", "NaHCO3 (2 equiv)"], "below": ["EtOH/H2O (1:1)", "MW, 80 °C", "10 min"]},
+    {"mol": "COc1cc[c:1](cc1)-[c:1]1ccccc1", "id": "3", "yield": 94}
   ]}
  ]
 }

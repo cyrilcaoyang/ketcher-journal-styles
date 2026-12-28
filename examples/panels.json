@@ -7,7 +7,7 @@
   {"scheme": [
     {"mol": "CC(=O)C"}, "+",
     {"mol": "O=[CH:12]{R}"},
-    {"arrow": "->", "above": ["L-proline (30 mol%)"], "below": ["DMSO, rt, 2-8 h"]},
+    {"arrow": "->", "above": ["L-proline (30 mol%)"], "below": ["DMSO/acetone (4:1), rt, 2-8 h"]},
     {"mol": "CC(=O)[CH2:1][C@H:1]({R})O"}
   ]},
   {"panel": "b", "title": "Selected products"},
@@ -15,7 +15,7 @@
     {"mol": "CC(=O)C[C@@H](O)c1ccc([N+](=O)[O-])cc1", "id": "1", "yield": 68, "ee": 76},
     {"mol": "CC(=O)C[C@@H](O)c1ccccc1Cl", "id": "4", "yield": 94, "ee": 69},
     {"mol": "CC(=O)C[C@@H](O)c1ccc2ccccc2c1", "id": "5", "yield": 54, "ee": 77},
-    {"mol": "CC(=O)C[C@@H](O)C(C)C", "id": "6", "yield": 97, "ee": 96}
+    {"mol": "CC(=O)C[C@@H](O)C(C)C", "id": "6", "yield": 97, "ee": 96, "note": "48 h"}
   ]}},
   {"panel": "c", "title": "Proposed enamine formation"},
   {"scheme": [

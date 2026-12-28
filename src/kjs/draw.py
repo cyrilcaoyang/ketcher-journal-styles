@@ -40,11 +40,12 @@ class Canvas:
         self.prims.append(('rect', x, y, w, h, colour, lw, radius, fill))
 
     def text(self, x, y, runs, size, colour='#000000', record=True):
+        """record: also a text object in .ket and .cdxml; 'cdxml': only there."""
         if not runs:
             return
         self.prims.append(('text', x, y, runs, size, colour))
         if record:
-            self.texts.append((x, y, runs, size, colour, T.width(runs, size)))
+            self.texts.append((x, y, runs, size, colour, T.width(runs, size), record == 'cdxml'))
 
     def shift(self, dx, dy):
         def mv(p):

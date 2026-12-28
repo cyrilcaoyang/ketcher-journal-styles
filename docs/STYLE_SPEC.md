@@ -16,7 +16,8 @@ Every number says where it comes from:
 |---|---|---|---|---|---|
 | Bond length, pt | 9 M | 9.9 I | 10.8 S | 10.8 S | 9.6 M |
 | Line width, pt | 0.7 M | 0.63 M | 0.6 S | 0.6 S | 0.72 M |
-| Bold and wedge end, pt | 1.25 I | 1.52 I | 1.56 S | 1.56 S | 1.33 I |
+| Bold bond, pt | 1.25 I | 1.52 I | 1.56 S | 1.56 S | 1.33 I |
+| Broad end of a wedge, pt | 1.875 I | 2.28 I | 2.34 I | 2.34 I | 1.995 I |
 | Double bond gap, share of bond | 0.18 S | 0.18 S | 0.18 S | 0.18 S | 0.18 I |
 | Hash spacing, pt | 1.7 M | 1.8 M | 1.7 S | 1.7 S | 1.8 M |
 | Space round a label, pt | 1 I | 1.17 I | 1.19 S | 1.19 S | 1.07 I |
@@ -31,7 +32,8 @@ Every number says where it comes from:
 |---|---|---|---|---|---|
 | Bond length, pt | 14.4 S | 17 S | – | – | – |
 | Line width, pt | 0.6 S | 0.75 S | – | – | – |
-| Bold and wedge end, pt | 2 S | 2.6 S | – | – | – |
+| Bold bond, pt | 2 S | 2.6 S | – | – | – |
+| Broad end of a wedge, pt | 3 I | 3.9 I | – | – | – |
 | Double bond gap, share of bond | 0.18 S | 0.18 S | – | – | – |
 | Hash spacing, pt | 2.5 S | 2.6 S | – | – | – |
 | Space round a label, pt | 1.6 S | 2 S | – | – | – |
@@ -48,7 +50,8 @@ For J. Am. Chem. Soc. and sister journals.
 |---|---|---|---|---|
 | Bond length, pt, print | 9 | measured | [measured](#measured) | median of 4 papers (8.1 to 10.2) |
 | Line width, pt, print | 0.7 | measured | [measured](#measured) | median of 4 papers (0.55 to 0.77). The style sheet scaled to this size would give 0.38, below the stated 0.5 pt minimum |
-| Bold and wedge end, pt, print | 1.25 | inferred | [acs-catal](#acs-catal) | style sheet scaled by 9.0/14.4 |
+| Bold bond, pt, print | 1.25 | inferred | [acs-catal](#acs-catal) | style sheet scaled by 9.0/14.4 |
+| Broad end of a wedge, pt, print | 1.875 | inferred | [measured](#measured) | 1.5 x the bold width. Scaled to this bond length, 2 of 14 measured pages lie within 10%; the others run from 1.1 to 2.8 pt |
 | Double bond gap, share of bond, print | 0.18 | stated | [acs-catal](#acs-catal) | measured 17 to 21% |
 | Hash spacing, pt, print | 1.7 | measured | [measured](#measured) | bar to bar, 0.19 of a bond |
 | Space round a label, pt, print | 1 | inferred | [acs-catal](#acs-catal) | style sheet scaled |
@@ -56,7 +59,8 @@ For J. Am. Chem. Soc. and sister journals.
 | Other text, pt, print | 6 | measured | [measured](#measured) |  |
 | Bond length, pt, sheet | 14.4 | stated | [acs-catal](#acs-catal) |  |
 | Line width, pt, sheet | 0.6 | stated | [acs-catal](#acs-catal) |  |
-| Bold and wedge end, pt, sheet | 2 | stated | [acs-catal](#acs-catal) |  |
+| Bold bond, pt, sheet | 2 | stated | [acs-catal](#acs-catal) |  |
+| Broad end of a wedge, pt, sheet | 3 | inferred | [measured](#measured) | 1.5 x the bold width, the ratio of the printed size |
 | Double bond gap, share of bond, sheet | 0.18 | stated | [acs-catal](#acs-catal) |  |
 | Hash spacing, pt, sheet | 2.5 | stated | [acs-catal](#acs-catal) |  |
 | Space round a label, pt, sheet | 1.6 | stated | [acs-catal](#acs-catal) |  |
@@ -90,7 +94,8 @@ For Angew. Chem. Int. Ed. and sister journals.
 |---|---|---|---|---|
 | Bond length, pt, print | 9.9 | inferred | [angew-cds](#angew-cds) | style sheet scaled so that its 12 pt text prints at the stated 7 pt; measured 8.3 to 12.1, median 9.8 |
 | Line width, pt, print | 0.63 | measured | [measured](#measured) | 0.065 of a bond in 2 papers |
-| Bold and wedge end, pt, print | 1.52 | inferred | [angew-cds](#angew-cds) | scaled by 7/12 |
+| Bold bond, pt, print | 1.52 | inferred | [angew-cds](#angew-cds) | scaled by 7/12 |
+| Broad end of a wedge, pt, print | 2.28 | inferred | [measured](#measured) | 1.5 x the bold width. Scaled to this bond length, 6 of 11 measured pages lie within 10%; the others run from 1.9 to 3.4 pt |
 | Double bond gap, share of bond, print | 0.18 | stated | [angew-cds](#angew-cds) | measured 18 to 20% |
 | Hash spacing, pt, print | 1.8 | measured | [measured](#measured) | 0.19 of a bond |
 | Space round a label, pt, print | 1.17 | inferred | [angew-cds](#angew-cds) | scaled |
@@ -98,7 +103,8 @@ For Angew. Chem. Int. Ed. and sister journals.
 | Other text, pt, print | 7 | stated | [angew-graphics](#angew-graphics) |  |
 | Bond length, pt, sheet | 17 | stated | [angew-cds](#angew-cds) |  |
 | Line width, pt, sheet | 0.75 | stated | [angew-cds](#angew-cds) |  |
-| Bold and wedge end, pt, sheet | 2.6 | stated | [angew-cds](#angew-cds) |  |
+| Bold bond, pt, sheet | 2.6 | stated | [angew-cds](#angew-cds) |  |
+| Broad end of a wedge, pt, sheet | 3.9 | inferred | [measured](#measured) | 1.5 x the bold width, the ratio of the printed size |
 | Double bond gap, share of bond, sheet | 0.18 | stated | [angew-cds](#angew-cds) |  |
 | Hash spacing, pt, sheet | 2.6 | stated | [angew-cds](#angew-cds) |  |
 | Space round a label, pt, sheet | 2 | stated | [angew-cds](#angew-cds) |  |
@@ -132,7 +138,8 @@ For Nature (redrawn by its art desk).
 |---|---|---|---|---|
 | Bond length, pt, print | 10.8 | stated | [nature-structures](#nature-structures) | 0.381 cm; measured 10.98 |
 | Line width, pt, print | 0.6 | stated | [nature-structures](#nature-structures) | 0.021 cm; measured 0.60 |
-| Bold and wedge end, pt, print | 1.56 | stated | [nature-structures](#nature-structures) | 0.055 cm |
+| Bold bond, pt, print | 1.56 | stated | [nature-structures](#nature-structures) | 0.055 cm |
+| Broad end of a wedge, pt, print | 2.34 | inferred | [measured](#measured) | 1.5 x the bold width. Scaled to this bond length, 10 of 21 measured pages lie within 10%; the others run from 2.2 to 3.1 pt |
 | Double bond gap, share of bond, print | 0.18 | stated | [nature-structures](#nature-structures) | measured 18% |
 | Hash spacing, pt, print | 1.7 | stated | [nature-structures](#nature-structures) | 0.06 cm |
 | Space round a label, pt, print | 1.19 | stated | [nature-structures](#nature-structures) | 0.042 cm |
@@ -166,7 +173,8 @@ For Nat. Chem., Nat. Synth., Nat. Catal., Nat. Commun..
 |---|---|---|---|---|
 | Bond length, pt, print | 10.8 | stated | [nature-structures](#nature-structures) | 0.381 cm; measured 10.98 |
 | Line width, pt, print | 0.6 | stated | [nature-structures](#nature-structures) | 0.021 cm; measured 0.60 |
-| Bold and wedge end, pt, print | 1.56 | stated | [nature-structures](#nature-structures) | 0.055 cm |
+| Bold bond, pt, print | 1.56 | stated | [nature-structures](#nature-structures) | 0.055 cm |
+| Broad end of a wedge, pt, print | 2.34 | inferred | [measured](#measured) | 1.5 x the bold width. Scaled to this bond length, 10 of 21 measured pages lie within 10%; the others run from 2.2 to 3.1 pt |
 | Double bond gap, share of bond, print | 0.18 | stated | [nature-structures](#nature-structures) | measured 18% |
 | Hash spacing, pt, print | 1.7 | stated | [nature-structures](#nature-structures) | 0.06 cm |
 | Space round a label, pt, print | 1.19 | stated | [nature-structures](#nature-structures) | 0.042 cm |
@@ -200,7 +208,8 @@ For Science, Sci. Adv. and sister journals (AAAS).
 |---|---|---|---|---|
 | Bond length, pt, print | 9.6 | measured | [measured](#measured) | median of 3 papers (8.8 to 9.8); AAAS states no structure settings |
 | Line width, pt, print | 0.72 | measured | [measured](#measured) | median 0.735 (0.57 to 0.87) |
-| Bold and wedge end, pt, print | 1.33 | inferred | [acs-catal](#acs-catal) | the ACS sheet scaled to this bond; wedge ends measured at 1.95 = 1.5 x 1.30 |
+| Bold bond, pt, print | 1.33 | inferred | [acs-catal](#acs-catal) | the ACS sheet scaled to this bond; wedge ends measured at 1.95 = 1.5 x 1.30 |
+| Broad end of a wedge, pt, print | 1.995 | inferred | [measured](#measured) | 1.5 x the bold width. Scaled to this bond length, 7 of 9 measured pages lie within 10%; the others run from 1.9 to 3.6 pt |
 | Double bond gap, share of bond, print | 0.18 | inferred | [measured](#measured) | measured 17 to 22%, median 19% |
 | Hash spacing, pt, print | 1.8 | measured | [measured](#measured) |  |
 | Space round a label, pt, print | 1.07 | inferred | [acs-catal](#acs-catal) | the ACS sheet scaled |

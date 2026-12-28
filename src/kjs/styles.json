@@ -94,6 +94,12 @@
      "basis": "stated",
      "source": "acs-catal"
     },
+    "wedge": {
+     "value": 3.0,
+     "basis": "inferred",
+     "source": "measured",
+     "note": "1.5 x the bold width, the ratio of the printed size"
+    },
     "spacing": {
      "value": 0.18,
      "basis": "stated",
@@ -139,6 +145,12 @@
      "basis": "inferred",
      "source": "acs-catal",
      "note": "style sheet scaled by 9.0/14.4"
+    },
+    "wedge": {
+     "value": 1.875,
+     "basis": "inferred",
+     "source": "measured",
+     "note": "1.5 x the bold width. Scaled to this bond length, 2 of 14 measured pages lie within 10%; the others run from 1.1 to 2.8 pt"
     },
     "spacing": {
      "value": 0.18,
@@ -341,6 +353,12 @@
      "basis": "stated",
      "source": "angew-cds"
     },
+    "wedge": {
+     "value": 3.9,
+     "basis": "inferred",
+     "source": "measured",
+     "note": "1.5 x the bold width, the ratio of the printed size"
+    },
     "spacing": {
      "value": 0.18,
      "basis": "stated",
@@ -386,6 +404,12 @@
      "basis": "inferred",
      "source": "angew-cds",
      "note": "scaled by 7/12"
+    },
+    "wedge": {
+     "value": 2.28,
+     "basis": "inferred",
+     "source": "measured",
+     "note": "1.5 x the bold width. Scaled to this bond length, 6 of 11 measured pages lie within 10%; the others run from 1.9 to 3.4 pt"
     },
     "spacing": {
      "value": 0.18,
@@ -576,6 +600,12 @@
      "basis": "stated",
      "source": "nature-structures",
      "note": "0.055 cm"
+    },
+    "wedge": {
+     "value": 2.34,
+     "basis": "inferred",
+     "source": "measured",
+     "note": "1.5 x the bold width. Scaled to this bond length, 10 of 21 measured pages lie within 10%; the others run from 2.2 to 3.1 pt"
     },
     "spacing": {
      "value": 0.18,
@@ -779,6 +809,12 @@
      "source": "nature-structures",
      "note": "0.055 cm"
     },
+    "wedge": {
+     "value": 2.34,
+     "basis": "inferred",
+     "source": "measured",
+     "note": "1.5 x the bold width. Scaled to this bond length, 10 of 21 measured pages lie within 10%; the others run from 2.2 to 3.1 pt"
+    },
     "spacing": {
      "value": 0.18,
      "basis": "stated",
@@ -972,6 +1008,12 @@
      "basis": "inferred",
      "source": "acs-catal",
      "note": "the ACS sheet scaled to this bond; wedge ends measured at 1.95 = 1.5 x 1.30"
+    },
+    "wedge": {
+     "value": 1.995,
+     "basis": "inferred",
+     "source": "measured",
+     "note": "1.5 x the bold width. Scaled to this bond length, 7 of 9 measured pages lie within 10%; the others run from 1.9 to 3.6 pt"
     },
     "spacing": {
      "value": 0.18,

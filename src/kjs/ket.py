@@ -35,9 +35,9 @@ def _add_mol(root, name, mol, dx, dy, proxy=False):
         elif a.cut and not proxy:
             continue                              # Ketcher marks the atom that is left with an attachment point
         elif a.metal:
-            at[i] = put(a.el, a.x, a.y)
-        elif a.group:
-            g = a.group
+            at[i] = put(a.el, a.x, a.y, a.charge)
+        elif a.group or a.hidden and not proxy:
+            g = a.group or a.hidden
             ids = {}
             # Ketcher puts a contracted label at the mean of all its atoms: move the hidden ones so that the mean is
             # the attachment atom, or the label and its bond end up in the wrong place
@@ -51,6 +51,8 @@ def _add_mol(root, name, mol, dx, dy, proxy=False):
             at[i] = ids[a.src]
             for p, q, order in g['bonds']:
                 bonds.append({'type': order, 'atoms': [ids[p], ids[q]]})
+            if len(ids) == 1:                     # NH3, OH2: an atom, no group
+                continue
             sgroups.append({'type': 'SUP', 'atoms': sorted(ids.values()), 'name': g['name'], 'expanded': False,
                             'id': len(sgroups), 'attachmentPoints': [{'attachmentAtom': ids[a.src]}]})
         elif (a.label or a.cut) and proxy:
@@ -81,7 +83,9 @@ def _add_mol(root, name, mol, dx, dy, proxy=False):
             d['stereo'] = _STEREO[b.mark]
         if b.order == 9 and b.mark and not proxy:
             i = b.b                                       # a valence, or Ketcher adds a hydrogen to the donor
-            atoms[at[i]]['explicitValence'] = int(sum(1 if q.order == 9 else q.order for _, q in mol.nbrs(i))) + mol.atoms[i].h
+            q, g = mol.atoms[i], mol.atoms[i].group or mol.atoms[i].hidden
+            inside = sum(o for *ends, o in g['bonds'] if q.src in ends) if g else 0
+            atoms[at[i]]['explicitValence'] = int(sum(1 if c.order == 9 else c.order for _, c in mol.nbrs(i))) + inside + q.h
         bonds.append(d)
     node = {'type': 'molecule', 'atoms': atoms}
     if bonds:
@@ -178,7 +182,8 @@ def document(canvas, style):
     for x, y in canvas.pluses:
         nodes.append({'type': 'plus', 'location': [round(x / u, 4), round(-y / u, 4), 0], 'prop': {}})
     for t in canvas.texts:
-        nodes.append(_text_node(t, u, style))
+        if not t[6]:
+            nodes.append(_text_node(t[:6], u, style))
     return {'ket_version': '2.0.0', **root}                   # without it Indigo reads the file but drops the text
 
 

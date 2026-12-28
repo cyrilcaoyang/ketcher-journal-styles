@@ -40,12 +40,14 @@ Quick commands for small jobs:
 
 ```bash
 kjs mol 'CC(=O)Oc1ccccc1C(=O)O' -s jacs -o aspirin.png --label Aspirin
-kjs scheme 'Brc1ccccc1 + OB(O)c1ccccc1 -> c1ccccc1-c1ccccc1' -s angew --above 'Pd(PPh3)4 (5 mol%)' --below 'K2CO3, 80 °C' -o suzuki.svg
+kjs scheme 'Brc1ccccc1 + OB(O)c1ccccc1 -> c1ccccc1-c1ccccc1' -s angew --above '[Pd]' --below 'base' -o suzuki.svg
 ```
 
 ## Rules
 
-- **Do not invent chemistry.** No made-up yields, ee, conditions or compound numbers. For a template, leave them out.
+- **Do not invent chemistry.** No made-up yields, ee, conditions or compound numbers, and no "typical" conditions. A reaction from a source shows what that
+  source says, exceptions included (a longer time for one product, a footnote). A template without a source shows no conditions, or `[Pd]`-style placeholders,
+  and says that it is one. Check that every atom of the product has an origin in the scheme.
 - **State the source.** A figure or compound taken from a paper gets a `source` entry (below). Give first author, year and the journal
   abbreviation from Crossref (`short-container-title`). If you read only the bibliographic record, say so in `read`.
 - **Do not copy published figures.** Redraw, cite, and write what you changed.
@@ -59,12 +61,12 @@ kjs scheme 'Brc1ccccc1 + OB(O)c1ccccc1 -> c1ccccc1-c1ccccc1' -s angew --above 'P
 ```json
 {
   "style": "acs", "width": "single",
-  "source": {"cite": "Miyaura 1995, Chem. Rev.", "doi": "10.1021/cr00039a007", "read": "2026-12-28, Crossref record only", "taken": "the reaction type"},
+  "source": {"cite": "Alazemi 2022, ACS Omega", "doi": "10.1021/acsomega.2c01809", "where": "section 2.4", "read": "2026-12-28", "taken": "one coupling"},
   "rows": [
     {"scheme": [
-      {"mol": "COc1ccc([Br:12])cc1", "id": "1"}, "+", {"mol": "OB(O)c1ccccc1", "id": "2"},
-      {"arrow": "->", "above": ["Pd(PPh3)4 (3 mol%)"], "below": ["K2CO3 (2 equiv)", "toluene/H2O, 80 °C"]},
-      {"mol": "COc1cc[c:1](cc1)-[c:1]1ccccc1", "id": "3", "yield": 91}
+      {"mol": "COc1ccc([Br:12])cc1", "id": "1"}, "+", {"mol": "OB(O)c1ccccc1", "id": "2", "label": "1.2 equiv"},
+      {"arrow": "->", "above": ["ChsB-Pd", "(0.0051 mol%)", "NaHCO3 (2 equiv)"], "below": ["EtOH/H2O (1:1)", "MW, 80 °C", "10 min"]},
+      {"mol": "COc1cc[c:1](cc1)-[c:1]1ccccc1", "id": "3", "yield": 94}
     ]},
     {"section": "Scope"},
     {"grid": {"columns": 3, "cells": [{"mol": "…", "id": "3a", "yield": 88, "ee": 96}]}}
@@ -72,7 +74,7 @@ kjs scheme 'Brc1ccccc1 + OB(O)c1ccccc1 -> c1ccccc1-c1ccccc1' -s angew --above 'P
 }
 ```
 
-(The 91, 88 and 96 above only show where a number goes.)
+(In the grid, 88 and 96 only show where a number goes.)
 
 **Figure:** `rows` (required), `style`, `width` (`single`, `double` or points), `size` (`print`, the default, is the size on the journal page;
 `sheet` is the publisher's drawing sheet for ACS and Wiley), `gap` (space between rows, 1 is normal), `dative` (`line`, `dash`, `arrow`),
@@ -104,7 +106,7 @@ kjs scheme 'Brc1ccccc1 + OB(O)c1ccccc1 -> c1ccccc1-c1ccccc1' -s angew --above 'P
 | `cip` | `true`: writes (*R*), (*S*), (*E*), (*Z*) in place, and (*R*<sub>a</sub>), (*S*<sub>a</sub>) at an axis. If one lands inside a small ring, `rotate` or `flip` may help. No effect on a `complex`: write Δ or Λ in its `label` |
 | `axis` | `R` or `S`: the configuration of a biaryl axis |
 | `brackets` | `true`, or the text outside them: `"‡"`, `"n"`, `"+"` |
-| `salt` | corner bracket of a complex ion with its counter-ion or charge: `"PF6"`, `"2+"` |
+| `salt` | corner bracket of a complex ion with its charge or counter-ion: `"2+"`, `"PF6"` |
 | `layout` | `smart` for cages and bridged rings |
 | `source` | where this compound comes from |
 
@@ -124,22 +126,27 @@ kjs scheme 'Brc1ccccc1 + OB(O)c1ccccc1 -> c1ccccc1-c1ccccc1' -s angew --above 'P
 | `[Br:11]`, `:12`, `:13` | colour the bond to its neighbour of the same number, or the atom's own bond, not the letter |
 | `{R}`, `{Ar^1}`, `{Boc}` | a label in place of an atom: `O=C{R}`, `c1ccccc1{X}` |
 | `*` | cut bond with a wavy line, for a fragment in a scope table: `*c1ccc(F)cc1` |
-| `[C:8]` | wavy bond at this centre: both epimers |
+| `[C:8]` | wavy bond at this centre: configuration not stated. For a mixture, say so in words (`dr`, "racemic") |
 | `:91`, `:92`, … | donor atoms of a ligand, in the order of the sites |
 
 ### Metal complexes
 
 ```json
-{"complex": {"metal": "Ir", "geometry": "octahedral", "ligands": [{"lig": "ppy", "n": 2}, "dtbbpy"], "isomer": "trans-N", "chirality": "Δ"}, "salt": "PF6"}
+{"complex": {"metal": "Ir", "geometry": "octahedral", "ligands": [{"lig": "ppy", "n": 2}, "dtbbpy"], "isomer": "trans-N", "chirality": "Δ", "charge": 1}, "salt": "PF6"}
 ```
 
-- `metal`: element symbol, or `M`. `ox`: `"II"` as a superscript.
+- `metal`: element symbol, or `M`. `ox`: `"II"` as a superscript, a label only.
+- `charge`: of the whole ion, e.g. `1`; it goes into the `.ket` and `.cdxml` files. `"salt": "2+"` sets it by itself; with a counter-ion give both.
 - `geometry`: `octahedral`, `square planar`, `tetrahedral`, `square pyramidal`, `trigonal bipyramidal`, `trigonal planar`, `linear`,
-  `piano stool`, `sandwich`, `flat`. Without it the number of donors decides, so name it for four and five.
+  `piano stool`, `sandwich`, `flat`. **Name it.** Left out, the program guesses for the drawing only: 2, 3 and 6 donors are
+  linear, trigonal planar and octahedral; a ring face makes a piano stool or sandwich; a ligand with three or more donors is drawn `flat`. That says nothing
+  about the real geometry.
 - `ligands`: names or SMILES with donors marked `:91`, `:92` …. Names: `bpy dtbbpy phen terpy ppy dF(CF3)ppy en acac dppe dppp BINAP IMes SIMes IPr
   py MeCN Me Ph OAc Cl Br I F H CO PPh3 PCy3 PMe3 PtBu3 NH3 OH2 OTf THF`, and through a ring face `Cp Cp* benzene p-cymene mesitylene hexamethylbenzene`.
-  Options in the object form: `lig`, `n` (how many), `at` (`"left front"`, or degrees), `order` (2 for an alkylidene), `axis`, `flip`, `turn`, `abbreviate`.
-- `isomer`: `fac`, `mer`, `cis`, `trans`, `trans-N`, `cis-N`. `chirality`: `Δ` or `Λ` for two or three chelate rings.
+  Options in the object form: `lig`, `n` (how many), `at` (`"left front"`, or degrees), `order` (2 for an alkylidene), `axis`, `flip`, `turn`, `abbreviate`,
+  `circle` (`false`: a ring bound through its face is drawn without the inner circle).
+- `isomer`: `fac`, `mer`, `cis`, `trans`, or with the pair named: `trans-N`, `cis-Cl`, `"trans-PPh3, cis-Cl"`. The program arranges the ligands to fit, checks the
+  directions, and refuses what cannot be. `chirality`: `Δ` or `Λ` for two or three chelate rings.
 - Wedged bonds point to the reader, hashed bonds away. The program places the donors from the geometry and checks Δ/Λ with the IUPAC skew-line rule.
 - A ligand alone in its binding shape: a `mol` with two or more donors marked `:91`, `:92`. Two donors face right, `:91` above
   `:92` (swap the numbers to turn it over); those of a pincer face down. `rotate` and `flip` turn the whole ligand and keep its shape.

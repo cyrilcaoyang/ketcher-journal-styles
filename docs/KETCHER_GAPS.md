@@ -148,7 +148,7 @@ fusion hydrogens, and use a template for square planar and octahedral centres.
 
 **Limit.** Head width and length are both half of a plus sign ([render_common.cpp:394](https://github.com/epam/Indigo/blob/197e3f476370d3444102241c448716bc3b86b662/core/render2d/src/render_common.cpp#L394)) and the shape is a plain triangle.
 
-**What journals need.** In the measured papers the head is about 10 line widths long and 5 wide with a notched back, or, in Nature's own redrawn figures, an open head.
+**What journals need.** In the measured ACS, Wiley and Science papers the head is about 10 line widths long and 5 wide with a notched back. In Nature's own figures it is a small filled triangle, 3.5 by 2.8 pt.
 
 **Proposal.** Options `render-arrow-head-length`, `render-arrow-head-width` and `render-arrow-head-shape`.
 
@@ -163,7 +163,7 @@ fusion hydrogens, and use a template for square planar and octahedral centres.
 ## 11. Settings that do not give what they say
 
 - Hash spacing: the renderer adds the line width to the number asked for ([render_common.cpp:321](https://github.com/epam/Indigo/blob/197e3f476370d3444102241c448716bc3b86b662/core/render2d/src/render_common.cpp#L321)), so 2.5 pt becomes 3.1 pt.
-- Label margin: fixed at 1.3 line widths ([render_common.cpp:340](https://github.com/epam/Indigo/blob/197e3f476370d3444102241c448716bc3b86b662/core/render2d/src/render_common.cpp#L340)). The ACS sheet asks for 1.6 pt, which is 2.7 line widths. The editor has the same fixed buffer; [ketcher issue 13168](https://github.com/epam/ketcher/issues/13168) asks to change it.
+- Label margin: `boundExtent = 1.3 * unit`, where `unit` is the relative thickness divided by 30 ([render_common.cpp:340](https://github.com/epam/Indigo/blob/197e3f476370d3444102241c448716bc3b86b662/core/render2d/src/render_common.cpp#L340)). It equals 1.3 line widths only with the default settings: `render-bond-thickness` changes the line and leaves the margin as it was. The ACS sheet asks for 1.6 pt, and no option sets that. The editor has a fixed buffer as well; [ketcher issue 13168](https://github.com/epam/ketcher/issues/13168) asks to change it.
 - Wedge width in the editor: 1.4 times the setting plus the outline ([draw.ts:1191](https://github.com/epam/ketcher/blob/89d76855eb264c2f0b9ff954155b9da1ffee14f0/packages/ketcher-core/src/application/render/draw.ts#L1191)). `kjs ketcher-settings` corrects for it.
 - Font: the renderer uses Noto Sans unless `render-fonts` holds a list of objects such as `[{"name": "Arial", "data": "<base64>"}]`. The pictures here use it.
 
@@ -176,7 +176,7 @@ fusion hydrogens, and use a template for square planar and octahedral centres.
 **Limit.** The left picture comes from a SMILES without an axis, because SMILES cannot state one here. Indigo has no option to
 set or compute R or S for an axis, so the choice cannot be checked. Planar chirality is missing as well, also in `kjs`.
 
-**Workaround.** `"axis": "R"` in `kjs` picks the ring edge to draw bold. The assignment agrees with RDKit in all 36 test cases.
+**Workaround.** `"axis": "R"` in `kjs` picks the ring edge to draw bold. The assignment agrees with RDKit for the seven scaffolds in `tests/test_metal_stereo.py`, each as *R* and *S* (14 cases).
 
 **Proposal.** Accept atropisomer bonds with a wedge at one end (as molfiles from other programs have them) and report the descriptor.
 

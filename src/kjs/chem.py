@@ -16,13 +16,14 @@ _ATOM = re.compile(r'\[[^\]]*\]|\{[^}]*\}|Br|Cl|[BCNOPSFI]|[bcnops]|\*')
 
 
 class Atom:
-    __slots__ = ('el', 'x', 'y', 'charge', 'iso', 'rad', 'h', 'map', 'label', 'group', 'target', 'src', 'metal', 'hapto', 'fixed_h', 'cip')
+    __slots__ = ('el', 'x', 'y', 'charge', 'iso', 'rad', 'h', 'map', 'label', 'group', 'target', 'src', 'metal', 'hapto', 'fixed_h', 'cip', 'hidden')
 
     def __init__(self, el, x=0.0, y=0.0):
         self.el, self.x, self.y = el, x, y
         self.charge = self.iso = self.rad = self.h = self.map = 0
         self.label = self.group = self.target = self.src = None   # free label; condensed group; handedness
         self.metal = False
+        self.hidden = None                                        # the atoms behind a ligand label such as PPh3, for .ket and .cdxml
         self.hapto = self.cip = self.fixed_h = None               # hapto: an unseen point at the centre of these ring atoms
 
     @property

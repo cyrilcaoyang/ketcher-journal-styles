@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parent.parent
 D = json.loads((ROOT / 'src/kjs/styles.json').read_text(encoding='utf-8'))
 S, SRC = D['styles'], D['sources']
 MARK = {'stated': 'S', 'measured': 'M', 'inferred': 'I'}
-NUM = [('bond', 'Bond length, pt'), ('line', 'Line width, pt'), ('bold', 'Bold and wedge end, pt'), ('spacing', 'Double bond gap, share of bond'),
+NUM = [('bond', 'Bond length, pt'), ('line', 'Line width, pt'), ('bold', 'Bold bond, pt'), ('wedge', 'Broad end of a wedge, pt'), ('spacing', 'Double bond gap, share of bond'),
        ('hash', 'Hash spacing, pt'), ('margin', 'Space round a label, pt'), ('label', 'Atom label, pt'), ('text', 'Other text, pt')]
 WORD = {'max_height': 'Greatest height, pt', 'min_text': 'Smallest text, pt', 'min_line': 'Thinnest line, pt', 'arrow': 'Arrow head',
         'methyl': 'Methyl groups', 'prefix': 'tert-Butyl and alike', 'rgroup': 'R groups', 'charge_on_atom': 'Charge on its own atom',

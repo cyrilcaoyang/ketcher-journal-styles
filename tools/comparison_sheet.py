@@ -22,7 +22,7 @@ def specs():
     ru = {**stereo[4], 'salt': '(PF6)2', 'label': 'Δ-[Ru(bpy)3](PF6)2'}
     strychnine = {'mol': 'C1CN2CC3=CCO[C@H]4CC(=O)N5[C@H]6[C@H]4[C@H]3C[C@H]2[C@@]61C7=CC=CC=C75', 'label': 'strychnine'}
     row = lambda *cells: {'rows': [{'grid': {'align': False, 'cells': list(cells)}}]}
-    return [('Suzuki–Miyaura coupling', suzuki, 'single'), ('Scope table (List 2000, J. Am. Chem. Soc.)', aldol, 'single'),
+    return [('Suzuki–Miyaura coupling (Alazemi 2022, ACS Omega)', suzuki, 'single'), ('Scope table (List 2000, J. Am. Chem. Soc.)', aldol, 'single'),
             ('Metal complexes (Jacobsen 1991, J. Am. Chem. Soc.)', row(ru, metal[2]), 'single'),
             ('Stereochemistry: axis, centres, ring fusion', row({**stereo[1], 'label': '(R)-BINAP'}, {**stereo[2], 'label': '(S,S)-tBu-pybox'}, strychnine), 'single')]
 

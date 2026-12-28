@@ -9,7 +9,7 @@
   "licence": "CC BY 4.0",
   "read": "2026-12-28",
   "taken": "the coupling of amine 1d with phenylboronic acid, its conditions, and twelve boronic acids of panel b with yields",
-  "changed": "redrawn; a selection of the published entries; footnote signs left out except *"
+  "changed": "redrawn; a selection of the published entries"
  },
  "rows": [
   {
@@ -116,6 +116,9 @@
      }
     ]
    }
+  },
+  {
+   "text": "*2.5 mol% [Cu] and 3 mol% bathophen."
   }
  ]
 }

@@ -87,7 +87,7 @@ def main(out):
     pair(out, 'labels_and_joins', native('COC(=O)c1ccc(NC(C)=O)cc1')[0], ours('COC(=O)c1ccc(NC(C)=O)cc1', abbreviate='none'))
     pair(out, 'wedges', native('C[C@]12CC[C@H]3[C@H]([C@@H]1CC[C@@H]2O)CCC4=CC(=O)CC[C@]34C')[0], ours('C[C@]12CC[C@H]3[C@H]([C@@H]1CC[C@@H]2O)CCC4=CC(=O)CC[C@]34C'))
     pair(out, 'orientation', native(pen)[0], ours(pen))
-    im, ket = ours_scheme([{'mol': 'Brc1ccccc1'}, {'arrow': '->', 'above': ['Pd(PPh3)4 (5 mol %)'], 'below': ['K2CO3, 80 °C']}, {'mol': 'N#Cc1ccccc1'}])
+    im, ket = ours_scheme([{'mol': 'CC(=O)c1ccccc1'}, {'arrow': '->', 'above': ['NaBH4'], 'below': ['MeOH']}, {'mol': 'CC(O)c1ccccc1'}])
     pair(out, 'reaction', native(ket, 'loadReaction', layout=False)[0], im)
     ru = {'complex': {'metal': 'Ru', 'geometry': 'octahedral', 'ligands': ['bpy'] * 3, 'chirality': 'Delta'}}
     im, ket = ours_scheme([ru])

@@ -1,5 +1,5 @@
 {"style":"acs","width":"double","rows":[{"grid":{"columns":4,"cells":[
 {"mol":"c1ccc(cc1)P(c1ccccc1)c1ccc2ccccc2c1-c1c(P(c2ccccc2)c2ccccc2)ccc2ccccc12","axis":"R","note":"(R)-BINAP"},
 {"complex":{"metal":"Ru","geometry":"octahedral","ligands":["bpy","bpy","bpy"],"chirality":"Delta"},"note":"Δ-[Ru(bpy)3]2+"},
-{"complex":{"metal":"Fe","geometry":"linear","ligands":["Cp","Cp"]},"note":"ferrocene"},
+{"complex":{"metal":"Fe","geometry":"sandwich","ligands":["Cp","Cp"]},"note":"ferrocene"},
 {"mol":"FC(F)(F)c1ccc(C(=O)OC)cc1C#N","note":"group labels"}]}}]}

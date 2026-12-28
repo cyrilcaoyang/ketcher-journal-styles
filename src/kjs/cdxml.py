@@ -19,8 +19,13 @@ _ARROW = {
 }
 
 
+_HEAVY_H = {'D': 2, 'T': 3}
+
+
 @lru_cache(None)
 def _z(el):
+    if el in _HEAVY_H:
+        return 1
     m = _I.loadMolecule(f'[{el}]')                    # keep the molecule alive while its atom is read
     return m.getAtom(0).atomicNumber()
 
@@ -70,11 +75,13 @@ def _molecule(doc, mol, x0, y0, u):
                 runs = runs + r
             side = ' LabelJustification="Right"' if L.x < a.x * u - 0.6 * L.size else ' LabelJustification="Left"'
             body = doc.text(runs, ox + L.x, oy + L.y, L.size, L.colour, side)
-        if a.group or (L and a.el == 'C' and a.h == 3 and not a.label and not a.charge and not a.iso):
+        if a.group or a.hidden and len(a.hidden['full']) > 1 or (L and a.el == 'C' and a.h == 3 and not a.label and not a.charge and not a.iso):
             at.append('NodeType="Nickname"')           # a condensed group, or Me
             body = _group(doc, a, ox, oy, u, len(mol.nbrs(i))) + body
         elif a.metal and a.el != 'M':
-            at += [f'Element="{_z(a.el)}"', 'NumHydrogens="0"']
+            at += [f'Element="{_z(a.el)}"', 'NumHydrogens="0"'] + ([f'Charge="{a.charge}"'] if a.charge else [])
+        elif a.hidden:                                 # NH3, OH2
+            at += [f'Element="{_z(a.hidden["full"][0][0])}"', f'NumHydrogens="{a.h}"']
         elif a.label:
             at += ['NodeType="GenericNickname"', f'GenericNickname={quoteattr(a.label)}']
         else:
@@ -84,8 +91,8 @@ def _molecule(doc, mol, x0, y0, u):
                 at.append(f'NumHydrogens="{a.h}"')
             if a.charge:
                 at.append(f'Charge="{a.charge}"')
-            if a.iso:
-                at.append(f'Isotope="{a.iso}"')
+            if a.iso or a.el in _HEAVY_H:
+                at.append(f'Isotope="{a.iso or _HEAVY_H[a.el]}"')
             if a.rad:
                 at.append(f'Radical="{"Doublet" if a.rad == 1 else "Triplet"}"')
         if a.group and len(mol.nbrs(i)) > 1:
@@ -134,17 +141,17 @@ def _molecule(doc, mol, x0, y0, u):
 
 
 def _group(doc, a, ox, oy, u, links=1):
-    g, ids, out = a.group or {'full': {a.src: ('C', 0, 0)}, 'xy': {}, 'bonds': []}, {}, []
+    g, ids, out = a.group or a.hidden or {'full': {a.src: ('C', 0, 0)}, 'xy': {}, 'bonds': []}, {}, []
     for k, (el, charge, iso) in g['full'].items():
         ids[k] = doc.id()
-        x, y = a.p if k == a.src else g['xy'][k]
+        x, y = a.p if k == a.src else g['xy'][k] if a.group else (a.x + g['xy'][k][0], a.y + g['xy'][k][1])
         at = [f'id="{ids[k]}"', f'p="{ox + x * u:.2f} {oy - y * u:.2f}"']
         if el != 'C':
             at.append(f'Element="{_z(el)}"')
         if charge:
             at.append(f'Charge="{charge}"')
-        if iso:
-            at.append(f'Isotope="{iso}"')
+        if iso or el in _HEAVY_H:
+            at.append(f'Isotope="{iso or _HEAVY_H[el]}"')
         out.append(f'<n {" ".join(at)}/>')
     ends = [doc.id() for _ in range(links)]            # two for the PPh2 of a chelating phosphine: backbone and metal
     for end in ends:
@@ -160,7 +167,7 @@ def document(canvas, style, w, h):
     doc, body = _Doc(style), []
     for m, x, y in canvas.mols:
         body.append(_molecule(doc, m, x, y, style.bond))
-    for x, y, runs, size, colour, _ in canvas.texts:
+    for x, y, runs, size, colour, *_ in canvas.texts:
         body.append(doc.text(runs, x, y, size, colour))
     for x, y in canvas.pluses:
         body.append(doc.text([_Run('+')], x - 0.292 * 1.2 * style.text, y + 0.33 * 1.2 * style.text, 1.2 * style.text))

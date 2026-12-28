@@ -114,6 +114,7 @@
         "dtbbpy"
        ],
        "isomer": "trans-N",
+       "charge": 1,
        "chirality": "Δ"
       },
       "salt": "PF6",

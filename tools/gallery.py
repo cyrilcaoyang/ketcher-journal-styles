@@ -5,6 +5,7 @@ from pathlib import Path
 
 from kjs import figure
 
+CC = {'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/', 'CC BY-NC-ND 4.0': 'https://creativecommons.org/licenses/by-nc-nd/4.0/'}
 ROOT = Path(__file__).resolve().parent.parent
 IMG = ROOT / 'docs/images/examples'
 ORDER = ['published/acs_urbanczyk2026_table1', 'published/angew_bender2026_scheme1', 'published/nature_zhang2025_fig2',
@@ -18,11 +19,16 @@ def one(name):
     return name, [n for n in notes if n[0] == 'PROBLEM']
 
 
+def licence(t):
+    """The licence with a link to its text, which CC licences ask for."""
+    return next((t.replace(k, f'[{k}]({u})', 1) for k, u in CC.items() if t.startswith(k)), t)
+
+
 def source(what, q):
     link = 'https://doi.org/' + q['doi'] if q.get('doi') else q['url']
     s = (f'**{what}:** ' if what != 'figure' else '') + f'[{q["cite"]}]({link})' + (f', {q["where"]}' if q.get('where') else '')
     s += f'. Taken: {q["taken"]}.' + (f' Changed: {q["changed"]}.' if q.get('changed') else '')
-    return s + (f' Licence: {q["licence"]}.' if q.get('licence') else '') + f' Read: {q["read"]}.'
+    return s + (f' Licence: {licence(q["licence"])}.' if q.get('licence') else '') + f' Read: {q["read"]}.'
 
 
 def main():
@@ -48,7 +54,7 @@ def main():
                 f'![{spec.get("title", stem)}](images/examples/{stem}.png)', '']
         if (ROOT / 'docs/published' / f'{stem}.png').exists():
             q = figure.sources(spec)[0][1]
-            out += ['As published' + f' ({q["cite"]}, {q["where"]}, {q["licence"]}, cropped):', '', f'![Published scheme](published/{stem}.png)', '']
+            out += ['As published' + f' ({q["cite"]}, {q["where"]}, licence {licence(q["licence"])}, cropped, otherwise unchanged):', '', f'![Published scheme](published/{stem}.png)', '']
         out += ['Source' + ('s' if len(figure.sources(spec)) > 1 else '') + ':', ''] + ['- ' + source(*s) for s in figure.sources(spec)] + ['']
     (ROOT / 'docs/EXAMPLES.md').write_text('\n'.join(out), encoding='utf-8')
 

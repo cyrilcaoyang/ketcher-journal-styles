@@ -54,7 +54,7 @@
      },
      {
       "mol": "C[C:8](O)c1ccccc1",
-      "label": "wavy bond: both epimers",
+      "label": "wavy bond: configuration not stated",
       "source": {
        "cite": "PubChem CID 7409",
        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/7409",

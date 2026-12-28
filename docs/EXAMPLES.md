@@ -13,13 +13,13 @@ Style `acs`, [`examples/published/acs_urbanczyk2026_table1.json`](../examples/pu
 
 ![Photocatalytic cross-coupling to an allylic amine](images/examples/acs_urbanczyk2026_table1.png)
 
-As published (Urbańczyk 2026, Org. Lett., Table 1, page 1953, CC BY 4.0, cropped):
+As published (Urbańczyk 2026, Org. Lett., Table 1, page 1953, licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), cropped, otherwise unchanged):
 
 ![Published scheme](published/acs_urbanczyk2026_table1.png)
 
 Source:
 
-- [Urbańczyk 2026, Org. Lett.](https://doi.org/10.1021/acs.orglett.5c04971), Table 1, page 1953. Taken: the reaction, its conditions, compound numbers and the 73% yield of entry 1. Changed: redrawn; the yield is given under the product instead of in the table; the new bond is coloured. Licence: CC BY 4.0. Read: 2026-12-28.
+- [Urbańczyk 2026, Org. Lett.](https://doi.org/10.1021/acs.orglett.5c04971), Table 1, page 1953. Taken: the reaction, its conditions, compound numbers and the 73% yield of entry 1. Changed: redrawn; the yield is given under the product instead of in the table; the new bond is coloured. Licence: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Read: 2026-12-28.
 
 ### Nickel-catalysed reductive coupling of a dienoate with benzaldehyde
 
@@ -27,13 +27,13 @@ Style `angew`, [`examples/published/angew_bender2026_scheme1.json`](../examples/
 
 ![Nickel-catalysed reductive coupling of a dienoate with benzaldehyde](images/examples/angew_bender2026_scheme1.png)
 
-As published (Bender 2026, Angew Chem Int Ed, Scheme 1 (top), page 2, CC BY 4.0, cropped):
+As published (Bender 2026, Angew Chem Int Ed, Scheme 1 (top), page 2, licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), cropped, otherwise unchanged):
 
 ![Published scheme](published/angew_bender2026_scheme1.png)
 
 Source:
 
-- [Bender 2026, Angew Chem Int Ed](https://doi.org/10.1002/anie.6219487), Scheme 1 (top), page 2. Taken: the coupling of 1a-c with benzaldehyde, its conditions, yields and ee of 2a-c. Changed: redrawn; only the new bond is coloured; complex 4 and ligand L1 are named, not drawn. Licence: CC BY 4.0. Read: 2026-12-28.
+- [Bender 2026, Angew Chem Int Ed](https://doi.org/10.1002/anie.6219487), Scheme 1 (top), page 2. Taken: the coupling of 1a-c with benzaldehyde, its conditions, yields and ee of 2a-c. Changed: redrawn; only the new bond is coloured; complex 4 and ligand L1 are named, not drawn. Licence: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Read: 2026-12-28.
 
 ### Deaminative arylation of amines
 
@@ -41,13 +41,13 @@ Style `nature`, [`examples/published/nature_zhang2025_fig2.json`](../examples/pu
 
 ![Deaminative arylation of amines](images/examples/nature_zhang2025_fig2.png)
 
-As published (Zhang 2025, Nature, Fig. 2, page 916, CC BY 4.0, cropped):
+As published (Zhang 2025, Nature, Fig. 2, page 916, licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), cropped, otherwise unchanged):
 
 ![Published scheme](published/nature_zhang2025_fig2.png)
 
 Source:
 
-- [Zhang 2025, Nature](https://doi.org/10.1038/s41586-025-09725-1), Fig. 2, page 916. Taken: the coupling of amine 1d with phenylboronic acid, its conditions, and twelve boronic acids of panel b with yields. Changed: redrawn; a selection of the published entries; footnote signs left out except *. Licence: CC BY 4.0. Read: 2026-12-28.
+- [Zhang 2025, Nature](https://doi.org/10.1038/s41586-025-09725-1), Fig. 2, page 916. Taken: the coupling of amine 1d with phenylboronic acid, its conditions, and twelve boronic acids of panel b with yields. Changed: redrawn; a selection of the published entries. Licence: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Read: 2026-12-28.
 
 ### Enantioselective photocyclization with an aluminium-salen complex
 
@@ -55,13 +55,13 @@ Style `natchem`, [`examples/published/natchem_soika2025_table1.json`](../example
 
 ![Enantioselective photocyclization with an aluminium-salen complex](images/examples/natchem_soika2025_table1.png)
 
-As published (Soika 2025, Nat. Chem., Table 1, page 1385, CC BY 4.0, cropped):
+As published (Soika 2025, Nat. Chem., Table 1, page 1385, licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), cropped, otherwise unchanged):
 
 ![Published scheme](published/natchem_soika2025_table1.png)
 
 Source:
 
-- [Soika 2025, Nat. Chem.](https://doi.org/10.1038/s41557-025-01857-1), Table 1, page 1385. Taken: the reaction, conditions, catalyst Al-1 with its drawn configuration, and the dashed Al-N bonds. Changed: redrawn; only Al-1 is shown, with its groups written out; stereodescriptors are ours, read from the drawing; no grey ring fill. Licence: CC BY 4.0. Read: 2026-12-28.
+- [Soika 2025, Nat. Chem.](https://doi.org/10.1038/s41557-025-01857-1), Table 1, page 1385. Taken: the reaction, conditions, catalyst Al-1 with its drawn configuration, and the dashed Al-N bonds. Changed: redrawn; only Al-1 is shown, with its groups written out; stereodescriptors are ours, read from the drawing; no grey ring fill. Licence: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Read: 2026-12-28.
 
 ### Photocatalyst families and a charge-transfer pybox ligand
 
@@ -107,10 +107,10 @@ Sources:
 - **(R)-BINAP, chiral axis:** [Miyashita 1980, J. Am. Chem. Soc.](https://doi.org/10.1021/ja00547a020). Taken: background: the paper that reported BINAP. Read: 2026-12-28, Crossref record only.
 - **(R)-BINAP, chiral axis:** [PubChem CID 634876](https://pubchem.ncbi.nlm.nih.gov/compound/634876). Taken: structure (without its hand). Licence: public domain. Read: 2026-12-28.
 - **(S,S)-*t*Bu-pybox, as it binds:** [Kelch 2026, Science](https://doi.org/10.1126/science.aeb5832), Fig. 1, D and F, page 189. Taken: the ligand scaffold, Fig. 1D. Read: 2026-12-28.
-- **wavy bond: both epimers:** [PubChem CID 7409](https://pubchem.ncbi.nlm.nih.gov/compound/7409). Taken: 1-phenylethanol. Licence: public domain. Read: 2026-12-28.
+- **wavy bond: configuration not stated:** [PubChem CID 7409](https://pubchem.ncbi.nlm.nih.gov/compound/7409). Taken: 1-phenylethanol. Licence: public domain. Read: 2026-12-28.
 - **Δ-[Ru(bpy)3]2+:** [PubChem CID 65240](https://pubchem.ncbi.nlm.nih.gov/compound/65240). Taken: composition; both enantiomers drawn by the program. Licence: public domain. Read: 2026-12-28.
 - **Λ-[Ru(bpy)3]2+:** [PubChem CID 65240](https://pubchem.ncbi.nlm.nih.gov/compound/65240). Taken: composition; both enantiomers drawn by the program. Licence: public domain. Read: 2026-12-28.
-- ***trans* ring fusion:** [Soika 2025, Nat. Chem.](https://doi.org/10.1038/s41557-025-01857-1), Table 1, page 1385. Taken: trans-2a, Table 1. Licence: CC BY 4.0. Read: 2026-12-28.
+- ***trans* ring fusion:** [Soika 2025, Nat. Chem.](https://doi.org/10.1038/s41557-025-01857-1), Table 1, page 1385. Taken: trans-2a, Table 1. Licence: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Read: 2026-12-28.
 - **(–)-menthol:** [PubChem CID 16666](https://pubchem.ncbi.nlm.nih.gov/compound/16666). Taken: (-)-menthol. Licence: public domain. Read: 2026-12-28.
 
 ### Proline-catalysed aldol reaction (List 2000, J. Am. Chem. Soc.)
@@ -141,7 +141,7 @@ Style `acs`, [`examples/ibuprofen_route.json`](../examples/ibuprofen_route.json)
 
 Source:
 
-- [Elango 1991, US Patent 4,981,995](https://patents.google.com/patent/US4981995A). Taken: the three steps and their conditions. Changed: our own drawing. Licence: patent text. Read: 2026-12-28.
+- [Elango 1991, US Patent 4,981,995](https://patents.google.com/patent/US4981995A), Example 1 (step 1), Example 3A (step 2), Examples 4 and 5 (step 3). Taken: the three steps and their conditions; the pressure in step 2 is not stated in Example 3A. Changed: our own drawing. Licence: patent text. Read: 2026-12-28.
 
 ### Natural products (structures from PubChem)
 
@@ -156,15 +156,15 @@ Sources:
 - **paclitaxel:** [PubChem CID 36314](https://pubchem.ncbi.nlm.nih.gov/compound/36314). Taken: structure and configuration. Licence: public domain. Read: 2026-12-28.
 - **strychnine:** [PubChem CID 441071](https://pubchem.ncbi.nlm.nih.gov/compound/441071). Taken: structure and configuration. Licence: public domain. Read: 2026-12-28.
 
-### Suzuki-Miyaura coupling (typical conditions)
+### Suzuki-Miyaura coupling (Alazemi 2022, ACS Omega)
 
 Style `acs`, [`examples/suzuki.json`](../examples/suzuki.json)
 
-![Suzuki-Miyaura coupling (typical conditions)](images/examples/suzuki.png)
+![Suzuki-Miyaura coupling (Alazemi 2022, ACS Omega)](images/examples/suzuki.png)
 
 Source:
 
-- [Miyaura 1995, Chem. Rev.](https://doi.org/10.1021/cr00039a007). Taken: the reaction type; the substrates and conditions are typical ones chosen for the example, not one entry of the review. Read: 2026-12-28, Crossref record only.
+- [Alazemi 2022, ACS Omega](https://doi.org/10.1021/acsomega.2c01809), section 2.4. Taken: substrates, conditions and isolated yield of one coupling. Changed: our own drawing and numbering; ChsB-Pd is the authors' palladium catalyst on a chitosan support; MW is microwave heating. Licence: [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) (facts only, nothing copied). Read: 2026-12-28.
 
 ### Retrosynthesis of 4-methoxybiphenyl
 
