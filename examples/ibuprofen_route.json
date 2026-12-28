@@ -1,0 +1,15 @@
+{
+ "style": "acs", "width": "double",
+ "title": "Three-step route to ibuprofen (Elango 1991, US Patent 4,981,995)",
+ "rows": [
+  {"scheme": [
+    {"mol": "CC(C)Cc1ccccc1", "id": "1"},
+    {"arrow": "->", "above": ["Ac2O (2 equiv)", "HF"], "below": ["80 °C, 3 h"]},
+    {"mol": "CC(C)Cc1ccc(cc1)C(C)=O", "id": "2"},
+    {"arrow": "->", "above": ["H2 (100 psig)", "Raney Ni"], "below": ["70 °C, 3 h"]},
+    {"mol": "CC(C)Cc1ccc(cc1)C(C)O", "id": "3"},
+    {"arrow": "->", "above": ["CO", "PdCl2(PPh3)2"], "below": ["aq HCl, 130 °C"]},
+    {"mol": "CC(C)Cc1ccc(cc1)[CH:1](C)[C:1](=O)O", "id": "4", "label": "ibuprofen"}
+  ]}
+ ]
+}

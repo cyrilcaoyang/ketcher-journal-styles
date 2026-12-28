@@ -1,0 +1,1112 @@
+{
+ "sources": {
+  "acs-catal": {
+   "title": "ACS Catalysis author guidelines, \"Chemical Structures\"",
+   "url": "https://researcher-resources.acs.org/publish/author_guidelines/pdf?coden=accacs",
+   "read": "2026-12-28",
+   "note": "Lists every ChemDraw drawing setting of the ACS style sheet."
+  },
+  "jacs-guide": {
+   "title": "JACS author guidelines, Appendix 2: Preparing Graphics",
+   "url": "https://researcher-resources.acs.org/publish/author_guidelines/pdf?coden=jacs",
+   "read": "2026-12-28",
+   "note": "Gives widths, minimum lettering and minimum line; no bond settings."
+  },
+  "angew-cds": {
+   "title": "Angewandte Chemie ChemDraw style sheet (angew.cds)",
+   "url": "https://onlinelibrary.wiley.com/page/journal/15213773/homepage/authors",
+   "read": "2026-12-28",
+   "note": "Values decoded from the binary file with tools/read_cds.py. The file itself is not redistributed."
+  },
+  "angew-graphics": {
+   "title": "Angewandte Chemie Graphics Guidelines, section 4",
+   "url": "https://onlinelibrary.wiley.com/page/journal/15213773/homepage/graphics-guidelines",
+   "read": "2026-12-28"
+  },
+  "nature-structures": {
+   "title": "Nature Research: Style guide for chemical structures (PDF of 26 May 2023)",
+   "url": "https://web.archive.org/web/20250319113251/https://www.nature.com/documents/nr-chemical-structures-guide.pdf",
+   "read": "2026-12-28",
+   "note": "nature.com answered 503 on the day; read from the Internet Archive copy of 19 March 2025. Covers Nature, the Nature research journals, Nature Communications and Nature Reviews."
+  },
+  "nature-figures": {
+   "title": "Nature research figure guide",
+   "url": "https://research-figure-guide.nature.com/figures/preparing-figures-our-specifications/",
+   "read": "2026-12-28",
+   "note": "Read from the Internet Archive copy of 10 February 2026; widths from the page \"Building and exporting figure panels\"."
+  },
+  "science-figures": {
+   "title": "Science: Guide to preparing figures (2025)",
+   "url": "https://www.science.org/cms/asset/62583409-a188-466e-8cc0-6fb5f083bbff/author_prep_guide_2025.pdf",
+   "read": "2026-12-28"
+  },
+  "science-initial": {
+   "title": "Science: Instructions for preparing an initial manuscript",
+   "url": "https://www.science.org/content/page/instructions-preparing-initial-manuscript",
+   "read": "2026-12-28"
+  },
+  "science-revised": {
+   "title": "Science: Instructions for preparing a revised manuscript",
+   "url": "https://www.science.org/content/page/instructions-preparing-revised-manuscript",
+   "read": "2026-12-28",
+   "note": "Gives different widths (5.7, 12.1 and 18.4 cm) from the 2025 figure guide (9 and 18.3 cm). The figure guide is newer."
+  },
+  "measured": {
+   "title": "Published vector schemes measured with tools/measure_pdf.py and tools/measure_arrows.py",
+   "url": "docs/evidence/measurements.csv",
+   "read": "2026-12-28"
+  },
+  "looked": {
+   "title": "Conventions read by eye from published schemes",
+   "url": "docs/STYLE_SPEC.md#papers",
+   "read": "2026-12-28"
+  }
+ },
+ "styles": {
+  "acs": {
+   "name": "ACS",
+   "journals": "J. Am. Chem. Soc. and sister journals",
+   "aliases": [
+    "acscatal",
+    "acscentsci",
+    "inorgchem",
+    "jacs",
+    "jamchemsoc",
+    "jmedchem",
+    "joc",
+    "jorgchem",
+    "organometallics",
+    "orglett"
+   ],
+   "sheet": {
+    "bond": {
+     "value": 14.4,
+     "basis": "stated",
+     "source": "acs-catal"
+    },
+    "line": {
+     "value": 0.6,
+     "basis": "stated",
+     "source": "acs-catal"
+    },
+    "bold": {
+     "value": 2.0,
+     "basis": "stated",
+     "source": "acs-catal"
+    },
+    "spacing": {
+     "value": 0.18,
+     "basis": "stated",
+     "source": "acs-catal"
+    },
+    "margin": {
+     "value": 1.6,
+     "basis": "stated",
+     "source": "acs-catal"
+    },
+    "hash": {
+     "value": 2.5,
+     "basis": "stated",
+     "source": "acs-catal"
+    },
+    "label": {
+     "value": 10,
+     "basis": "stated",
+     "source": "acs-catal",
+     "note": "Arial or Helvetica"
+    },
+    "text": {
+     "value": 10,
+     "basis": "stated",
+     "source": "acs-catal"
+    }
+   },
+   "print": {
+    "bond": {
+     "value": 9.0,
+     "basis": "measured",
+     "source": "measured",
+     "note": "median of 4 papers (8.1 to 10.2)"
+    },
+    "line": {
+     "value": 0.7,
+     "basis": "measured",
+     "source": "measured",
+     "note": "median of 4 papers (0.55 to 0.77). The style sheet scaled to this size would give 0.38, below the stated 0.5 pt minimum"
+    },
+    "bold": {
+     "value": 1.25,
+     "basis": "inferred",
+     "source": "acs-catal",
+     "note": "style sheet scaled by 9.0/14.4"
+    },
+    "spacing": {
+     "value": 0.18,
+     "basis": "stated",
+     "source": "acs-catal",
+     "note": "measured 17 to 21%"
+    },
+    "margin": {
+     "value": 1.0,
+     "basis": "inferred",
+     "source": "acs-catal",
+     "note": "style sheet scaled"
+    },
+    "hash": {
+     "value": 1.7,
+     "basis": "measured",
+     "source": "measured",
+     "note": "bar to bar, 0.19 of a bond"
+    },
+    "label": {
+     "value": 6.0,
+     "basis": "measured",
+     "source": "measured",
+     "note": "median 5.85; 6.0 keeps subscripts at the stated 4.5 pt minimum"
+    },
+    "text": {
+     "value": 6.0,
+     "basis": "measured",
+     "source": "measured"
+    }
+   },
+   "widths": {
+    "single": {
+     "value": 240,
+     "basis": "stated",
+     "source": "jacs-guide"
+    },
+    "double": {
+     "value": 504,
+     "basis": "stated",
+     "source": "jacs-guide",
+     "note": "double-column graphics from 300 to 504 pt"
+    }
+   },
+   "max_height": {
+    "value": 660,
+    "basis": "stated",
+    "source": "jacs-guide",
+    "note": "caption included"
+   },
+   "min_text": {
+    "value": 4.5,
+    "basis": "stated",
+    "source": "jacs-guide"
+   },
+   "min_line": {
+    "value": 0.5,
+    "basis": "stated",
+    "source": "jacs-guide"
+   },
+   "arrow": {
+    "value": [
+     10,
+     5.2,
+     "notched"
+    ],
+    "basis": "measured",
+    "source": "measured",
+    "note": "ChemDraw default solid head: 10 line widths long, 5.2 wide, curved notch; the same in every family that keeps the author's ChemDraw file"
+   },
+   "methyl": {
+    "value": "all",
+    "basis": "measured",
+    "source": "looked",
+    "note": "Me written out in all 3 papers looked at; authors vary"
+   },
+   "prefix": {
+    "value": "super",
+    "basis": "measured",
+    "source": "looked",
+    "note": "superscript italic, as in tBu"
+   },
+   "rgroup": {
+    "value": "super",
+    "basis": "measured",
+    "source": "looked"
+   },
+   "charge_on_atom": {
+    "value": false,
+    "basis": "inferred",
+    "source": "looked"
+   },
+   "cell": {
+    "value": "inline",
+    "basis": "measured",
+    "source": "looked",
+    "note": "3aa, 70%, 96:4 er"
+   },
+   "cell_sep": {
+    "value": ", ",
+    "basis": "measured",
+    "source": "looked"
+   },
+   "ratios": {
+    "value": {
+     "ee": "ee",
+     "er": "er",
+     "dr": "dr"
+    },
+    "basis": "measured",
+    "source": "looked"
+   },
+   "yield_word": {
+    "value": "",
+    "basis": "measured",
+    "source": "looked"
+   },
+   "words": {
+    "value": {
+     "mol%": "mol %",
+     "equiv": "equiv",
+     "degC": " °C"
+    },
+    "basis": "measured",
+    "source": "looked",
+    "note": "captions print mol %; figures use both"
+   },
+   "panel": {
+    "value": {
+     "case": "upper",
+     "size": 7,
+     "after": ".",
+     "frame": false
+    },
+    "basis": "inferred",
+    "source": "looked"
+   },
+   "section": {
+    "value": "centred rule",
+    "basis": "measured",
+    "source": "looked",
+    "note": "one paper: bold coloured title between rules"
+   },
+   "colours": {
+    "value": {
+     "accent": "#5B4A8C",
+     "c1": "#0000FF",
+     "c2": "#E00000",
+     "c3": "#1C7099",
+     "grey": "#808080",
+     "rule": "#5B4A8C"
+    },
+    "basis": "measured",
+    "source": "measured",
+    "note": "authors choose; blue and red on parts of a molecule are the most common"
+   }
+  },
+  "angew": {
+   "name": "Wiley",
+   "journals": "Angew. Chem. Int. Ed. and sister journals",
+   "aliases": [
+    "acie",
+    "advsynthcatal",
+    "ange",
+    "angewandte",
+    "angewandtechemie",
+    "angewchem",
+    "angewchemint",
+    "angewcheminted",
+    "angewchemintedengl",
+    "angewchemintedit",
+    "angewchemintedition",
+    "angewchemintedn",
+    "anie",
+    "chemcatchem",
+    "chemeurj",
+    "ejoc",
+    "eurjorgchem",
+    "wiley"
+   ],
+   "sheet": {
+    "bond": {
+     "value": 17.0,
+     "basis": "stated",
+     "source": "angew-cds"
+    },
+    "line": {
+     "value": 0.75,
+     "basis": "stated",
+     "source": "angew-cds"
+    },
+    "bold": {
+     "value": 2.6,
+     "basis": "stated",
+     "source": "angew-cds"
+    },
+    "spacing": {
+     "value": 0.18,
+     "basis": "stated",
+     "source": "angew-cds"
+    },
+    "margin": {
+     "value": 2.0,
+     "basis": "stated",
+     "source": "angew-cds"
+    },
+    "hash": {
+     "value": 2.6,
+     "basis": "stated",
+     "source": "angew-cds"
+    },
+    "label": {
+     "value": 12,
+     "basis": "stated",
+     "source": "angew-cds",
+     "note": "Arial"
+    },
+    "text": {
+     "value": 12,
+     "basis": "stated",
+     "source": "angew-cds"
+    }
+   },
+   "print": {
+    "bond": {
+     "value": 9.9,
+     "basis": "inferred",
+     "source": "angew-cds",
+     "note": "style sheet scaled so that its 12 pt text prints at the stated 7 pt; measured 8.3 to 12.1, median 9.8"
+    },
+    "line": {
+     "value": 0.63,
+     "basis": "measured",
+     "source": "measured",
+     "note": "0.065 of a bond in 2 papers"
+    },
+    "bold": {
+     "value": 1.52,
+     "basis": "inferred",
+     "source": "angew-cds",
+     "note": "scaled by 7/12"
+    },
+    "spacing": {
+     "value": 0.18,
+     "basis": "stated",
+     "source": "angew-cds",
+     "note": "measured 18 to 20%"
+    },
+    "margin": {
+     "value": 1.17,
+     "basis": "inferred",
+     "source": "angew-cds",
+     "note": "scaled"
+    },
+    "hash": {
+     "value": 1.8,
+     "basis": "measured",
+     "source": "measured",
+     "note": "0.19 of a bond"
+    },
+    "label": {
+     "value": 7.0,
+     "basis": "stated",
+     "source": "angew-graphics",
+     "note": "about 7 or 8 pt in print; many published schemes are smaller (measured 5.5 to 7.6)"
+    },
+    "text": {
+     "value": 7.0,
+     "basis": "stated",
+     "source": "angew-graphics"
+    }
+   },
+   "widths": {
+    "single": {
+     "value": 238.1,
+     "basis": "stated",
+     "source": "angew-graphics",
+     "note": "8.4 cm"
+    },
+    "double": {
+     "value": 504.6,
+     "basis": "stated",
+     "source": "angew-graphics",
+     "note": "17.8 cm"
+    }
+   },
+   "max_height": {
+    "value": null,
+    "basis": "inferred",
+    "source": "angew-graphics",
+    "note": "not stated"
+   },
+   "min_text": {
+    "value": 5.0,
+    "basis": "inferred",
+    "source": "measured",
+    "note": "no lower limit stated for schemes; subscripts of 7 pt text are 5.25 pt"
+   },
+   "min_line": {
+    "value": 0.5,
+    "basis": "inferred",
+    "source": "measured"
+   },
+   "arrow": {
+    "value": [
+     10,
+     5.2,
+     "notched"
+    ],
+    "basis": "measured",
+    "source": "measured",
+    "note": "ChemDraw default solid head: 10 line widths long, 5.2 wide, curved notch; the same in every family that keeps the author's ChemDraw file"
+   },
+   "methyl": {
+    "value": "hetero",
+    "basis": "measured",
+    "source": "looked",
+    "note": "one paper of two; authors vary"
+   },
+   "prefix": {
+    "value": "italic",
+    "basis": "stated",
+    "source": "angew-graphics",
+    "note": "iPr, nBu with an italic prefix"
+   },
+   "rgroup": {
+    "value": "super",
+    "basis": "stated",
+    "source": "angew-graphics",
+    "note": "R1 with a superscript, never a subscript"
+   },
+   "charge_on_atom": {
+    "value": false,
+    "basis": "inferred",
+    "source": "looked"
+   },
+   "cell": {
+    "value": "inline",
+    "basis": "measured",
+    "source": "looked",
+    "note": "8a 87%, 92% ee"
+   },
+   "cell_sep": {
+    "value": ", ",
+    "basis": "measured",
+    "source": "looked"
+   },
+   "ratios": {
+    "value": {
+     "ee": "ee",
+     "er": "er",
+     "dr": "d.r."
+    },
+    "basis": "inferred",
+    "source": "looked"
+   },
+   "yield_word": {
+    "value": "",
+    "basis": "measured",
+    "source": "looked"
+   },
+   "words": {
+    "value": {
+     "mol%": "mol%",
+     "equiv": "equiv",
+     "degC": " °C"
+    },
+    "basis": "measured",
+    "source": "looked"
+   },
+   "panel": {
+    "value": {
+     "case": "lower",
+     "size": 8,
+     "after": ")",
+     "frame": false
+    },
+    "basis": "stated",
+    "source": "angew-graphics",
+    "note": "labels a), b); the size is inferred"
+   },
+   "section": {
+    "value": "left bold",
+    "basis": "inferred",
+    "source": "looked"
+   },
+   "colours": {
+    "value": {
+     "accent": "#ED1F24",
+     "c1": "#ED1F24",
+     "c2": "#3852A4",
+     "c3": "#0FB24A",
+     "grey": "#808285",
+     "rule": "#000000"
+    },
+    "basis": "measured",
+    "source": "measured",
+    "note": "the guideline asks for schemes that still read in greyscale"
+   }
+  },
+  "nature": {
+   "name": "Nature",
+   "journals": "Nature (redrawn by its art desk)",
+   "aliases": [
+    "nat"
+   ],
+   "sheet": null,
+   "print": {
+    "bond": {
+     "value": 10.8,
+     "basis": "stated",
+     "source": "nature-structures",
+     "note": "0.381 cm; measured 10.98"
+    },
+    "line": {
+     "value": 0.6,
+     "basis": "stated",
+     "source": "nature-structures",
+     "note": "0.021 cm; measured 0.60"
+    },
+    "bold": {
+     "value": 1.56,
+     "basis": "stated",
+     "source": "nature-structures",
+     "note": "0.055 cm"
+    },
+    "spacing": {
+     "value": 0.18,
+     "basis": "stated",
+     "source": "nature-structures",
+     "note": "measured 18%"
+    },
+    "margin": {
+     "value": 1.19,
+     "basis": "stated",
+     "source": "nature-structures",
+     "note": "0.042 cm"
+    },
+    "hash": {
+     "value": 1.7,
+     "basis": "stated",
+     "source": "nature-structures",
+     "note": "0.06 cm"
+    },
+    "label": {
+     "value": 6.0,
+     "basis": "stated",
+     "source": "nature-structures",
+     "note": "Arial or Helvetica; the journal resets it in Helvetica Neue"
+    },
+    "text": {
+     "value": 6.5,
+     "basis": "stated",
+     "source": "nature-structures",
+     "note": "6 or 6.5 pt"
+    }
+   },
+   "widths": {
+    "single": {
+     "value": 252.3,
+     "basis": "stated",
+     "source": "nature-figures",
+     "note": "89 mm"
+    },
+    "double": {
+     "value": 518.7,
+     "basis": "stated",
+     "source": "nature-figures",
+     "note": "183 mm"
+    }
+   },
+   "max_height": {
+    "value": 481.9,
+    "basis": "stated",
+    "source": "nature-figures",
+    "note": "170 mm"
+   },
+   "min_text": {
+    "value": 4.5,
+    "basis": "measured",
+    "source": "measured",
+    "note": "stated minimum is 5 pt; subscripts print at 4.5 pt"
+   },
+   "min_line": {
+    "value": 0.5,
+    "basis": "measured",
+    "source": "measured"
+   },
+   "arrow": {
+    "value": [
+     3.5,
+     2.8,
+     "triangle",
+     0.5
+    ],
+    "basis": "measured",
+    "source": "measured",
+    "note": "absolute size in pt on a 0.5 pt shaft; 3 papers"
+   },
+   "methyl": {
+    "value": "hetero",
+    "basis": "stated",
+    "source": "nature-structures",
+    "note": "Me on heteroatoms, a bare bond on carbon"
+   },
+   "prefix": {
+    "value": "italic",
+    "basis": "measured",
+    "source": "looked"
+   },
+   "rgroup": {
+    "value": "super",
+    "basis": "stated",
+    "source": "nature-structures"
+   },
+   "charge_on_atom": {
+    "value": true,
+    "basis": "stated",
+    "source": "nature-structures",
+    "note": "R3N+H, not R3NH+"
+   },
+   "cell": {
+    "value": "inline",
+    "basis": "measured",
+    "source": "looked",
+    "note": "6, 55%"
+   },
+   "cell_sep": {
+    "value": ", ",
+    "basis": "measured",
+    "source": "looked"
+   },
+   "ratios": {
+    "value": {
+     "ee": "e.e.",
+     "er": "e.r.",
+     "dr": "d.r."
+    },
+    "basis": "measured",
+    "source": "looked"
+   },
+   "yield_word": {
+    "value": "",
+    "basis": "measured",
+    "source": "looked"
+   },
+   "words": {
+    "value": {
+     "mol%": "mol%",
+     "equiv": "equiv.",
+     "degC": " °C"
+    },
+    "basis": "measured",
+    "source": "looked"
+   },
+   "panel": {
+    "value": {
+     "case": "lower",
+     "size": 8,
+     "after": "",
+     "frame": false
+    },
+    "basis": "stated",
+    "source": "nature-figures",
+    "note": "8 pt bold lower case"
+   },
+   "section": {
+    "value": "left rule",
+    "basis": "measured",
+    "source": "looked",
+    "note": "plain title, grey hairline to the right edge"
+   },
+   "colours": {
+    "value": {
+     "accent": "#6B6199",
+     "c1": "#6B6199",
+     "c2": "#2970B5",
+     "c3": "#691420",
+     "grey": "#808080",
+     "rule": "#A6A6A6"
+    },
+    "basis": "measured",
+    "source": "measured",
+    "note": "muted; one accent on the bond that forms"
+   }
+  },
+  "natchem": {
+   "name": "Nature Chemistry",
+   "journals": "Nat. Chem., Nat. Synth., Nat. Catal., Nat. Commun.",
+   "aliases": [
+    "natcatal",
+    "natcommun",
+    "natprotoc",
+    "natsynth",
+    "naturecatalysis",
+    "naturechemistry",
+    "naturecommunications",
+    "natureportfolio",
+    "naturesynthesis",
+    "nchem",
+    "ncomms"
+   ],
+   "sheet": null,
+   "print": {
+    "bond": {
+     "value": 10.8,
+     "basis": "stated",
+     "source": "nature-structures",
+     "note": "0.381 cm; measured 10.98"
+    },
+    "line": {
+     "value": 0.6,
+     "basis": "stated",
+     "source": "nature-structures",
+     "note": "0.021 cm; measured 0.60"
+    },
+    "bold": {
+     "value": 1.56,
+     "basis": "stated",
+     "source": "nature-structures",
+     "note": "0.055 cm"
+    },
+    "spacing": {
+     "value": 0.18,
+     "basis": "stated",
+     "source": "nature-structures",
+     "note": "measured 18%"
+    },
+    "margin": {
+     "value": 1.19,
+     "basis": "stated",
+     "source": "nature-structures",
+     "note": "0.042 cm"
+    },
+    "hash": {
+     "value": 1.7,
+     "basis": "stated",
+     "source": "nature-structures",
+     "note": "0.06 cm"
+    },
+    "label": {
+     "value": 6.0,
+     "basis": "stated",
+     "source": "nature-structures",
+     "note": "Arial or Helvetica; the journal resets it in Helvetica Neue"
+    },
+    "text": {
+     "value": 6.0,
+     "basis": "stated",
+     "source": "nature-structures",
+     "note": "6 or 6.5 pt; measured 6.0"
+    }
+   },
+   "widths": {
+    "single": {
+     "value": 252.3,
+     "basis": "stated",
+     "source": "nature-figures",
+     "note": "89 mm"
+    },
+    "double": {
+     "value": 518.7,
+     "basis": "stated",
+     "source": "nature-figures",
+     "note": "183 mm"
+    }
+   },
+   "max_height": {
+    "value": 481.9,
+    "basis": "stated",
+    "source": "nature-figures",
+    "note": "170 mm"
+   },
+   "min_text": {
+    "value": 4.5,
+    "basis": "measured",
+    "source": "measured",
+    "note": "stated minimum is 5 pt; subscripts print at 4.5 pt"
+   },
+   "min_line": {
+    "value": 0.5,
+    "basis": "measured",
+    "source": "measured"
+   },
+   "arrow": {
+    "value": [
+     10,
+     5.2,
+     "notched"
+    ],
+    "basis": "measured",
+    "source": "measured",
+    "note": "2 papers; the author's ChemDraw arrow is kept"
+   },
+   "methyl": {
+    "value": "hetero",
+    "basis": "stated",
+    "source": "nature-structures",
+    "note": "Me on heteroatoms, a bare bond on carbon"
+   },
+   "prefix": {
+    "value": "italic",
+    "basis": "measured",
+    "source": "looked"
+   },
+   "rgroup": {
+    "value": "super",
+    "basis": "stated",
+    "source": "nature-structures"
+   },
+   "charge_on_atom": {
+    "value": true,
+    "basis": "stated",
+    "source": "nature-structures",
+    "note": "R3N+H, not R3NH+"
+   },
+   "cell": {
+    "value": "stacked",
+    "basis": "measured",
+    "source": "looked",
+    "note": "9 on its own line, 73% yield, 95:5 e.r. below"
+   },
+   "cell_sep": {
+    "value": ", ",
+    "basis": "measured",
+    "source": "looked"
+   },
+   "ratios": {
+    "value": {
+     "ee": "e.e.",
+     "er": "e.r.",
+     "dr": "d.r."
+    },
+    "basis": "measured",
+    "source": "looked"
+   },
+   "yield_word": {
+    "value": "yield",
+    "basis": "measured",
+    "source": "looked"
+   },
+   "words": {
+    "value": {
+     "mol%": "mol%",
+     "equiv": "equiv.",
+     "degC": " °C"
+    },
+    "basis": "measured",
+    "source": "looked"
+   },
+   "panel": {
+    "value": {
+     "case": "lower",
+     "size": 8,
+     "after": "",
+     "frame": false
+    },
+    "basis": "stated",
+    "source": "nature-figures",
+    "note": "8 pt bold lower case"
+   },
+   "section": {
+    "value": "rule",
+    "basis": "measured",
+    "source": "looked",
+    "note": "black hairline under the reaction"
+   },
+   "colours": {
+    "value": {
+     "accent": "#800000",
+     "c1": "#800000",
+     "c2": "#0000A6",
+     "c3": "#575C7D",
+     "grey": "#808080",
+     "rule": "#000000"
+    },
+    "basis": "measured",
+    "source": "measured",
+    "note": "dark red and dark blue mark the two variable parts"
+   }
+  },
+  "science": {
+   "name": "Science",
+   "journals": "Science, Sci. Adv. and sister journals (AAAS)",
+   "aliases": [
+    "aaas",
+    "sci",
+    "sciadv",
+    "scienceadvances"
+   ],
+   "sheet": null,
+   "print": {
+    "bond": {
+     "value": 9.6,
+     "basis": "measured",
+     "source": "measured",
+     "note": "median of 3 papers (8.8 to 9.8); AAAS states no structure settings"
+    },
+    "line": {
+     "value": 0.72,
+     "basis": "measured",
+     "source": "measured",
+     "note": "median 0.735 (0.57 to 0.87)"
+    },
+    "bold": {
+     "value": 1.33,
+     "basis": "inferred",
+     "source": "acs-catal",
+     "note": "the ACS sheet scaled to this bond; wedge ends measured at 1.95 = 1.5 x 1.30"
+    },
+    "spacing": {
+     "value": 0.18,
+     "basis": "inferred",
+     "source": "measured",
+     "note": "measured 17 to 22%, median 19%"
+    },
+    "margin": {
+     "value": 1.07,
+     "basis": "inferred",
+     "source": "acs-catal",
+     "note": "the ACS sheet scaled"
+    },
+    "hash": {
+     "value": 1.8,
+     "basis": "measured",
+     "source": "measured"
+    },
+    "label": {
+     "value": 6.5,
+     "basis": "measured",
+     "source": "measured",
+     "note": "within the stated 6 to 9 pt"
+    },
+    "text": {
+     "value": 6.5,
+     "basis": "stated",
+     "source": "science-figures",
+     "note": "labels 6 to 9 pt"
+    }
+   },
+   "widths": {
+    "single": {
+     "value": 255.1,
+     "basis": "stated",
+     "source": "science-figures",
+     "note": "9 cm"
+    },
+    "double": {
+     "value": 518.7,
+     "basis": "stated",
+     "source": "science-figures",
+     "note": "18.3 cm"
+    }
+   },
+   "max_height": {
+    "value": null,
+    "basis": "inferred",
+    "source": "science-figures",
+    "note": "not stated"
+   },
+   "min_text": {
+    "value": 4.8,
+    "basis": "measured",
+    "source": "measured",
+    "note": "stated 5 pt for lettering; subscripts print at 4.9 pt"
+   },
+   "min_line": {
+    "value": 0.5,
+    "basis": "stated",
+    "source": "science-initial",
+    "note": "the 2025 guide allows 0.28 pt"
+   },
+   "arrow": {
+    "value": [
+     10,
+     5.2,
+     "notched"
+    ],
+    "basis": "measured",
+    "source": "measured",
+    "note": "ChemDraw default solid head: 10 line widths long, 5.2 wide, curved notch; the same in every family that keeps the author's ChemDraw file"
+   },
+   "methyl": {
+    "value": "all",
+    "basis": "measured",
+    "source": "looked",
+    "note": "2 papers of 2"
+   },
+   "prefix": {
+    "value": "hyphen",
+    "basis": "measured",
+    "source": "looked",
+    "note": "t-Bu with an italic t; one paper of two"
+   },
+   "rgroup": {
+    "value": "super",
+    "basis": "measured",
+    "source": "looked"
+   },
+   "charge_on_atom": {
+    "value": false,
+    "basis": "inferred",
+    "source": "looked"
+   },
+   "cell": {
+    "value": "stacked",
+    "basis": "measured",
+    "source": "looked",
+    "note": "4a on its own line, 88%, 99% ee below"
+   },
+   "cell_sep": {
+    "value": ", ",
+    "basis": "measured",
+    "source": "looked"
+   },
+   "ratios": {
+    "value": {
+     "ee": "ee",
+     "er": "er",
+     "dr": "dr"
+    },
+    "basis": "measured",
+    "source": "looked"
+   },
+   "yield_word": {
+    "value": "",
+    "basis": "measured",
+    "source": "looked"
+   },
+   "words": {
+    "value": {
+     "mol%": "mol %",
+     "equiv": "equiv",
+     "degC": "°C"
+    },
+    "basis": "measured",
+    "source": "looked",
+    "note": "no space before °C in captions and figures"
+   },
+   "panel": {
+    "value": {
+     "case": "upper",
+     "size": 10,
+     "after": "",
+     "frame": true
+    },
+    "basis": "stated",
+    "source": "science-figures",
+    "note": "10 pt bold capitals; the grey frame is measured (0.74 pt)"
+   },
+   "section": {
+    "value": "dashed",
+    "basis": "measured",
+    "source": "looked",
+    "note": "grey dashed rule between the reaction and its scope"
+   },
+   "colours": {
+    "value": {
+     "accent": "#A61C2E",
+     "c1": "#A61C2E",
+     "c2": "#263D85",
+     "c3": "#006B6B",
+     "grey": "#808080",
+     "rule": "#A6A6A6"
+    },
+    "basis": "measured",
+    "source": "measured"
+   }
+  }
+ }
+}

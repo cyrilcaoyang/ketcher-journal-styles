@@ -1,0 +1,29 @@
+{
+ "style": "nature", "width": "double",
+ "title": "Proline catalysis in three panels (List 2000, J. Am. Chem. Soc.)",
+ "rows": [
+  {"panel": "a", "title": "Direct asymmetric aldol reaction"},
+  {"scheme": [
+    {"mol": "CC(=O)C"}, "+",
+    {"mol": "O=[CH:12]{R}"},
+    {"arrow": "->", "above": ["L-proline (30 mol%)"], "below": ["DMSO, rt, 2-8 h"]},
+    {"mol": "CC(=O)[CH2:1][C@H:1]({R})O"}
+  ]},
+  {"panel": "b", "title": "Selected products"},
+  {"grid": {"cells": [
+    {"mol": "CC(=O)C[C@@H](O)c1ccc([N+](=O)[O-])cc1", "id": "1", "yield": 68, "ee": 76},
+    {"mol": "CC(=O)C[C@@H](O)c1ccccc1Cl", "id": "4", "yield": 94, "ee": 69},
+    {"mol": "CC(=O)C[C@@H](O)c1ccc2ccccc2c1", "id": "5", "yield": 54, "ee": 77},
+    {"mol": "CC(=O)C[C@@H](O)C(C)C", "id": "6", "yield": 97, "ee": 96}
+  ]}},
+  {"panel": "c", "title": "Proposed enamine formation"},
+  {"scheme": [
+    {"mol": "OC(=O)[C@@H]1CCCN1", "abbreviate": "none"}, "+",
+    {"mol": "CC(=O)C"},
+    {"arrow": "<=>", "above": ["−H2O"]},
+    {"mol": "CC(C)=[N+]1CCC[C@H]1C(=O)[O-]", "label": "iminium"},
+    {"arrow": "<=>"},
+    {"mol": "[CH2:2]=[C:2](C)N1CCC[C@H]1C(=O)O", "abbreviate": "none", "label": "enamine"}
+  ]}
+ ]
+}

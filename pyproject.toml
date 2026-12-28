@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ketcher-journal-styles"
+version = "0.1.0"
+description = "Chemistry figures in the house styles of ACS, Wiley, Nature Portfolio and AAAS journals, with editable Ketcher files"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "src/kjs/fonts/LICENSE-OFL.txt"]
+requires-python = ">=3.10"
+authors = [{ name = "Yang Cao" }]
+keywords = ["chemistry", "ketcher", "indigo", "chemical structure", "reaction scheme", "journal style", "agent skill"]
+dependencies = [
+  "epam.indigo>=1.49,<2",
+  "reportlab>=4",
+  "fonttools>=4.50",
+  "pypdfium2>=4.30",
+  "pillow>=10",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+measure = ["pymupdf>=1.24"]
+
+[project.scripts]
+kjs = "kjs.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+kjs = ["styles.json", "fonts/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

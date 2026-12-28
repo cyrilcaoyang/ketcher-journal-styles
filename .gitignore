@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+out/
+# articles and publishers' style files stay out of the repository
+papers/
+*.cds
+*.cdx

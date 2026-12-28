@@ -1,0 +1,12 @@
+{
+ "style": "angew", "width": "single",
+ "title": "Retrosynthesis of 4-methoxybiphenyl",
+ "rows": [
+  {"scheme": [
+    {"mol": "COc1cc[c:1](cc1)-[c:1]1ccccc1", "id": "3"},
+    {"arrow": "=>", "above": ["C-C coupling"]},
+    {"mol": "COc1ccc(Br)cc1", "id": "1"}, "+",
+    {"mol": "OB(O)c1ccccc1", "id": "2"}
+  ]}
+ ]
+}

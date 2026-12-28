@@ -1,0 +1,46 @@
+"""Condensed groups: name -> (SMILES with * at the attachment point, label to the right of the bond,
+label to the left of the bond, atoms it may sit on; '' = any, default on)."""
+GROUPS = {
+    # on oxygen
+    'OMe': ('*OC', 'OMe', 'MeO', '', 1), 'OEt': ('*OCC', 'OEt', 'EtO', '', 1), 'OiPr': ('*OC(C)C', 'OiPr', 'iPrO', '', 1),
+    'OtBu': ('*OC(C)(C)C', 'OtBu', 'tBuO', '', 1), 'OBn': ('*OCc1ccccc1', 'OBn', 'BnO', '', 1),
+    'OPh': ('*Oc1ccccc1', 'OPh', 'PhO', '', 0), 'OAc': ('*OC(C)=O', 'OAc', 'AcO', '', 1),
+    'OBz': ('*OC(=O)c1ccccc1', 'OBz', 'BzO', '', 1), 'OPiv': ('*OC(=O)C(C)(C)C', 'OPiv', 'PivO', '', 1),
+    'OTs': ('*OS(=O)(=O)c1ccc(C)cc1', 'OTs', 'TsO', '', 1), 'OTf': ('*OS(=O)(=O)C(F)(F)F', 'OTf', 'TfO', '', 1),
+    'OMs': ('*OS(C)(=O)=O', 'OMs', 'MsO', '', 1), 'OTMS': ('*O[Si](C)(C)C', 'OTMS', 'TMSO', '', 1),
+    'OTES': ('*O[Si](CC)(CC)CC', 'OTES', 'TESO', '', 1), 'OTBS': ('*O[Si](C)(C)C(C)(C)C', 'OTBS', 'TBSO', '', 1),
+    'OTIPS': ('*O[Si](C(C)C)(C(C)C)C(C)C', 'OTIPS', 'TIPSO', '', 1), 'OMOM': ('*OCOC', 'OMOM', 'MOMO', '', 1),
+    'OTBDPS': ('*O[Si](c1ccccc1)(c1ccccc1)C(C)(C)C', 'OTBDPS', 'TBDPSO', '', 1),
+    'OBoc': ('*OC(=O)OC(C)(C)C', 'OBoc', 'BocO', '', 1), 'OCF3': ('*OC(F)(F)F', 'OCF_{3}', 'F_{3}CO', '', 1),
+    # carbonyl and one-carbon
+    'CO2H': ('*C(O)=O', 'CO_{2}H', 'HO_{2}C', 'C', 1), 'CO2Me': ('*C(=O)OC', 'CO_{2}Me', 'MeO_{2}C', 'C', 1),
+    'CO2Et': ('*C(=O)OCC', 'CO_{2}Et', 'EtO_{2}C', 'C', 1), 'CO2iPr': ('*C(=O)OC(C)C', 'CO_{2}iPr', 'iPrO_{2}C', 'C', 1),
+    'CO2tBu': ('*C(=O)OC(C)(C)C', 'CO_{2}tBu', 'tBuO_{2}C', 'C', 1), 'CO2Bn': ('*C(=O)OCc1ccccc1', 'CO_{2}Bn', 'BnO_{2}C', 'C', 1),
+    'CHO': ('*C=O', 'CHO', 'OHC', 'C', 0), 'CF3': ('*C(F)(F)F', 'CF_{3}', 'F_{3}C', '', 1), 'CHF2': ('*C(F)F', 'CHF_{2}', 'F_{2}HC', '', 1),
+    'CCl3': ('*C(Cl)(Cl)Cl', 'CCl_{3}', 'Cl_{3}C', '', 1), 'CD3': ('*C([2H])([2H])[2H]', 'CD_{3}', 'D_{3}C', '', 1),
+    'CN': ('*C#N', 'CN', 'NC', '', 1),
+    # nitrogen
+    'NO2': ('*[N+]([O-])=O', 'NO_{2}', 'O_{2}N', '', 1), 'N3': ('*N=[N+]=[N-]', 'N_{3}', 'N_{3}', '', 1),
+    'NMe2': ('*N(C)C', 'NMe_{2}', 'Me_{2}N', '', 1), 'NEt2': ('*N(CC)CC', 'NEt_{2}', 'Et_{2}N', '', 1),
+    'NHMe': ('*NC', 'NHMe', 'MeHN', '', 1), 'NHAc': ('*NC(C)=O', 'NHAc', 'AcHN', '', 1),
+    'NHBoc': ('*NC(=O)OC(C)(C)C', 'NHBoc', 'BocHN', '', 1), 'NHCbz': ('*NC(=O)OCc1ccccc1', 'NHCbz', 'CbzHN', '', 1),
+    'NHTs': ('*NS(=O)(=O)c1ccc(C)cc1', 'NHTs', 'TsHN', '', 1),
+    'Boc': ('*C(=O)OC(C)(C)C', 'Boc', 'Boc', 'N', 1), 'Cbz': ('*C(=O)OCc1ccccc1', 'Cbz', 'Cbz', 'N', 1),
+    'Ac': ('*C(C)=O', 'Ac', 'Ac', 'N', 1), 'Bz': ('*C(=O)c1ccccc1', 'Bz', 'Bz', 'N', 1),
+    'Fmoc': ('*C(=O)OCC1c2ccccc2-c2ccccc12', 'Fmoc', 'Fmoc', 'N', 1), 'Bn': ('*Cc1ccccc1', 'Bn', 'Bn', 'NOS', 1),
+    # sulfur, phosphorus, boron, silicon
+    'Ts': ('*S(=O)(=O)c1ccc(C)cc1', 'Ts', 'Ts', 'N', 1), 'Ms': ('*S(C)(=O)=O', 'Ms', 'Ms', 'N', 1),
+    'Tf': ('*S(=O)(=O)C(F)(F)F', 'Tf', 'Tf', 'N', 1), 'SO2Me': ('*S(C)(=O)=O', 'SO_{2}Me', 'MeO_{2}S', 'C', 1),
+    'SO2Ph': ('*S(=O)(=O)c1ccccc1', 'SO_{2}Ph', 'PhO_{2}S', '', 1), 'SO2NH2': ('*S(N)(=O)=O', 'SO_{2}NH_{2}', 'H_{2}NO_{2}S', 'C', 1),
+    'SMe': ('*SC', 'SMe', 'MeS', '', 1), 'SPh': ('*Sc1ccccc1', 'SPh', 'PhS', '', 0), 'SCF3': ('*SC(F)(F)F', 'SCF_{3}', 'F_{3}CS', '', 1),
+    'SF5': ('*S(F)(F)(F)(F)F', 'SF_{5}', 'F_{5}S', '', 1),
+    'PPh2': ('*P(c1ccccc1)c1ccccc1', 'PPh_{2}', 'Ph_{2}P', '', 1), 'PCy2': ('*P(C1CCCCC1)C1CCCCC1', 'PCy_{2}', 'Cy_{2}P', '', 1),
+    'P(O)(OEt)2': ('*P(=O)(OCC)OCC', 'P(O)(OEt)_{2}', '(EtO)_{2}(O)P', '', 1),
+    'Bpin': ('*B1OC(C)(C)C(C)(C)O1', 'Bpin', 'pinB', '', 1), 'B(OH)2': ('*B(O)O', 'B(OH)_{2}', '(HO)_{2}B', '', 1),
+    'TMS': ('*[Si](C)(C)C', 'TMS', 'TMS', '', 1), 'TES': ('*[Si](CC)(CC)CC', 'TES', 'TES', '', 1),
+    'TBS': ('*[Si](C)(C)C(C)(C)C', 'TBS', 'TBS', '', 1), 'TIPS': ('*[Si](C(C)C)(C(C)C)C(C)C', 'TIPS', 'TIPS', '', 1),
+    'TBDPS': ('*[Si](c1ccccc1)(c1ccccc1)C(C)(C)C', 'TBDPS', 'TBDPS', '', 1),
+    # carbon groups that are usually drawn; ask for them by name
+    'Ph': ('*c1ccccc1', 'Ph', 'Ph', '', 0), 'tBu': ('*C(C)(C)C', 'tBu', 'tBu', '', 0), 'iPr': ('*C(C)C', 'iPr', 'iPr', '', 0),
+    'Et': ('*CC', 'Et', 'Et', '', 0), 'nBu': ('*CCCC', 'nBu', 'nBu', '', 0), 'Cy': ('*C1CCCCC1', 'Cy', 'Cy', '', 0),
+}
