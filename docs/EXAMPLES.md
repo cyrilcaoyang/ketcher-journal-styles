@@ -27,13 +27,13 @@ Style `angew`, [`examples/published/angew_bender2026_scheme1.json`](../examples/
 
 ![Nickel-catalysed reductive coupling of a dienoate with benzaldehyde](images/examples/angew_bender2026_scheme1.png)
 
-As published (Bender 2026, Angew Chem Int Ed, Scheme 1 (top), page 2, CC BY, cropped):
+As published (Bender 2026, Angew Chem Int Ed, Scheme 1 (top), page 2, CC BY 4.0, cropped):
 
 ![Published scheme](published/angew_bender2026_scheme1.png)
 
 Source:
 
-- [Bender 2026, Angew Chem Int Ed](https://doi.org/10.1002/anie.6219487), Scheme 1 (top), page 2. Taken: the coupling of 1a-c with benzaldehyde, its conditions, yields and ee of 2a-c. Changed: redrawn; only the new bond is coloured; complex 4 and ligand L1 are named, not drawn. Licence: CC BY. Read: 2026-12-28.
+- [Bender 2026, Angew Chem Int Ed](https://doi.org/10.1002/anie.6219487), Scheme 1 (top), page 2. Taken: the coupling of 1a-c with benzaldehyde, its conditions, yields and ee of 2a-c. Changed: redrawn; only the new bond is coloured; complex 4 and ligand L1 are named, not drawn. Licence: CC BY 4.0. Read: 2026-12-28.
 
 ### Deaminative arylation of amines
 

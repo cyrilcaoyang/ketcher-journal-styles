@@ -250,7 +250,7 @@ Medians of the pages measured with `tools/measure_pdf.py`; every page is a line 
 | [Zhang 2025, J. Am. Chem. Soc.](https://doi.org/10.1021/jacs.5c16654) | 6 | 8.96 | 0.55 | 17 | 5.8 | CC BY-NC-ND | measured; looked at |
 | [Xu 2025, J. Am. Chem. Soc.](https://doi.org/10.1021/jacs.5c11094) | 5 | 10.2 | 0.77 | 20 | 7 | not open | measured; metal bonds |
 | [Urbańczyk 2026, Org. Lett.](https://doi.org/10.1021/acs.orglett.5c04971) | 1 | 8.12 | 0.64 | 19 | 5.9 | CC BY 4.0 | measured; redrawn |
-| [Bender 2026, Angew Chem Int Ed](https://doi.org/10.1002/anie.6219487) | 8 | 8.72 | 0.58 | 20 | 5.9 | CC BY | measured; looked at; redrawn; bold front edges (Scheme 7) |
+| [Bender 2026, Angew Chem Int Ed](https://doi.org/10.1002/anie.6219487) | 8 | 8.72 | 0.58 | 20 | 5.9 | CC BY 4.0 | measured; looked at; redrawn; bold front edges (Scheme 7) |
 | [Gourville 2025, Angew Chem Int Ed](https://doi.org/10.1002/anie.202508819) | 3 | 10.9 | 0.68 | 18 | 5.85 | CC BY | measured; looked at |
 | [Zhang 2025, Nature](https://doi.org/10.1038/s41586-025-09725-1) | 3 | 11.2 | 0.61 | 18 | 6 | CC BY 4.0 | measured; looked at; redrawn |
 | [Tu 2025, Nature](https://doi.org/10.1038/s41586-025-09791-5) | 11 | 11 | 0.6 | 18 | 6 | CC BY-NC-ND | measured; looked at |
