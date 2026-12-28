@@ -20,7 +20,7 @@ for each style here. For a single bond, no: see gap 1.
 | 2 | Contracted groups: bold, no subscript, no `MeO2C` | Editor; the renderer lacks the reversed form | Own labels | No issue found |
 | 3 | Wedge lost on a coordination bond | Editor | Writes a single bond with a wedge | No issue found |
 | 4 | Ring-to-metal (haptic) bond not shown | Editor 3.21.0 | Draws it; keeps it in the file | In the source since, not in the release tested |
-| 5 | Sub- and superscripts half size in text | Editor | Own text | [ketcher issue 13168](https://github.com/epam/ketcher/issues/13168), open |
+| 5 | Sub- and superscripts half size in text | Editor | Own text | No issue found |
 | 6 | Only one preset, no journal choice | Editor | `kjs ketcher-settings <style>` | ACS only: [ketcher issue 4987](https://github.com/epam/ketcher/issues/4987), closed |
 | 7 | A fractional font size empties the whole drawing, with no message | Editor | Writes whole numbers | No issue found |
 | 8 | Layout: tilted chains, wedges on ring bonds, squeezed ligands | Renderer | Own turning, wedges and metal templates | No issue found |
@@ -54,16 +54,14 @@ cover bold single, double and aromatic bonds; dash, colour and the plain dative 
 
 ## 2. Labels of contracted groups
 
-**Example.** `CF3`, `CO2Me` and `PPh2` at the right of the picture.
-
-![Indigo and kjs: labels](images/gaps/labels_and_joins.png)
+**Example.** `CF3`, `CO2Me` and `PPh2` in the picture at the top of this page.
 
 **What journals need.** Regular weight, real subscripts, italic *t* in *t*Bu, and the label turned round when the bond comes from the
 right: MeO<sub>2</sub>C–, F<sub>3</sub>C–, NC–.
 
 **Limit.** The editor draws the group name as one string at weight 700 ([reatom.ts:544](https://github.com/epam/ketcher/blob/89d76855eb264c2f0b9ff954155b9da1ffee14f0/packages/ketcher-core/src/application/render/restruct/reatom.ts#L544)), centred on the mean of all atoms of the
 hidden group ([sgroup.ts:411](https://github.com/epam/ketcher/blob/89d76855eb264c2f0b9ff954155b9da1ffee14f0/packages/ketcher-core/src/domain/entities/sgroup.ts#L411)), so the bond can end in the wrong place. The renderer writes `CN` on both sides
-(see the reaction under gap 9).
+of a ring, where the left one should read NC.
 
 **Workaround.** Own labels with subscripts and a reversed form. In the `.ket` file the hidden atoms are placed so that their mean is the
 attachment atom.
@@ -99,13 +97,13 @@ aromatic, which gives the right formula.
 
 ## 5. Sub- and superscripts in text
 
-**Limit.** Text blocks scale the subscript setting by a further 0.5 ([retext.ts:316](https://github.com/epam/ketcher/blob/89d76855eb264c2f0b9ff954155b9da1ffee14f0/packages/ketcher-core/src/application/render/restruct/retext.ts#L316)). In the picture the 3 in the name of the
+**Limit.** A text block sets sub- and superscripts at half of its own font size, whatever the subscript setting says: `(customFontSize ?? options.fontszsubInPx) * 0.5` ([retext.ts:316](https://github.com/epam/ketcher/blob/89d76855eb264c2f0b9ff954155b9da1ffee14f0/packages/ketcher-core/src/application/render/restruct/retext.ts#L316)). In the picture the 3 in the name of the
 ruthenium complex is hard to read.
 
 **What journals need.** About 0.75 of the text size in every style measured, and never under 4.5 pt (ACS) or 5 pt (Nature).
 
-**Proposal.** Use the subscript setting as it is. [ketcher issue 13168](https://github.com/epam/ketcher/issues/13168) asks for a fixed 10 px; a share of the text size would also hold in
-the ACS preset.
+**Proposal.** Use the ratio of the two font settings (subscript to text) in text blocks too, so that they match the atom labels.
+[ketcher issue 13168](https://github.com/epam/ketcher/issues/13168) asks for larger subscripts in the labels of small molecules, not in text blocks.
 
 ## 6. Presets
 
@@ -131,7 +129,7 @@ the ACS preset.
 ![Indigo and kjs: testosterone](images/gaps/wedges.png)
 
 **What journals need.** Bonds at multiples of 30° (Nature's guide asks for 120° angles), no wedge on a ring bond when a
-substituent or a hydrogen can carry it (Brecher 2008, Pure and Applied Chemistry; Angewandte's guidelines point to it), labels that do not touch.
+substituent or a hydrogen can carry it ([Brecher 2006, Pure and Applied Chemistry](https://doi.org/10.1351/pac200678101897)), labels that do not touch.
 
 **Limit.** Indigo's default layout does not turn the finished drawing to the 30° grid, places wedges on ring bonds without adding the ring-fusion
 hydrogen, and does not know coordination geometry. The option `smart-layout` does better on bridged systems and is off by default.
@@ -176,7 +174,7 @@ fusion hydrogens, and use a template for square planar and octahedral centres.
 **Limit.** The left picture comes from a SMILES without an axis, because SMILES cannot state one here. Indigo has no option to
 set or compute R or S for an axis, so the choice cannot be checked. Planar chirality is missing as well, also in `kjs`.
 
-**Workaround.** `"axis": "R"` in `kjs` picks the ring edge to draw bold. The assignment agrees with RDKit for the seven scaffolds in `tests/test_metal_stereo.py`, each as *R* and *S* (14 cases).
+**Workaround.** `"axis": "R"` in `kjs` picks the ring edge to draw bold. The assignment agrees with RDKit for the 14 scaffolds in `tests/test_metal_stereo.py`, each as *R* and *S*, and for 2,768 random biaryls (`tools/check_axes.py`, 28 December 2026).
 
 **Proposal.** Accept atropisomer bonds with a wedge at one end (as molfiles from other programs have them) and report the descriptor.
 
@@ -184,5 +182,7 @@ set or compute R or S for an axis, so the choice cannot be checked. Planar chira
 
 **Limit.** The label settings say whether a methyl is written, not how. Where the papers
 read here write a methyl group, they write Me: on every carbon in the ACS and Science papers, on heteroatoms only in Nature's guide.
+
+![Indigo and kjs: labels](images/gaps/labels_and_joins.png)
 
 **Proposal.** A setting for the terminal carbon label: none, `CH3` or `Me`.

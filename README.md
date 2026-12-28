@@ -80,7 +80,7 @@ To ask Codex: `codex exec -m gpt-6-astra "Read AGENTS.md, then add …"`.
 
 ## Licence and credits
 
-Code: [Apache-2.0](LICENSE), the licence of Ketcher and Indigo (both by EPAM Systems). The bundled Liberation Sans fonts are under the SIL Open Font License
+Copyright 2026 Yang Cao. Code: [Apache-2.0](LICENSE), the licence of Ketcher and Indigo (both by EPAM Systems). The bundled Liberation Sans fonts are under the SIL Open Font License
 ([text](src/kjs/fonts/LICENSE-OFL.txt)); they have the same widths as Arial.
 
 The images in [`docs/published/`](docs/published) are cropped from open-access articles and stay under the licence of each article,

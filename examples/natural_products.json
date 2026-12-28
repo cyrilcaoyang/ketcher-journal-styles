@@ -9,6 +9,7 @@
     "cells": [
      {
       "mol": "CC1([C@@H](N2[C@H](S1)[C@@H](C2=O)NC(=O)CC3=CC=CC=C3)C(=O)O)C",
+      "methyl": "hetero",
       "label": "penicillin G",
       "source": {
        "cite": "PubChem CID 5904",
@@ -20,6 +21,7 @@
      },
      {
       "mol": "structures/morphine.mol",
+      "methyl": "hetero",
       "abbreviate": "none",
       "label": "morphine",
       "source": {
@@ -32,6 +34,7 @@
      },
      {
       "mol": "CC1=C2[C@H](C(=O)[C@@]3([C@H](C[C@@H]4[C@]([C@H]3[C@@H]([C@@](C2(C)C)(C[C@@H]1OC(=O)[C@@H]([C@H](C5=CC=CC=C5)NC(=O)C6=CC=CC=C6)O)O)OC(=O)C7=CC=CC=C7)(CO4)OC(=O)C)O)C)OC(=O)C",
+      "methyl": "hetero",
       "label": "paclitaxel",
       "source": {
        "cite": "PubChem CID 36314",
@@ -43,6 +46,7 @@
      },
      {
       "mol": "C1CN2CC3=CCO[C@H]4CC(=O)N5[C@H]6[C@H]4[C@H]3C[C@H]2[C@@]61C7=CC=CC=C75",
+      "methyl": "hetero",
       "label": "strychnine",
       "source": {
        "cite": "PubChem CID 441071",

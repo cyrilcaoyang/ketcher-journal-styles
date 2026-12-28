@@ -78,11 +78,8 @@ def run(a):
     formats = a.formats.split(',') if a.formats else None
     if a.cmd == 'mol':
         st = styles.get(a.style or 'acs', a.size or 'print')
-        m = chem.prepare(a.mol, st, a.abbreviate, a.rotate, a.flip)
-        cv = draw.draw(m, st)
         fig = figure.Figure({'style': st.key, 'size': st.size, 'rows': [1]})
-        for n in m.notes:
-            fig.note(n)
+        _, cv = fig.molecule({'mol': a.mol, 'abbreviate': a.abbreviate, 'rotate': a.rotate, 'flip': a.flip})
         if a.label:
             b = cv.box()
             t, _ = fig.lines(a.label.split('\\n'), (b[0] + b[2]) / 2, b[3] + 0.75 * st.text)

@@ -92,7 +92,7 @@ def test_complex_mistakes():
     st = styles.get('acs')
     for spec, words in (({'metal': 'Pd', 'ligands': ['dppe', 'Cl', 'Cl']}, 'geometry'), ({'metal': 'Pd', 'geometry': 'cube', 'ligands': ['Cl']}, 'geometry'),
                         ({'metal': 'Ru', 'ligands': []}, 'ligands'), ({'metal': 'Ru', 'geometry': 'octahedral', 'ligands': ['xyz']}, 'not in the table'),
-                        ({'metal': 'Ni', 'geometry': 'tetrahedral', 'ligands': ['dtbbpy', 'Br', 'Br'], 'chirality': 'Δ'}, 'not chiral')):
+                        ({'metal': 'Ni', 'geometry': 'tetrahedral', 'ligands': ['dtbbpy', 'Br', 'Br'], 'chirality': 'Δ'}, 'no such label')):
         with pytest.raises(ValueError, match=words):
             metal.build(spec, st)
 
@@ -131,13 +131,19 @@ def test_haptic_bonds_in_ket(tmp_path):
     assert [c['type'] for c in k['root']['connections']] == ['haptic', 'haptic']
 
 
-@pytest.mark.parametrize('name', AXES)
+HARD = {                                     # D or H, and so on: only the mass differs, CIP rule 2. Pyridines: the mean over the Kekulé forms
+    'pyrazole': 'ClCc1nn(C)c(N(C)C)c1-c1c(CO)cccc1C=C', 'pyridine, OMe or OCD3': '[2H]C([2H])([2H])Oc1cncc(OC(C)=O)c1-c1c(C)ccc2ccccc12', 'pyridine, 13C': '[13CH3]c1cncc(C)c1-c1c(C)ccc2ccccc12',
+    'D or H': '[2H]c1ccccc1-c1c(O)ccc2ccccc12', 'OCD3 or OCH3': '[2H]C([2H])([2H])Oc1cccc(OC)c1-c1c(O)ccc2ccccc12',
+    'CD3 or CH3': '[2H]C([2H])([2H])c1cccc(C)c1-c1c(O)ccc2ccccc12', 'bithiophene': 'Cc1c(P(C)C)c(C)sc1-c1sc(C)c(P(C)C)c1C'}
+
+
+@pytest.mark.parametrize('name', [*AXES, *HARD])
 def test_axis_against_rdkit(name):
     """RDKit's own CIP code reads the hand of the axis from our wedge (Ra is M, Sa is P)."""
     Chem = pytest.importorskip('rdkit.Chem')
     from rdkit.Chem import rdCIPLabeler
     for want, code in (('R', 'M'), ('S', 'P')):
-        m = chem.prepare(AXES[name], styles.get('acs'), axis=want, abbreviate='none')
+        m = chem.prepare({**AXES, **HARD}[name], styles.get('acs'), axis=want, abbreviate='none')
         q = chem.I.loadMolecule(json.dumps(ket.mol_nodes([(m, 0, 0)])))
         r = Chem.MolFromMolBlock(q.molfile())
         rdCIPLabeler.AssignCIPLabels(r)
@@ -386,3 +392,161 @@ def test_heavy_hydrogen_in_cdxml():
 
 
 NO_FORMULA = {'acs_urbanczyk2026_table1', 'angew_bender2026_scheme1'}          # an R group in every structure
+
+
+# ---------- found in review ----------
+
+PNP = '[P:91](C(C)(C)C)(C(C)(C)C)Cc1cccc([n:92]1)C[P:93](C(C)(C)C)C(C)(C)C'
+
+
+@pytest.mark.parametrize('geo, ligands', [('octahedral', ['terpy', 'bpy', 'Cl']), ('octahedral', ['terpy', 'Cl', 'Cl', 'Cl']), ('octahedral', [PNP, 'CO', 'H', 'Cl']),
+                                          ('square pyramidal', ['terpy', 'Cl', 'Cl']), ('trigonal bipyramidal', ['terpy', 'Cl', 'Cl'])])
+def test_a_pincer_beside_other_ligands(geo, ligands):
+    m = metal.build({'metal': 'Ru', 'geometry': geo, 'ligands': ligands}, styles.get('acs'))
+    got = sorted(d for _, d in _directions(m))
+    assert min((b - a) % 360 for a, b in zip(got, got[1:] + got[:1])) > 38
+    assert not draw._crossings(m, [a.p for a in m.atoms])
+    marks = [b.mark for b in m.bonds if m.atoms[b.a].metal]
+    assert marks.count('up') == 1 and marks.count('down') == (geo != 'square pyramidal')
+
+
+def test_pincer_limits_are_said():
+    st = styles.get('acs')
+    for spec, words in (({'geometry': 'octahedral', 'ligands': ['terpy', 'terpy']}, 'second pincer'),
+                        ({'geometry': 'octahedral', 'ligands': [{'lig': 'terpy', 'at': ['up', 'left front', 'down']}, 'bpy', 'Cl']}, 'leave its "at" out')):
+        with pytest.raises(ValueError, match=words):
+            metal.build({'metal': 'Ru', **spec}, st)
+    assert metal.build({'metal': 'Pt', 'geometry': 'square planar', 'ligands': ['terpy', 'Cl']}, st)
+
+
+def test_phosphorus_and_sulfur_donors_get_no_hydrogen():
+    st = styles.get('acs')
+    for lig in (PNP, '[P:91](C)(C)CC[P:92](C)C', 'C[S:91]CC[S:92]C', 'C[N:91](C)CC[N:92](C)C'):
+        n = lig.count(':9')
+        for abbreviate in ('none', 'default'):
+            m = metal.build({'metal': 'Pd', 'geometry': 'flat' if n > 2 else 'square planar', 'ligands': [{'lig': lig, 'abbreviate': abbreviate}] + ['Cl'] * (4 - n)}, st)
+            assert not [a.el for a in m.atoms if a.el in 'PSN' and a.h]
+
+
+def test_anionic_labels_are_ordinary_bonds():
+    m = metal.build({'metal': 'Pt', 'geometry': 'square planar', 'ligands': ['H', 'OTf', 'PMe3', 'OH2']}, styles.get('acs'))
+    assert sorted((m.atoms[b.b].label, b.order) for b in m.bonds if m.atoms[b.a].metal) == [('H', 1), ('OH2', 9), ('OTf', 1), ('PMe3', 9)]
+
+
+@pytest.mark.parametrize('how', ['dash', 'arrow'])
+def test_dative_style_reaches_labels(how):
+    """A phosphine written as a label gets the dash or arrow; CO and aryl stay plain lines."""
+    def prims(lig):
+        st = styles.get('natchem')
+        st.dative = how
+        return len(draw.draw(metal.build({'metal': 'Pd', 'geometry': 'linear', 'ligands': [lig, 'Cl']}, st), st).prims)
+    assert prims('PPh3') > prims('CO') and prims('NH3') > prims('CO')
+
+
+@pytest.mark.parametrize('style', STYLES)
+def test_methyl_on_a_metal_is_written(style):
+    st = styles.get(style)
+    m = metal.build({'metal': 'Pd', 'geometry': 'linear', 'ligands': ['Me', 'Cl']}, st)
+    draw.draw(m, st)
+    assert 'Me' in [T.plain(L.runs) for L in m.labels.values()]
+
+
+def test_alkylidene_hydrogens():
+    for lig, h in (('[CH:91]c1ccccc1', 1), ('[C:91]c1ccccc1', 1)):
+        m = metal.build({'metal': 'Ta', 'geometry': 'tetrahedral', 'ligands': [{'lig': lig, 'order': 2}, 'Cl', 'Cl', 'Cl']}, styles.get('acs'))
+        assert [a.h for i, a in enumerate(m.atoms) if any(m.atoms[j].metal and b.order == 2 for j, b in m.nbrs(i))] == [h]
+
+
+def test_bent_metallocene():
+    m = metal.build({'metal': 'Ti', 'ligands': ['Cp', 'Cp', 'Cl', 'Cl']}, styles.get('acs'))
+    assert sorted(d for _, d in _directions(m)) == [-115, -28, 28, 115]
+    assert len(m.front) == 2
+
+
+@pytest.mark.parametrize('flip', ['x', 'y'])
+def test_flip_of_a_complex_keeps_its_hand(flip, tmp_path):
+    st = styles.get('acs')
+    m = metal.build(COMPLEXES['Ru(bpy)3'], st, 0, flip)
+    k = next(i for i, a in enumerate(m.atoms) if a.metal)
+    comp = lambda i, seen: seen if i in seen or i == k else [comp(j, seen) for j, _ in m.nbrs(i) if not seen.append(i) or True] and seen
+    z = {'up': 1, 'down': -1, '': 0}
+    don = [(j, (m.atoms[j].x, m.atoms[j].y, z[b.mark] * 1.2)) for j, b in m.nbrs(k)]
+    groups = {}
+    for j, v in don:
+        groups.setdefault(min(comp(j, [])), []).append(v)
+    assert metal.helicity(list(groups.values())) == 'Δ'
+    b = metal.build(COMPLEXES['BINAP-Pd'], st, 0, flip)
+    a, c, want, i, o, o2 = b.axes[0]
+    assert cip.axis_label(b, next(q for q in b.bonds if {q.a, q.b} == {a, c}), {o: 1.0, o2: -1.0}) == 'R'
+
+
+def test_keys_are_used_or_refused():
+    for key in ('abbreviate', 'axis', 'layout'):
+        with pytest.raises(ValueError, match=key):
+            _files({'complex': COMPLEXES['Cp*Ir'], key: 'R'})
+    for cell in ({'mol': 'CC(C)=O', 'brackets': '‡'}, {'complex': COMPLEXES['NiBr2(dtbbpy)'], 'brackets': '‡'}):
+        doc, xml, _ = _files(cell)
+        assert sum(n.get('type') == 'simpleObject' for n in doc['root']['nodes']) == 6 == xml.count('GraphicType="Line"')
+    a, b = (figure.Figure({'style': 'acs', 'rows': [{'grid': {'columns': 1, 'gap': g, 'cells': ['CCO', 'CCN']}}]}) for g in (1, 3))
+    a.build(), b.build()
+    assert b.height > a.height + 10
+
+
+@pytest.mark.parametrize('style, lines', [('nature', 6), ('natchem', 6), ('acs', 2), ('science', 2)])
+def test_ion_bracket_follows_the_house(style, lines):
+    f = figure.Figure({'style': style, 'rows': [{'grid': [{'complex': {**COMPLEXES['Ru(bpy)3'], 'charge': 2}, 'salt': '(PF6)2'}]}]})
+    assert sum(len(p) - 1 for p, _, _ in f.build().strokes) == lines
+
+
+def test_e_and_z_are_written():
+    for smi, want in (('C/C=C/C(=O)OC', '(E)'), ('C/C=C\\C(=O)OC', '(Z)'), ('CC=CC(=O)OC', None)):
+        f = figure.Figure({'style': 'acs', 'rows': [{'grid': [{'mol': smi, 'cip': True}]}]})
+        got = [T.plain(t[2]) for t in f.build().texts]
+        assert got == ([want] if want else [])
+
+
+def test_layout_smart_is_passed_on(monkeypatch):
+    seen, load = [], chem.load
+    monkeypatch.setattr(chem, 'load', lambda *a, smart=False, **k: seen.append(smart) or load(*a, smart=smart, **k))
+    chem.prepare('CC1(C)[C@@H]2CC[C@@]1(C)C(=O)C2', styles.get('acs'), layout='smart')
+    assert seen == [True]
+    with pytest.raises(ValueError, match='layout'):
+        chem.prepare('CCO', styles.get('acs'), layout='fancy')
+
+
+def test_one_marked_terminal_atom_colours_its_bond():
+    st = styles.get('acs')
+    m = chem.prepare('COc1ccc([Br:12])cc1', st)
+    assert [draw._bond_colour(m, b, st) for b in m.bonds if 'Br' in (m.atoms[b.a].el, m.atoms[b.b].el)] == [st.colour('c2')]
+    assert sum(draw._bond_colour(m, b, st) != '#000000' for b in m.bonds) == 1
+
+
+@pytest.mark.parametrize('text, sub', [('[(p-cymene)RuCl2(PPh3)]', '23'), ('[(mesitylene)Cr(CO)3]', '3'), ('P(o-Tol)3', '3'), ('Ph3P=CH2.', '32'), ('Cp*2ZrCl2', '22')])
+def test_formulas_with_ligand_names(text, sub):
+    runs = T.rich(text, styles.get('acs'))
+    assert ''.join(r.text for r in runs if r.script < 0) == sub
+    assert T.plain(runs) == text
+
+
+def test_products_are_compared_with_the_first_chiral_one():
+    """Also when they are laid over an achiral structure from the row or panel above."""
+    row = {'grid': ['C[C@H](O)c1ccccc1', 'C[C@@H](O)c1ccccc1']}
+    for rows in ([{'panel': 'a', 'title': 'x', 'grid': ['CC(=O)c1ccccc1']}, {'panel': 'b', 'title': 'y', **row}], [row]):
+        f = figure.Figure({'style': 'nature', 'width': 'double', 'rows': rows})
+        f.build()
+        assert sum('opposite configuration' in n[1] for n in f.notes) == 1
+
+
+def test_text_alignment():
+    for word in ('center', 'centre'):
+        figure.Figure({'style': 'acs', 'rows': [{'text': 'x', 'align': word}]}).build()
+    with pytest.raises(ValueError, match='align'):
+        figure.Figure({'style': 'acs', 'rows': [{'text': 'x', 'align': 'middle'}]}).build()
+
+
+def test_command_line_turns_a_free_ligand(tmp_path):
+    from kjs import cli
+    assert cli.main(['mol', 'c1cc[n:91]c(c1)-c1cccc[n:92]1', '-o', str(tmp_path / 'x.ket')]) == 0
+    atoms = json.loads((tmp_path / 'x.ket').read_text())['mol0']['atoms']
+    n = [a['location'] for a in atoms if a['label'] == 'N']
+    assert math.dist(*n) < 2.1                      # trans they are 2.8 apart

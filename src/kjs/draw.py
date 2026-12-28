@@ -20,11 +20,17 @@ class Canvas:
         self.mols, self.arrows, self.pluses, self.texts = [], [], [], []
         self.ink = []                                # (what, owner, box or segment) for the overlap checks
         self.rules = []                              # hairlines: (x1, y1, x2, y2, width, colour)
+        self.strokes = []                            # brackets: (points, width, where they are recorded)
         self.notes = []
 
     def rule(self, p, q, w, colour, dash=None):
         self.line(p, q, w, colour, 'butt', dash)
         self.rules.append((*p, *q, w, colour))
+
+    def stroke(self, pts, w, record=True):
+        """A bracket: one line with sharp corners, also written to the .ket and .cdxml files (record 'cdxml': only there)."""
+        self.prims.append(('curve', pts[0], [(p,) for p in pts[1:]], '#000000', w, None))
+        self.strokes.append((pts, w, record))
 
     def line(self, p, q, w, colour='#000000', cap='round', dash=None):
         self.prims.append(('line', p[0], p[1], q[0], q[1], w, colour, cap, dash))
@@ -67,11 +73,12 @@ class Canvas:
         self.pluses = [mv(p) for p in self.pluses]
         self.texts = [(x + dx, y + dy, *r) for x, y, *r in self.texts]
         self.rules = [(a + dx, b + dy, c + dx, d + dy, *r) for a, b, c, d, *r in self.rules]
+        self.strokes = [([mv(p) for p in pts], w, r) for pts, w, r in self.strokes]
         self.ink = [(w, o, (b[0] + dx, b[1] + dy, b[2] + dx, b[3] + dy)) for w, o, b in self.ink]
         return self
 
     def add(self, other):
-        for k in ('prims', 'mols', 'arrows', 'pluses', 'texts', 'ink', 'rules', 'notes'):
+        for k in ('prims', 'mols', 'arrows', 'pluses', 'texts', 'ink', 'rules', 'strokes', 'notes'):
             getattr(self, k).extend(getattr(other, k))
         return self
 
@@ -207,7 +214,7 @@ def _visible(mol, i, style, opts):
         j = nb[0][0]
         if i in mol.bare:
             return False
-        return how == 'all' or (how == 'hetero' and mol.atoms[j].el != 'C' and not mol.atoms[j].label)
+        return how == 'all' or (how == 'hetero' and mol.atoms[j].el != 'C' and (mol.atoms[j].metal or not mol.atoms[j].label))
     return len(mol.atoms) == 2 and a.h == 3 and any(mol.atoms[j].el != 'C' or mol.atoms[j].label for j, _ in nb)
 
 
@@ -258,9 +265,11 @@ def _make_label(mol, i, P, style, opts, stacked=False):
     if a.metal:
         return build('right')
 
-    def stack(core, rest, v):
+    def stack(core, rest, v, back=False):
         dy = 0.92 * size if v == 'down' else -0.92 * size - (0.12 * size if any(r.script < 0 for r in rest) else 0)
-        return Label(core, _centre_first(core, size, x), base, size, col, [(rest, _centre_first(rest, size, x), base + dy)])
+        x0 = _centre_first(core, size, x)
+        x1 = x0 + T.width(core, size) - T.width(rest, size) if back else _centre_first(rest, size, x)      # back: it runs to the left
+        return Label(core, x0, base, size, col, [(rest, x1, base + dy)])
 
     dirs = [math.atan2(-(P[j][1] - y), P[j][0] - x) for j, _ in nb]       # y up, from here on
     simple = not a.group and not a.label
@@ -295,17 +304,17 @@ def _make_label(mol, i, P, style, opts, stacked=False):
     if len(nb) == 1 or not simple:
         order = [want, 'left' if want == 'right' else 'right']
         cand = [(crowd(build(s)) + 1.5 * k * (abs(math.cos(dirs[0])) > 0.35), k, s) for k, s in enumerate(order)]
-        if len(nb) > 1 and a.group and (stacked or min(cand)[0] > 0):   # a donor between metal and backbone: P with Ph2 above or below it
+        if len(nb) > 1 and a.group and (stacked or min(cand, key=lambda c: c[:2])[0] > 0):   # a donor between metal and backbone: P with Ph2 above or below it
             core, rest = _split_group(a, style)
             if rest:
                 room = {v: min(abs(math.remainder(d - t, 2 * math.pi)) for d in dirs) for v, t in (('up', math.pi / 2), ('down', -math.pi / 2))}
                 for k, v in enumerate(sorted(room, key=lambda q: -room[q])):
-                    L = stack(core, rest, v)
-                    cand.append((crowd(L) + 0.4 + k, 2 + k, v))
-                cand = [c for c in cand if c[2] in room] if stacked else cand
-                if min(cand)[2] in room:
-                    return stack(core, rest, min(cand)[2])
-        return build(min(cand)[2])
+                    for back in (False, True):
+                        cand.append((crowd(stack(core, rest, v, back)) + 0.4 + k + 0.3 * back, 2 + k, (v, back)))
+                cand = [c for c in cand if isinstance(c[2], tuple)] if stacked else cand
+                if isinstance(min(cand, key=lambda c: c[:2])[2], tuple):
+                    return stack(core, rest, *min(cand, key=lambda c: c[:2])[2])
+        return build(min(cand, key=lambda c: c[:2])[2])
     # an atom inside a chain or ring: the H goes to the side with the most room
     room = {}
     for side, t in (('right', 0), ('left', math.pi), ('up', math.pi / 2), ('down', -math.pi / 2)):
@@ -344,7 +353,20 @@ def _atom_colour(a):
 
 def _bond_colour(mol, b, style):
     m, n = mol.atoms[b.a].map % 10, mol.atoms[b.b].map % 10
-    return style.colour(SLANT[m]) if m and m == n and m in SLANT else '#000000'
+    if m and m == n and m in SLANT:
+        return style.colour(SLANT[m])
+    for i in (b.a, b.b):                             # [Br:12]: the only bond of a terminal atom
+        if 10 < mol.atoms[i].map < 14 and len(mol.nbrs(i)) == 1:
+            return style.colour(SLANT[mol.atoms[i].map % 10])
+    return '#000000'
+
+
+def _plain_donor(mol, b):
+    """Bonds to a ring face or to a carbon donor (carbene, CO, aryl) are plain lines in every way of drawing donor bonds."""
+    for q in (mol.atoms[b.a], mol.atoms[b.b]):
+        if not q.metal:
+            return bool(q.hapto) or (q.hidden['full'][q.src][0] if q.hidden else q.el) == 'C'
+    return False
 
 
 # ---------- the molecule ----------
@@ -458,6 +480,8 @@ def draw(mol, style, **opts):
             ta, tb = turns(b.a, False), turns(b.b, True)
             side = _double_side(mol, b, ta, tb, ringof.get(frozenset((b.a, b.b)), []), P, n)
             mol.sides[k] = side
+            if side:
+                cv.ink.append(('second line', id(mol), (*at(max(ca, 0.12 * L), side * h), *at(L - max(cb, 0.12 * L), side * h))))
             if side == 0:
                 for s in (1, -1):
                     o = s * h / 2
@@ -469,7 +493,7 @@ def draw(mol, style, **opts):
         elif b.order == 3:
             for o in (0, h, -h):
                 stroke(ca, L - cb, o)
-        elif b.order == 9 and (style.dative == 'line' or any(mol.atoms[q].el in ('C', '*') for q in (b.a, b.b) if not mol.atoms[q].metal)):
+        elif b.order == 9 and (style.dative == 'line' or _plain_donor(mol, b)):
             stroke(ca, L - cb)
         elif b.order == 9 and style.dative == 'dash':
             t0, t1 = ca, L - cb
@@ -500,7 +524,8 @@ def draw(mol, style, **opts):
                 sg.append((at(t + step * 0.35, o), at(t + step * 0.65, o), at(t + step)))
             cv.curve(at(-half), sg, '#000000', lw)
     for path in mol.front:
-        cv.poly(_ribbon([P[i] for i in path], lw / 2, style.bold / 2))
+        for pts, half in _ribbon_parts(path, P, labels, clip, lw / 2, style.bold / 2):
+            cv.poly(_ribbon(pts, half))
     for r in mol.circles:                        # an aromatic ring seen from the side: an ellipse
         cx, cy = sum(P[i][0] for i in r) / len(r), sum(P[i][1] for i in r) / len(r)
         rx, ry = 0.58 * (max(P[i][0] for i in r) - cx), 0.58 * (max(P[i][1] for i in r) - cy)
@@ -520,13 +545,22 @@ def draw(mol, style, **opts):
 
 
 def _descriptors(cv, mol, P, style):
-    """(R) and (S) beside the stereocentres and (Ra) or (Sa) beside a chiral axis, where there is room."""
+    """(R) and (S) beside the stereocentres, (E) and (Z) beside double bonds and (Ra) or (Sa) beside a chiral axis, where there is room."""
     from .chem import cip_labels
-    spots = [(P[i], f'(*{c}*)', 0.85 * style.text) for i, c in sorted(cip_labels(mol).items())]
+    mid = lambda i: P[i] if isinstance(i, int) else ((P[i[0]][0] + P[i[1]][0]) / 2, (P[i[0]][1] + P[i[1]][1]) / 2)
+    spots = [(mid(i), f'(*{c}*)', 0.85 * style.text) for i, c in sorted(cip_labels(mol).items(), key=lambda t: str(t[0]))]
     for a, b, c, *_ in mol.axes:                         # full size, or the subscript falls below the journal's minimum
         spots.append((((P[a][0] + P[b][0]) / 2, (P[a][1] + P[b][1]) / 2), f'(*{c}*_{{a}})', style.text))
     taken = [L.box for L in mol.labels.values()]
     segs = [(*P[b.a], *P[b.b]) for b in mol.bonds]
+    for k, b in enumerate(mol.bonds):                    # the second line of a double bond
+        side = mol.sides.get(k, 0)
+        if b.order in (2, 3) and side:
+            (x0, y0), (x1, y1) = P[b.a], P[b.b]
+            L = math.dist((x0, y0), (x1, y1)) or 1
+            nx, ny = -(y1 - y0) / L * side * style.spacing * style.bond, (x1 - x0) / L * side * style.spacing * style.bond
+            segs.append((x0 + nx, y0 + ny, x1 + nx, y1 + ny))
+    centres = [(sum(P[i][0] for i in r) / len(r), sum(P[i][1] for i in r) / len(r)) for r in mol.rings if len(r) < 8]
     for (x, y), s, size in spots:
         runs = T._parse(s)
         w, h, best = T.width(runs, size), T.CAP * size, None
@@ -540,7 +574,8 @@ def _descriptors(cv, mol, P, style):
                     ox, oy = min(bx[2], q[2]) - max(bx[0], q[0]), min(bx[3], q[3]) - max(bx[1], q[1])
                     c += 6 if ox > -0.3 and oy > -0.3 else 0
                 for x1, y1, x2, y2 in segs:
-                    c += 1.5 * sum(bx[0] - 0.6 < x1 + (x2 - x1) * f / 14 < bx[2] + 0.6 and bx[1] - 0.6 < y1 + (y2 - y1) * f / 14 < bx[3] + 0.6 for f in range(15))
+                    c += 2 * sum(bx[0] - 0.6 < x1 + (x2 - x1) * f / 14 < bx[2] + 0.6 and bx[1] - 0.6 < y1 + (y2 - y1) * f / 14 < bx[3] + 0.6 for f in range(15))
+                c += 5 * sum(math.dist((cx, cy), q) < 0.7 * style.bond for q in centres)      # inside a ring it reads as a substituent
                 if best is None or c < best[0] - 1e-6:
                     best = (c, cx, cy, bx)
         _, cx, cy, bx = best
@@ -548,9 +583,28 @@ def _descriptors(cv, mol, P, style):
         taken.append(bx)
 
 
-def _ribbon(pts, thin, thick):
-    """Outline of a line that is thick along its middle and thin at both ends: the front edge of a ring."""
-    half = [thin] + [thick] * (len(pts) - 2) + [thin]
+def _ribbon_parts(path, P, labels, clip, thin, thick):
+    """The front edge of a ring as [(points, half widths)]: one piece, or several where an atom label interrupts it."""
+    out, pts, half = [], [P[path[0]]], [thin]
+    for n, (i, j) in enumerate(zip(path, path[1:])):
+        L = math.dist(P[i], P[j]) or 1
+        d = ((P[j][0] - P[i][0]) / L, (P[j][1] - P[i][1]) / L)
+        w = thin if n == len(path) - 2 else thick
+        if i in labels:                              # start behind the label, with the width the edge has there
+            t, w0 = clip(i, d), thin if n == 0 else thick
+            pts, half = [(P[i][0] + d[0] * t, P[i][1] + d[1] * t)], [w0 + (w - w0) * t / L]
+        if j in labels:
+            t = L - clip(j, (-d[0], -d[1]))
+            out.append((pts + [(P[i][0] + d[0] * t, P[i][1] + d[1] * t)], half + [half[-1] + (w - half[-1]) * t / L]))
+        else:
+            pts, half = pts + [P[j]], half + [w]
+            if n == len(path) - 2:
+                out.append((pts, half))
+    return out
+
+
+def _ribbon(pts, half):
+    """Outline of a line with a half width at each of its points."""
     sides = []
     for s in (1, -1):
         lines = []

@@ -69,6 +69,7 @@ def credit(spec):
 
 
 MOL_KEYS = {'mol', 'source', 'complex', 'id', 'label', 'rotate', 'flip', 'align', 'abbreviate', 'methyl', 'brackets', 'layout', 'axis', 'cip', 'salt'}
+NOT_ON_COMPLEX = {'abbreviate': 'give it with the ligand', 'axis': 'give it with the ligand', 'layout': 'use "at" for each ligand'}
 CELL_KEYS = MOL_KEYS | {'yield', 'ee', 'er', 'dr', 'rr', 'note'}
 
 
@@ -149,6 +150,8 @@ class Figure:
         cv = draw.draw(m, sty, cip=d.get('cip'))
         if d.get('salt'):
             self.salt(cv, d['salt'])
+        if d.get('brackets'):
+            self.brackets(cv, d['brackets'])
         for n in m.notes:
             self.note(n, d['mol'])
         return m, cv
@@ -158,6 +161,8 @@ class Figure:
         name = d['complex'].get('metal', '?') + ' complex' if isinstance(d['complex'], dict) else 'complex'
         if not isinstance(d['complex'], dict) or 'mol' in d:
             raise SpecError('"complex" is an object with metal, geometry and ligands, and replaces "mol"')
+        for k in NOT_ON_COMPLEX.keys() & d.keys():
+            raise SpecError(f'"{k}" has no meaning for a whole complex: {NOT_ON_COMPLEX[k]}')
         sty = copy.copy(self.style)
         sty.methyl = d.get('methyl', sty.methyl)
         cx, ion = dict(d['complex']), re.fullmatch(r'(\d*)([+\-\u2212\u2013])', str(d.get('salt', '')).strip())
@@ -165,28 +170,31 @@ class Figure:
             q = int(ion.group(1) or 1) * (1 if ion.group(2) == '+' else -1)
             if cx.setdefault('charge', q) != q:
                 raise SpecError(f'"salt" says {d["salt"]} but the "charge" of the complex is {cx["charge"]}')
-        m = metal.build(cx, sty, d.get('rotate', 0))
+        m = metal.build(cx, sty, d.get('rotate', 0), d.get('flip'))
         if d.get('salt') and not cx.get('charge'):
             self.note('NOTE the .ket and .cdxml files hold no charge: give the ion its "charge", e.g. 1, inside "complex"', name)
         if cx.get('charge') and not d.get('salt') and not d.get('brackets'):
             self.note('NOTE the charge is in the files but not in the picture: add "salt" with the charge or the counter-ion', name)
-        cv = draw.draw(m, sty)
+        cv = draw.draw(m, sty, cip=d.get('cip'))
         if d.get('salt'):
-            self.salt(cv, d['salt'], 'cdxml' if ion else True)  # Ketcher shows the charge on the metal and no bracket
+            self.salt(cv, d['salt'], 'cdxml' if ion else True)  # in the .ket file the charge stands on the metal, without a bracket
+        if d.get('brackets'):
+            self.brackets(cv, d['brackets'])
         for n in m.notes:
             self.note(n, name)
         if d.get('cip'):
-            self.note('NOTE "cip" has no effect on a complex: write Δ, Λ, (R) or (S) in its "label"', name)
+            self.note('NOTE on a complex "cip" writes only (Ra) or (Sa) at an axis: write Δ, Λ, (R) or (S) in its "label"', name)
         return m, cv
 
     def salt(self, cv, text, record=True):
-        """The corner bracket of a complex ion, with the counter-ion or the charge outside it."""
+        """The bracket of a complex ion in the house form, with the counter-ion or the charge outside it."""
         st = self.style
+        if st.ion == 'full':
+            return self.brackets(cv, str(text), record)
         _, y0, x1, _ = cv.box()
         g, a = 0.45 * st.text, 1.35 * st.bond
         x, y = x1 + g, y0 - 0.2 * st.text
-        cv.line((x - a, y), (x, y), st.line, cap='butt')
-        cv.line((x, y - st.line / 2), (x, y + a), st.line, cap='butt')
+        cv.stroke([(x - a, y), (x, y), (x, y + a)], st.line, record)
         runs = T.rich(str(text), st)
         cv.text(x + 0.35 * st.text, y + T.CAP * st.text + 0.15 * st.text, runs, st.text, record=record)
 
@@ -351,8 +359,6 @@ class Figure:
                 m, cv = self.molecule(d, ref)
                 if 'complex' not in d and len(m.atoms) >= 5 and (ref is None or m.aligned or len(m.atoms) > len(ref.atoms)):
                     ref = m
-                if d.get('brackets'):
-                    self.brackets(cv, d['brackets'])
                 b = cv.box()
                 cv.shift(-b[0], -(b[1] + b[3]) / 2)
                 els.append(['mol', cv, b[2] - b[0], self.caption(d), m])
@@ -417,17 +423,15 @@ class Figure:
         rows.append(cur)
         return rows
 
-    def brackets(self, cv, text):
+    def brackets(self, cv, text, record=True):
         st = self.style
         x0, y0, x1, y1 = cv.box()
         g, a = 0.45 * st.text, 0.35 * st.text
         x0, y0, x1, y1 = x0 - g, y0 - g, x1 + g, y1 + g
         for x, s in ((x0, 1), (x1, -1)):
-            cv.line((x, y0), (x, y1), st.line)
-            cv.line((x, y0), (x + s * a, y0), st.line)
-            cv.line((x, y1), (x + s * a, y1), st.line)
+            cv.stroke([(x + s * a, y0), (x, y0), (x, y1), (x + s * a, y1)], st.line, record)
         if isinstance(text, str):
-            cv.text(x1 + 0.2 * st.text, y0 + 0.5 * st.text, T.rich(text, st), st.text)
+            cv.text(x1 + 0.2 * st.text, y0 + 0.5 * st.text, T.rich(text, st), st.text, record=record)
 
     # ---------- a table of products ----------
 
@@ -446,21 +450,23 @@ class Figure:
             if 'mol' not in c and 'complex' not in c:
                 raise SpecError(f'{where}, cell {n + 1}: "mol" or "complex" is missing')
             m, cv = self.molecule(c, ref if d.get('align', True) else None)
-            if 'complex' not in c and (ref is None or (ref is self.last and not m.aligned and not made)):
-                ref = m
+            chiral = lambda q: any(a.target for a in q.atoms)
+            if 'complex' not in c and (ref is None or (ref is self.last and not made and (not m.aligned or chiral(m) and not chiral(ref)))):
+                ref = m                              # the first product; also where the structure above has no configuration to compare with
             cap = self.caption(c)
             w = max([T.width(T.rich(s, st), st.text) for s in cap] or [0])
             b = cv.box()
             made.append((m, cv, b, cap, max(b[2] - b[0], w)))
-        gap = 0.9 * st.text
+        air = float(d.get('gap', 1))                 # space between the cells, 1 is normal
+        gap = 0.9 * st.text * air
         fit = 1
         for k in range(1, len(made) + 1):
-            if all(sum(self._colw(made, k)) + gap * (k - 1) <= self.width for _ in (0,)):
+            if sum(self._colw(made, k, gap)) + gap * (k - 1) <= self.width:
                 fit = k
         cols = d.get('columns') or fit
         if cols > fit and cols <= len(made):
             self.note(f'{where}: {cols} columns do not fit in {self.page:.0f} pt; {fit} do', 'width')
-        ws = self._colw(made, cols)
+        ws = self._colw(made, cols, gap)
         free = max(0, self.width - sum(ws)) / cols
         out, y = Canvas(), 0.0
         for r in range(0, len(made), cols):
@@ -479,14 +485,14 @@ class Figure:
                 out.add(t)
                 deep = max(deep, e if cap else y + bot - top)
                 x += ws[k] + free
-            y = deep + 1.25 * st.text
-        return out, y - 1.25 * st.text
+            y = deep + 1.25 * st.text * air
+        return out, y - 1.25 * st.text * air
 
-    def _colw(self, made, k):
+    def _colw(self, made, k, gap):
         """Column widths for k columns: equal if equal columns fit, else each as wide as its widest cell."""
         w = [max(m[4] for m in made[q::k]) for q in range(min(k, len(made)))] + [0] * max(0, k - len(made))
         eq = max(w)
-        return [eq] * k if eq * k + 0.9 * self.style.text * (k - 1) <= self.width else w
+        return [eq] * k if eq * k + gap * (k - 1) <= self.width else w
 
     # ---------- titles and panels ----------
 
@@ -563,7 +569,9 @@ class Figure:
                 y += h + gap
             if 'text' in r:
                 ls = [w for s in _lines(r['text']) for w in self.wrap(s)]
-                al = r.get('align', 'left')
+                al = {'center': 'centre'}.get(r.get('align'), r.get('align', 'left'))
+                if al not in ('left', 'centre', 'right'):
+                    raise SpecError(f'{where}: "align" of a text is left, centre or right, not {al!r}')
                 cv, b = self.lines(ls, {'left': 0, 'centre': self.width / 2, 'right': self.width}[al], y, align=al)
                 self.canvas.add(cv)
                 y = b + gap
@@ -620,8 +628,8 @@ class Figure:
                 if hit(b, c, 0.3):
                     self.note(f'text {s!r} overlaps an atom label', 'overlap')
             for w, _, g in cv.ink:
-                if w in ('bond', 'arrow') and _cuts(g, b):
-                    self.note(f'text {s!r} touches a {w}', 'overlap')
+                if w in ('bond', 'second line', 'arrow') and _cuts(g, b):
+                    self.note(f'text {s!r} touches a {"bond" if w == "second line" else w}', 'overlap')
         n = sum(1 for i, (o, b) in enumerate(boxes) for p, c in boxes[i + 1:] if hit(b, c, 0.2))
         if n:
             self.note(f'{n} pair(s) of atom labels overlap', 'overlap')

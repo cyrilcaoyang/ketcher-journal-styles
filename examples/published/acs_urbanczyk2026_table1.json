@@ -35,7 +35,7 @@
      ]
     },
     {
-     "mol": "{Ph}/[CH:1]=[CH:1]/[CH2:1]N{Boc}",
+     "mol": "{Ph}/C=[CH:1]/[CH2:1]N{Boc}",
      "id": "3",
      "yield": 73
     }

@@ -29,6 +29,9 @@ desktop app on that computer, with Computer use switched on in Settings and acce
 4. For the ACS style, choose File, Apply Document Settings from, ACS Document 1996, and look for a change in the bonds. With `"size": "sheet"` there should be none.
 5. Read these against the picture: bond length, line and wedge width, gap in double bonds, hash spacing, space around labels, where a label
    sits on its bond, subscripts, the arrow head, bold front edges, bonds to metals.
+   For complex ions: the brackets are there, and the charge stands in one place only (the file holds it on the metal and the text at the bracket).
+   Select PPh<sub>3</sub>, CO or P*t*Bu<sub>2</sub> and choose Structure, Expand Label: the right atoms must appear.
+   Rings bound through their face come as bonds without the ellipse.
 6. Write the findings below with the ChemDraw version and the date.
 
 ## Findings

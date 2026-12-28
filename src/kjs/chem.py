@@ -54,6 +54,7 @@ class Mol:
         self.bare = set()                        # atoms whose methyl groups are never labelled
         self.front, self.circles, self.axes = [], [], []    # bold ring edges; rings with a circle; (a, b, R or S, ...)
         self.source = None                       # canonical SMILES of what was asked for
+        self.ez = None                           # bonds (by index) whose E or Z the SMILES states; None: all, from a drawn file
         self.unit = 1
 
     def nbrs(self, i):
@@ -223,6 +224,7 @@ def load(source, abbreviate='default', layout=None, smart=False, metal=False):
             m.getAtom(i).setCharge(0)
         if wrote.get(i):                          # [CH:91] of an alkylidene is not a radical once the metal is there
             m.getAtom(i).resetAtom(m.getAtom(i).symbol())
+    stated = {frozenset((b.source().index(), b.destination().index())) for b in m.iterateBonds() if b.bondStereo() in (Indigo.CIS, Indigo.TRANS)}
     m.dearomatize()
     out = Mol()
     proxy = m.clone()                         # labels stand in as odd elements, so that R groups can be checked too
@@ -253,10 +255,15 @@ def load(source, abbreviate='default', layout=None, smart=False, metal=False):
         g.remove()
     if gone:
         m.removeAtoms(sorted(gone))
-    apex = None
+    apex, bare = None, {}
     if layout or not m.hasCoord():
         pd = None
         if donors:                                # the metal takes part in the layout, so that the donors turn to it
+            for i in donors - set(labels):            # counted before: Indigo gives a phosphine or thioether on Pd one hydrogen too many
+                try:
+                    bare[i] = m.getAtom(i).countImplicitHydrogens()
+                except IndigoException:
+                    pass
             pd = m.addAtom('Pd')
             for i in donors:
                 pd.addBond(m.getAtom(i), 1)
@@ -266,7 +273,9 @@ def load(source, abbreviate='default', layout=None, smart=False, metal=False):
         if pd is not None:
             apex = pd.xyz()[:2]
             m.removeAtoms([pd.index()])
-    u = _read(out, m, full, groups, labels, maps)
+    u = _read(out, m, full, groups, labels, maps, bare)
+    if not path:                                  # a drawing always has a geometry, a SMILES may leave it open
+        out.ez = {i for i, b in enumerate(out.bonds) if frozenset((out.atoms[b.a].src, out.atoms[b.b].src)) in stated}
     if apex:
         out.apex = apex[0] / u, apex[1] / u
         for a in out.atoms:
@@ -275,7 +284,7 @@ def load(source, abbreviate='default', layout=None, smart=False, metal=False):
     return out
 
 
-def _read(out, m, full, groups, labels, maps):
+def _read(out, m, full, groups, labels, maps, bare):
     data = json.loads(m.json())
     ids = [a.index() for a in m.iterateAtoms()]
     pos = {}
@@ -313,7 +322,7 @@ def _read(out, m, full, groups, labels, maps):
             q.label = labels[q.src]
         else:
             try:
-                q.h = a.countImplicitHydrogens()
+                q.h = bare[q.src] if q.src in bare else a.countImplicitHydrogens()
             except IndigoException:
                 q.label = q.el
         if q.el == '*' and q.src not in labels and q.src not in named:      # a cut bond: the rest of the molecule is not shown
@@ -509,18 +518,24 @@ def place_wedges(mol):
 
 
 def cip_labels(mol):
-    """{atom: 'R' or 'S'} from Indigo. Empty for structures with free labels ({R}, {Ar}): their rank is unknown."""
+    """{atom: 'R' or 'S', (atom, atom): 'E' or 'Z'} from Indigo. Empty for structures with free labels ({R}, {Ar}): their rank is unknown."""
     from .ket import mol_nodes
     if any(a.label and not a.metal for a in mol.atoms) or any(a.metal for a in mol.atoms):
         return {}
     m = I.loadMolecule(json.dumps(mol_nodes([(mol, 0, 0)])))
     m.addCIPStereoDescriptors()
     data, out = json.loads(m.json()), {}
+    near = lambda q: min(range(len(mol.atoms)), key=lambda k: math.dist(mol.atoms[k].p, q['location'][:2]))
     for ref in (n['$ref'] for n in data['root']['nodes'] if '$ref' in n):
-        for q in data[ref].get('atoms', []):
+        atoms = data[ref].get('atoms', [])
+        for q in atoms:
             if q.get('cip') in ('R', 'S', 'r', 's'):
-                i = min(range(len(mol.atoms)), key=lambda k: math.dist(mol.atoms[k].p, q['location'][:2]))
-                out[i] = q['cip']
+                out[near(q)] = q['cip']
+        for b in data[ref].get('bonds', []):
+            if b.get('cip') in ('E', 'Z'):
+                i, j = (near(atoms[k]) for k in b['atoms'])
+                if mol.ez is None or any({q.a, q.b} == {i, j} and k in mol.ez for k, q in enumerate(mol.bonds)):
+                    out[i, j] = b['cip']
     return out
 
 
@@ -542,11 +557,14 @@ def wavy(mol):
 def prepare(source, style, abbreviate='default', rotate=0, flip=None, ref=None, layout=None, axis=None):
     """Read, pose, place wedges, and check that the drawing still means the input. A file keeps its own coordinates."""
     from . import cip, pose
-    mol = load(source, abbreviate, layout)
+    if layout not in (None, False, True, 'smart'):
+        raise ValueError(f'"layout" is "smart", or true to lay out a file again, not {layout!r}')
+    smart = layout == 'smart'
+    mol = load(source, abbreviate, layout, smart=smart)
     keep = bool(re.search(r'\.(ket|mol|cdxml|cml|sdf)$', source)) and not layout
     mol.aligned, mol.over, mol.drawn = 0, None, keep
     if not keep:
-        if len(mol.rings) > 2:               # Indigo has two layout engines: keep the one with fewer crossings
+        if len(mol.rings) > 2 and not smart: # Indigo has two layout engines: keep the one with fewer crossings
             other = load(source, abbreviate, layout, smart=True)
             if pose.Scene(other, style).total() < pose.Scene(mol, style).total() - 1:
                 mol = other

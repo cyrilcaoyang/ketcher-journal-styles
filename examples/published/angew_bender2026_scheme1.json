@@ -5,7 +5,7 @@
  "source": {
   "cite": "Bender 2026, Angew Chem Int Ed",
   "doi": "10.1002/anie.6219487",
-  "where": "Scheme 1 (top), page 2",
+  "where": "Scheme 1 (top), page 2; the reaction itself is earlier work, cited there as ref. 5",
   "licence": "CC BY 4.0",
   "read": "2026-12-28",
   "taken": "the coupling of 1a-c with benzaldehyde, its conditions, yields and ee of 2a-c",
@@ -36,9 +36,9 @@
      "mol": "{Ph}[C@H:1](O)[C@@H:1](C/C=C/C(=O)OC)N({R}){Boc}",
      "flip": "x",
      "label": [
-      "**2a** R = H, 91%, 91% *ee*",
-      "**2b** R = Me, 84%, 91% *ee*",
-      "**2c** R = Bn, 88%, 86% *ee*"
+      "**2a** R = H, 91%, 91% ee",
+      "**2b** R = Me, 84%, 91% ee",
+      "**2c** R = Bn, 88%, 86% ee"
      ]
     }
    ]

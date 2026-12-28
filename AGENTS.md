@@ -85,13 +85,14 @@ kjs scheme 'Brc1ccccc1 + OB(O)c1ccccc1 -> c1ccccc1-c1ccccc1' -s angew --above '[
 | Key | Draws |
 |---|---|
 | `scheme` | structures, `"+"`, arrows, `{"text": "…"}`. Long schemes wrap to the next line |
-| `grid` | table of compounds: `cells`, `columns`, `align` (`false`: do not overlay), `ref` (SMILES to overlay on), `gap` |
+| `grid` | table of compounds: `cells`, `columns`, `align` (`false`: do not overlay), `ref` (SMILES to overlay on), `gap` (1 is normal) |
 | `section` | a heading between rows, in the house form |
 | `panel` with `title` | a panel letter and title |
 | `text` | a footnote; wraps by itself. `align`: `left`, `centre`, `right` |
 | `rule` | `true`: a thin line |
 
-**Structures** (in a scheme, a grid, or above and below an arrow). A plain string is short for `{"mol": …}`.
+**Structures** (in a scheme, a grid, or above and below an arrow). A plain string is short for `{"mol": …}`. For a `complex`, `abbreviate` and `axis` go
+into the ligand; `layout` is refused.
 
 | Key | Meaning |
 |---|---|
@@ -102,12 +103,12 @@ kjs scheme 'Brc1ccccc1 + OB(O)c1ccccc1 -> c1ccccc1-c1ccccc1' -s angew --above '[
 | `rotate`, `flip` | degrees; `x` or `y` |
 | `align` | `false`: do not overlay on the previous product |
 | `abbreviate` | `default`, `none`, or names such as `"Boc,Ph,OMe"` |
-| `methyl` | `all`, `hetero`, `none`: where Me is written |
-| `cip` | `true`: writes (*R*), (*S*), (*E*), (*Z*) in place, and (*R*<sub>a</sub>), (*S*<sub>a</sub>) at an axis. If one lands inside a small ring, `rotate` or `flip` may help. No effect on a `complex`: write Δ or Λ in its `label` |
-| `axis` | `R` or `S`: the configuration of a biaryl axis |
+| `methyl` | `all`, `hetero`, `none`: where Me is written. If a NOTE says that Me was left out of one compound, set `hetero` for all of them |
+| `cip` | `true`: writes (*R*), (*S*) in place, (*E*), (*Z*) where the SMILES states them, and (*R*<sub>a</sub>), (*S*<sub>a</sub>) at an axis. Only the axis label appears on a `complex` or on a structure with a `{label}`, whose rank is unknown: write Δ or Λ in the `label` |
+| `axis` | `R` or `S`: the configuration of a biaryl axis. If there are several, mark the two atoms of the one meant: `[c:7]-[c:7]` |
 | `brackets` | `true`, or the text outside them: `"‡"`, `"n"`, `"+"` |
-| `salt` | corner bracket of a complex ion with its charge or counter-ion: `"2+"`, `"PF6"` |
-| `layout` | `smart` for cages and bridged rings |
+| `salt` | bracket of a complex ion in the house form (a corner, or both sides in Nature journals) with its charge or counter-ion: `"2+"`, `"PF6"` |
+| `layout` | `smart`: Indigo's other layout, for cages and bridged rings |
 | `source` | where this compound comes from |
 
 **Arrows:** `->`, `<=>` (equilibrium), `=>` (retrosynthesis), `<->` (resonance), `-->` (dashed), `-x>` (does not work).
@@ -116,15 +117,16 @@ kjs scheme 'Brc1ccccc1 + OB(O)c1ccccc1 -> c1ccccc1-c1ccccc1' -s angew --above '[
 **Sources:** `cite` and `doi` or `url` (required), `where` (scheme, page), `licence`, `read` (date), `taken`, `changed`. They go into the SVG and PDF.
 
 **Text** is formatted by itself: `K2CO3`, `RuCl2[(R)-BINAP]`, `[Ru(bpy)3]2+`, `n-BuLi`, `(S,S)`, `R1`, `80 °C`, `mol%`. By hand: `*italic*`, `**bold**`,
-`^{…}`, `_{…}`. A word with one mark set by hand gets no automatic subscripts, so set all of them.
+`^{…}`, `_{…}`, `[c1:coloured]`; `\H2` keeps the 2 on the line. A word with one mark set by hand gets no automatic subscripts, so set all of them.
 
 ### Marks inside a SMILES
 
 | Mark | Effect |
 |---|---|
-| `[c:1]`, `:2`, `:3` | colour 1, 2, 3 on the atom; a bond between two atoms of one colour is coloured too |
-| `[Br:11]`, `:12`, `:13` | colour the bond to its neighbour of the same number, or the atom's own bond, not the letter |
+| `[c:1]`, `:2`, `:3` | colour 1 (the accent of the style), 2, 3 on the atom; a bond between two atoms of one colour is coloured too |
+| `[Br:11]`, `:12`, `:13` | the same colours on the bond only, not the letter: the bond to a neighbour of the same number, or the only bond of a terminal atom |
 | `{R}`, `{Ar^1}`, `{Boc}` | a label in place of an atom: `O=C{R}`, `c1ccccc1{X}` |
+| `[C@@H:1]` | a chiral atom with a mark needs its H; `[C@@:1]` would be a radical |
 | `*` | cut bond with a wavy line, for a fragment in a scope table: `*c1ccc(F)cc1` |
 | `[C:8]` | wavy bond at this centre: configuration not stated. For a mixture, say so in words (`dr`, "racemic") |
 | `:91`, `:92`, … | donor atoms of a ligand, in the order of the sites |
@@ -138,18 +140,23 @@ kjs scheme 'Brc1ccccc1 + OB(O)c1ccccc1 -> c1ccccc1-c1ccccc1' -s angew --above '[
 - `metal`: element symbol, or `M`. `ox`: `"II"` as a superscript, a label only.
 - `charge`: of the whole ion, e.g. `1`; it goes into the `.ket` and `.cdxml` files. `"salt": "2+"` sets it by itself; with a counter-ion give both.
 - `geometry`: `octahedral`, `square planar`, `tetrahedral`, `square pyramidal`, `trigonal bipyramidal`, `trigonal planar`, `linear`,
-  `piano stool`, `sandwich`, `flat`. **Name it.** Left out, the program guesses for the drawing only: 2, 3 and 6 donors are
-  linear, trigonal planar and octahedral; a ring face makes a piano stool or sandwich; a ligand with three or more donors is drawn `flat`. That says nothing
-  about the real geometry.
+  `piano stool`, `sandwich`, `bent metallocene`, `flat`. **Name it.** Left out, the program guesses for the drawing only: 2, 3 and 6 donors are
+  linear, trigonal planar and octahedral; one ring face makes a piano stool, two a sandwich or bent metallocene; a pincer or macrocycle is drawn `flat` unless
+  there are six donors. That says nothing about the real geometry.
 - `ligands`: names or SMILES with donors marked `:91`, `:92` …. Names: `bpy dtbbpy phen terpy ppy dF(CF3)ppy en acac dppe dppp BINAP IMes SIMes IPr
   py MeCN Me Ph OAc Cl Br I F H CO PPh3 PCy3 PMe3 PtBu3 NH3 OH2 OTf THF`, and through a ring face `Cp Cp* benzene p-cymene mesitylene hexamethylbenzene`.
-  Options in the object form: `lig`, `n` (how many), `at` (`"left front"`, or degrees), `order` (2 for an alkylidene), `axis`, `flip`, `turn`, `abbreviate`,
-  `circle` (`false`: a ring bound through its face is drawn without the inner circle).
+  Options in the object form: `lig`, `n` (how many), `at` (below), `order` (2 for an alkylidene `[CH:91]c1ccccc1` or an oxo `{O:91}`), `axis`, `flip` (`true`:
+  turned over; of a whole complex `x` or `y`), `turn` (degrees, only for a pincer or macrocycle in `flat`), `abbreviate`, `circle` (`false`: no inner circle in a ring face).
+- `at`: one site for a single donor, a list for a chelate. Octahedral: `up`, `down`, `left front`, `left back`, `right front`, `right back`; square pyramidal: the same
+  without `down`; square planar: `up`, `down`, `left`, `right`, `up left`, `up right`, `down left`, `down right`; tetrahedral: `up left`, `down left`, `right back`, `right front`;
+  trigonal bipyramidal: `up`, `down`, `left`, `right back`, `right front`; piano stool: `up`, `left`, `front`, `right`. Everywhere also degrees, with `front` or `back`: `"-90"`, `"40 back"`.
+- A pincer (`terpy`, PNP, pybox) lies in the plane of the paper: `up`, `left`, `down`, without an `at`. Beside it an octahedral or square pyramidal metal has `right`, `back` and
+  `front`, a trigonal bipyramidal one `back` and `front`.
 - `isomer`: `fac`, `mer`, `cis`, `trans`, or with the pair named: `trans-N`, `cis-Cl`, `"trans-PPh3, cis-Cl"`. The program arranges the ligands to fit, checks the
   directions, and refuses what cannot be. `chirality`: `Δ` or `Λ` for two or three chelate rings.
 - Wedged bonds point to the reader, hashed bonds away. The program places the donors from the geometry and checks Δ/Λ with the IUPAC skew-line rule.
 - A ligand alone in its binding shape: a `mol` with two or more donors marked `:91`, `:92`. Two donors face right, `:91` above
-  `:92` (swap the numbers to turn it over); those of a pincer face down. `rotate` and `flip` turn the whole ligand and keep its shape.
+  `:92` (swap the numbers to turn it over); those of a pincer face down. `rotate` and `flip` (`x`, `y`) turn the whole ligand and keep its shape and configuration.
 - To show a ligand or catalyst beside a scheme, put it over the arrow, or write `{"text": "(R)-BINAP ="}` in front of it. A structure that simply
   follows the product reads as a second product.
 
@@ -176,20 +183,20 @@ kjs scheme 'Brc1ccccc1 + OB(O)c1ccccc1 -> c1ccccc1-c1ccccc1' -s angew --above '[
 
 | | Bond, pt | Line, pt | Labels, pt | Methyl on carbon | *t*Bu | Number and yield | Panel letter |
 |---|---|---|---|---|---|---|---|
-| `acs` | 9.0 | 0.7 | 6 | Me | <sup>*t*</sup>Bu | on one line | A. |
-| `angew` | 9.9 | 0.63 | 7 | bare bond | *t*Bu | on one line | a) |
-| `nature` | 10.8 | 0.6 | 6 | bare bond | *t*Bu | on one line | **a** |
-| `natchem` | 10.8 | 0.6 | 6 | bare bond | *t*Bu | yield below | **a** |
-| `science` | 9.6 | 0.72 | 6.5 | Me | *t*-Bu | yield below | **A**, framed |
+| `acs` | 9.0 | 0.7 | 6 | Me | <sup>*t*</sup>Bu | on one line | **A.** |
+| `angew` | 9.9 | 0.63 | 7 | bare bond | *t*Bu | on one line | **a)** |
+| `nature` | 10.8 | 0.6 | 6 | bare bond | <sup>*t*</sup>Bu | on one line | **a** |
+| `natchem` | 10.8 | 0.6 | 6 | bare bond | <sup>*t*</sup>Bu | yield below | **a** |
+| `science` | 9.6 | 0.735 | 6.5 | Me | *t*-Bu | yield below | **A**, framed |
 
 Every value with its source, and whether it was stated, measured or inferred: `docs/STYLE_SPEC.md`, or `kjs styles acs`.
 
 ## Limits: say so instead of drawing something wrong
 
-- Not possible: planar chirality, alkenes bound sideways (η², as in cod), η³-allyls, bridged dimers, two pincers on one metal, chairs and Haworth forms, curved electron arrows.
+- Not possible: planar chirality, alkenes bound sideways (η², as in cod), η³-allyls, bridged dimers, two pincers or a facial tridentate ligand on one metal, chairs and Haworth forms, curved electron arrows.
   Draw these in Ketcher and use the `.ket` file for the structure.
 - Δ/Λ is assigned for two and three chelate rings only. R/S at a metal is not assigned.
-- What Ketcher itself does not show from a `.ket` file: ring-to-metal bonds (3.21.0), corner brackets, colours, dashes. See `docs/KETCHER_GAPS.md`.
+- What Ketcher itself does not show from a `.ket` file: ring-to-metal bonds (3.21.0), the ellipse in a ring face, the bracket of an ion whose charge stands on the metal, colours, dashes. See `docs/KETCHER_GAPS.md`.
 - No figure has been compared with ChemDraw yet: `docs/CHEMDRAW_CHECK.md`.
 
 # Part 2: changing this repository
@@ -203,7 +210,7 @@ Every value with its source, and whether it was stated, measured or inferred: `d
 | `src/kjs/output.py`, `ket.py`, `cdxml.py` | SVG, PDF, PNG; Ketcher; ChemDraw |
 | `examples/` | specs, each with its source. `examples/published/` holds redrawn schemes |
 | `docs/evidence/` | measurements and the papers they come from |
-| `tools/` | measuring, galleries, opening files in the real Ketcher |
+| `tools/` | measuring, galleries, opening files in the real Ketcher, comparing R/S of axes with RDKit |
 
 Before you propose a change:
 
@@ -213,7 +220,7 @@ Before you propose a change:
    it was read. Never enter a number from memory.
 4. New examples: published, well-known chemistry with a `source`. No unpublished structures. Images from articles only under a licence that allows it,
    with the licence named; no article PDFs and no publisher's style files.
-5. After a change to `ket.py`: open a file with `tools/open_in_ketcher.mjs` and look.
+5. After a change to `ket.py`: open a file with `tools/open_in_ketcher.mjs` and look. After a change to `cip.py`: `python tools/check_axes.py 2000`.
 6. Commits carry the person's name only: no AI co-author lines and no "Generated with" lines.
 7. Do not open issues at epam/ketcher or epam/Indigo without the owner's yes.
 8. Keep this file under 24,000 bytes; some agents read no further.

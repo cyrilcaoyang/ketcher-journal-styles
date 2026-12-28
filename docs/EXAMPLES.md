@@ -27,13 +27,13 @@ Style `angew`, [`examples/published/angew_bender2026_scheme1.json`](../examples/
 
 ![Nickel-catalysed reductive coupling of a dienoate with benzaldehyde](images/examples/angew_bender2026_scheme1.png)
 
-As published (Bender 2026, Angew Chem Int Ed, Scheme 1 (top), page 2, licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), cropped, otherwise unchanged):
+As published (Bender 2026, Angew Chem Int Ed, Scheme 1 (top), page 2; the reaction itself is earlier work, cited there as ref. 5, licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), cropped, otherwise unchanged):
 
 ![Published scheme](published/angew_bender2026_scheme1.png)
 
 Source:
 
-- [Bender 2026, Angew Chem Int Ed](https://doi.org/10.1002/anie.6219487), Scheme 1 (top), page 2. Taken: the coupling of 1a-c with benzaldehyde, its conditions, yields and ee of 2a-c. Changed: redrawn; only the new bond is coloured; complex 4 and ligand L1 are named, not drawn. Licence: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Read: 2026-12-28.
+- [Bender 2026, Angew Chem Int Ed](https://doi.org/10.1002/anie.6219487), Scheme 1 (top), page 2; the reaction itself is earlier work, cited there as ref. 5. Taken: the coupling of 1a-c with benzaldehyde, its conditions, yields and ee of 2a-c. Changed: redrawn; only the new bond is coloured; complex 4 and ligand L1 are named, not drawn. Licence: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Read: 2026-12-28.
 
 ### Deaminative arylation of amines
 
@@ -94,6 +94,8 @@ Sources:
 - **ferrocene:** [PubChem CID 7611](https://pubchem.ncbi.nlm.nih.gov/compound/7611). Taken: composition. Licence: public domain. Read: 2026-12-28.
 - ***fac*-Ir(ppy)3:** [PubChem CID 45358635](https://pubchem.ncbi.nlm.nih.gov/compound/45358635). Taken: composition; the fac isomer is our choice. Licence: public domain. Read: 2026-12-28.
 - **[PdCl2((R)-BINAP)]:** [Miyashita 1980, J. Am. Chem. Soc.](https://doi.org/10.1021/ja00547a020). Taken: background: the paper that reported BINAP; the palladium complex is our illustration. Read: 2026-12-28, Crossref record only.
+- **[Ru(terpy)(bpy)Cl]PF6:** [Takeuchi 1984, Inorg. Chem.](https://doi.org/10.1021/ic00181a014), Experimental Section, page 1846. Taken: the compound. Read: 2026-12-28.
+- **Cp2TiCl2:** [Wilkinson 1954, J. Am. Chem. Soc.](https://doi.org/10.1021/ja01646a008), page 4282. Taken: the compound. Read: 2026-12-28.
 
 ### Ways to show stereochemistry
 

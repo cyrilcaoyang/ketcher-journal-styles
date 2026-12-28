@@ -181,6 +181,10 @@ def document(canvas, style):
             {'x': round(x1 / u, 4), 'y': round(-y1 / u, 4), 'z': 0}, {'x': round(x2 / u, 4), 'y': round(-y2 / u, 4), 'z': 0}]}})
     for x, y in canvas.pluses:
         nodes.append({'type': 'plus', 'location': [round(x / u, 4), round(-y / u, 4), 0], 'prop': {}})
+    for pts, _, record in canvas.strokes:                     # brackets, as Ketcher's line shapes
+        for (x1, y1), (x2, y2) in zip(pts, pts[1:]) if record != 'cdxml' else ():
+            nodes.append({'type': 'simpleObject', 'data': {'mode': 'line', 'pos': [
+                {'x': round(x1 / u, 4), 'y': round(-y1 / u, 4), 'z': 0}, {'x': round(x2 / u, 4), 'y': round(-y2 / u, 4), 'z': 0}]}})
     for t in canvas.texts:
         if not t[6]:
             nodes.append(_text_node(t[:6], u, style))

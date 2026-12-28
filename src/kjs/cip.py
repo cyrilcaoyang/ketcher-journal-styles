@@ -1,8 +1,8 @@
 """CIP order of the two ortho atoms of a chiral axis, and the descriptor of the axis as drawn.
 
-Rule 1a (atomic number, sphere by sphere, with duplicate atoms for multiple bonds and ring closures) is enough for the
-biaryls in print; a tie returns 0 and the caller then refuses to name the axis. Indigo has no descriptor for axes.
-Checked against RDKit's CIP labeller, see tests/test_stereo.py.
+Rule 1a (atomic number, sphere by sphere, with duplicate atoms for multiple bonds and ring closures; in aromatic rings the
+duplicate is the mean of the possible partners, P-92.1.4.4), then rule 2 (mass, for isotopes). That is enough for the biaryls in print; a tie returns 0 and the caller then refuses to name the axis. Indigo has
+no descriptor for axes. Checked against RDKit's CIP labeller, see tests/test_metal_stereo.py.
 """
 import math
 from functools import lru_cache
@@ -11,11 +11,14 @@ from indigo import Indigo
 
 _I = Indigo()
 _VALENCE = {'B': 3, 'C': 4, 'N': 3, 'O': 2, 'P': 3, 'S': 2, 'F': 1, 'Cl': 1, 'Br': 1, 'I': 1, 'Si': 4}
+_HEAVY_H = {'D': 2, 'T': 3}               # Indigo's names for [2H] and [3H]
 DEPTH = 9
 
 
 @lru_cache(None)
 def number(el):
+    if el in _HEAVY_H:
+        return 1
     try:
         m = _I.loadMolecule(f'[{el}]')
         return m.getAtom(0).atomicNumber()
@@ -23,18 +26,28 @@ def number(el):
         return 0
 
 
-def graph(mol):
-    """{node: [(node, order)]}, {node: element}, {node: hydrogens}; the hidden atoms of condensed groups included, metals not."""
+@lru_cache(None)
+def rank(el, iso=0, masses=False):
+    """The atomic number; with masses (rule 2) the mass behind the decimal point."""
+    if not masses or not number(el):
+        return number(el)
+    m = None if iso or el in _HEAVY_H else _I.loadMolecule(f'[{el}]')
+    return number(el) + (iso or _HEAVY_H.get(el) or m.molecularWeight()) / 1000
+
+
+def graph(mol, masses=False):
+    """{node: [(node, order)]}, {node: rank}, {node: hydrogens}, rank of H, {aromatic node: mean rank of its duplicate};
+    the hidden atoms of condensed groups included, metals not."""
     adj, el, h = {}, {}, {}
     for i, a in enumerate(mol.atoms):
         if a.metal or a.hapto:
             continue
-        el[i], h[i] = a.el, a.h
+        el[i], h[i] = (a.el, a.iso), a.h
         adj.setdefault(i, [])
         if a.group:
             name = lambda k, i=i, a=a: i if k == a.src else (i, k)
-            for k, (e, _, _) in a.group['full'].items():
-                el[name(k)] = e
+            for k, (e, _, iso) in a.group['full'].items():
+                el[name(k)] = e, iso
                 adj.setdefault(name(k), [])
             for p, q, o in a.group['bonds']:
                 adj[name(p)].append((name(q), o))
@@ -47,24 +60,43 @@ def graph(mol):
         if a.group:
             for k in a.group['full']:
                 n = i if k == a.src else (i, k)
-                h[n] = max(0, _VALENCE.get(el[n], 0) - sum(o for _, o in adj[n]))
-    return adj, el, h
+                h[n] = max(0, _VALENCE.get(el[n][0], 0) - sum(o for _, o in adj[n]))
+    return adj, {n: rank(*e, masses) for n, e in el.items()}, h, rank('H', 0, masses), _means(mol)
+
+
+def _means(mol):
+    """Which atom of an aromatic ring carries the double bond depends on the Kekulé form that happens to be drawn. The rule
+    takes the mean over the possible partners instead: {atom: mean atomic number of its neighbours in the aromatic system}."""
+    near = {}
+    for i, a in enumerate(mol.atoms):
+        orders = [b.order for j, b in mol.nbrs(i) if not mol.atoms[j].metal]
+        plain = a.h + orders.count(1)
+        if orders.count(2) == 1 and len(orders) == 1 + orders.count(1) and (a.el, a.charge, plain) in (('C', 0, 2), ('N', 0, 1), ('N', 1, 2), ('O', 1, 1)):
+            near[i] = [j for j, b in mol.nbrs(i) if b.ring]
+    while True:                                   # an atom with fewer than two such neighbours has no other Kekulé form
+        near = {i: [j for j in js if j in near] for i, js in near.items()}
+        out = [i for i, js in near.items() if len(js) < 2]
+        if not out:
+            return {i: sum(number(mol.atoms[j].el) for j in js) / len(js) for i, js in near.items()}
+        for i in out:
+            del near[i]
 
 
 def _children(g, node, path):
-    """Substituents of a node of the tree: (atomic number, node or None for a duplicate or H)."""
-    adj, el, h = g
+    """Substituents of a node of the tree: (rank, node or None for a duplicate or H)."""
+    adj, z_of, h, hydrogen, mean = g
     if node is None:
         return []
-    out = [(1, None)] * h.get(node, 0)
+    out = [(hydrogen, None)] * h.get(node, 0)
     back = path[-2] if len(path) > 1 else None
     for j, o in adj[node]:
-        z = number(el[j])
+        z = z_of[j]
+        twin = mean.get(node, int(z))             # a duplicate atom, which has no mass
         if j == back:
-            out += [(z, None)] * (o - 1)
+            out += [(twin, None)] * (o - 1)
             continue
-        out.append((z, None if j in path else j))
-        out += [(z, None)] * (o - 1)
+        out.append((int(z), None) if j in path else (z, None if 1 <= z < 2 else j))     # a drawn D or H is a leaf like any other hydrogen
+        out += [(twin, None)] * (o - 1)
     return out
 
 
@@ -77,7 +109,7 @@ def compare(g, a, b, pa, pb, depth=DEPTH):
             for node, path in src:
                 ch = _sorted(g, _children(g, node, path), path, depth - level - 1)
                 key.append(tuple(z for z, _ in ch))
-                dst += [(n, path + [n]) for _, n in ch if n is not None]
+                dst += [(n, path + [n]) for _, n in ch]        # duplicates and H stay in the row, without branches of their own
         if ka != kb:
             return 1 if ka > kb else -1
         if not na and not nb:
@@ -100,11 +132,15 @@ def _sorted(g, ch, path, depth):
 
 
 def higher(mol, centre, a, b):
-    za, zb = number(mol.atoms[a].el), number(mol.atoms[b].el)
-    if za != zb:                                  # QUINAP: a ring N next to the axis outranks a ring C
-        return 1 if za > zb else -1
-    g = graph(mol)
-    return compare(g, a, b, [centre, a], [centre, b])
+    for masses in (False, True):                  # rule 2 only where rule 1 leaves a tie
+        g = graph(mol, masses)
+        za, zb = g[1][a], g[1][b]
+        if za != zb:                              # QUINAP: a ring N next to the axis outranks a ring C
+            return 1 if za > zb else -1
+        c = compare(g, a, b, [centre, a], [centre, b])
+        if c:
+            return c
+    return 0
 
 
 def ring_bond(mol, b):
@@ -123,11 +159,12 @@ def find_axis(mol, within=None):
     if marked:
         return marked[0]
     hits = []
-    for b in mol.bonds:
-        if b.a in within and b.b in within and ring_bond(mol, b):
-            n = sum(len(mol.nbrs(o)) > 2 for i, k in ((b.a, b.b), (b.b, b.a)) for o in ortho(mol, i, k))
-            if n >= 3 and all(len(ortho(mol, i, k)) == 2 for i, k in ((b.a, b.b), (b.b, b.a))):
-                hits.append(b)
+    for hetero in ('', 'S O Se N'):                # 2,2'-bithiophenes: the ring S counts as an ortho group if nothing else is found
+        for b in mol.bonds if not hits else ():
+            if b.a in within and b.b in within and ring_bond(mol, b):
+                n = sum(len(mol.nbrs(o)) > 2 or mol.atoms[o].el in hetero.split() for i, k in ((b.a, b.b), (b.b, b.a)) for o in ortho(mol, i, k))
+                if n >= 3 and all(len(ortho(mol, i, k)) == 2 for i, k in ((b.a, b.b), (b.b, b.a))):
+                    hits.append(b)
     if len(hits) != 1:
         raise ValueError(f'"axis": {len(hits) or "no"} possible chiral axes found; mark the two axis atoms with map number 7, e.g. [c:7]-[c:7]')
     return hits[0]

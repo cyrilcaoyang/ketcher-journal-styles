@@ -35,6 +35,8 @@ GROUPS = {
     'SMe': ('*SC', 'SMe', 'MeS', '', 1), 'SPh': ('*Sc1ccccc1', 'SPh', 'PhS', '', 0), 'SCF3': ('*SC(F)(F)F', 'SCF_{3}', 'F_{3}CS', '', 1),
     'SF5': ('*S(F)(F)(F)(F)F', 'SF_{5}', 'F_{5}S', '', 1),
     'PPh2': ('*P(c1ccccc1)c1ccccc1', 'PPh_{2}', 'Ph_{2}P', '', 1), 'PCy2': ('*P(C1CCCCC1)C1CCCCC1', 'PCy_{2}', 'Cy_{2}P', '', 1),
+    'PtBu2': ('*P(C(C)(C)C)C(C)(C)C', 'PtBu_{2}', 'tBu_{2}P', '', 1), 'PiPr2': ('*P(C(C)C)C(C)C', 'PiPr_{2}', 'iPr_{2}P', '', 1),
+    'PMe2': ('*P(C)C', 'PMe_{2}', 'Me_{2}P', '', 1),
     'P(O)(OEt)2': ('*P(=O)(OCC)OCC', 'P(O)(OEt)_{2}', '(EtO)_{2}(O)P', '', 1),
     'Bpin': ('*B1OC(C)(C)C(C)(C)O1', 'Bpin', 'pinB', '', 1), 'B(OH)2': ('*B(O)O', 'B(OH)_{2}', '(HO)_{2}B', '', 1),
     'TMS': ('*[Si](C)(C)C', 'TMS', 'TMS', '', 1), 'TES': ('*[Si](CC)(CC)CC', 'TES', 'TES', '', 1),

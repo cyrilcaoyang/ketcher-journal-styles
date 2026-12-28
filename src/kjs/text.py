@@ -108,9 +108,9 @@ def merge(runs):
 _EL = ('He|Li|Be|Ne|Na|Mg|Al|Si|Cl|Ar|Ca|Sc|Ti|Cr|Mn|Fe|Co|Ni|Cu|Zn|Ga|Ge|As|Se|Br|Kr|Rb|Sr|Zr|Nb|Mo|Ru|Rh|Pd|'
        'Ag|Cd|In|Sn|Sb|Te|Xe|Cs|Ba|La|Ce|Sm|Yb|Hf|Ta|Re|Os|Ir|Pt|Au|Hg|Tl|Pb|Bi|H|D|B|C|N|O|F|P|S|K|V|Y|W|I|R')
 _GRP = 'Cp\ue000|[Cc]umyl|[Aa]ryl|[Aa]lkyl|dppf|dppe|dppp|dba|cod|acac|bpy|phen|pin|cat|glyme|TMS|TES|TBS|TIPS|Boc|Cbz|Me|Et|Pr|Bu|Ph|Ac|Bz|Bn|Ts|Tf|Ms|Cy|Cp|Mes|Piv'
-_FORMULA = re.compile(rf'^[\[(]*(?:(?:[tins](?=Bu|Pr))|(?:{_GRP}|{_EL})(?:\d+(?:\.\d+)?)?|[(\[](?:\((?:[RS]\ue001)?[RS]\)-)?[A-Za-z]{{2,10}}[)\]]\d*|\(dF\(CF3\)ppy\)\d*|[(\[]|[)\]](?:\d+)?|[·•]\d*)+(?P<ch>\d?[+\-−])?$')
+_FORMULA = re.compile(rf'^[\[(]*(?:(?:[tins](?=Bu|Pr))|(?:{_GRP}|{_EL})(?:\d+(?:\.\d+)?)?|[(\[](?:\((?:[RS]\ue001)?[RS]\)-)?(?:[omp]-)?[A-Za-z]{{2,16}}[)\]]\d*|\(dF\(CF3\)ppy\)\d*|[(\[]|[)\]](?:\d+)?|[·•]\d*)+(?P<ch>\d?[+\-−])?$')
 _DIATOMIC = {'H2', 'D2', 'N2', 'O2', 'F2', 'Cl2', 'Br2', 'I2', 'O3', 'P4', 'S8'}
-_SPLIT = re.compile(r'(\s+|[,;/]\s*|(?<=\w)\s*→\s*|=)')
+_SPLIT = re.compile(r'(\s+|[,;/]\s*|[.:?!]+(?=\s|$)|(?<=\w)\s*→\s*|=)')
 
 
 def _formula(tok):
@@ -126,7 +126,7 @@ def _formula(tok):
         core = core[:-1]
     lead, tail = tok[:tok.index(core)], tok[tok.index(core) + len(core):]
     m = _FORMULA.match(core)
-    if not m or not re.match(r'[\[(]*(?:[A-Ztins]|cumyl|aryl|alkyl)', core):
+    if not m or not re.match(r'[\[(]*(?:[A-Ztins]|cumyl|aryl|alkyl|(?<=\()(?:[omp]-)?[a-z]{3,16}\))', core):
         return tok
     if (q := re.search(r'\](\d[+\-−])$', core) or re.search(rf'^(?!(?:H|D|N|O|C|F|Cl|Br|I|S|P)\d)(?:{_EL})(\d[+\-−])$', core)):     # [Ru(bpy)3]2+, Fe2+
         return lead + _formula(core[:q.start(1)]) + '^{' + q.group(1).replace('-', '−') + '}' + tail
@@ -135,7 +135,8 @@ def _formula(tok):
         return tok                                      # P1, C6, B3 ... are more often names than formulas
     ch = m.group('ch') or ''
     body = core[:len(core) - len(ch)] if ch else core
-    body = re.sub(r'(?<=[A-Za-z)\]])(\d+(?:\.\d+)?)', r'_{\1}', body)
+    body = re.sub(r'(?<=[A-Za-z)\]\ue000])(\d+(?:\.\d+)?)', r'_{\1}', body)
+    body = re.sub(r'(?<=\()([omp])-(?=[A-Za-z])', r'*\1*-', body)          # (p-cymene), (o-Tol)
     return lead + body + (f'^{{{ch.replace("-", "−")}}}' if ch else '') + tail
 
 
@@ -197,6 +198,7 @@ def rich(s, style, formulas=True):
         s = ''.join(p if (k % 2 or '{' in p or '*' in p) else _token(p) for k, p in enumerate(parts))
         s = re.sub(r'\((\d*[RS](?:\ue001\s?\d*[RS])+)\)', lambda m: '(' + re.sub('[RS]', r'*\g<0>*', m.group(1)) + ')', s).replace('\ue001', ',')
         s = re.sub(r'(?<!\*)\(([RSEZ])\)-(?!\*)', r'(*\1*)-', s)            # also in a line that has marks set by hand
+        s = re.sub(r'(?<![\w*])([omp])-(?=[A-Za-z]{2})', r'*\1*-', s)                # p-cymene, o-Tol
         s = _prefix(s, style.prefix)
     out = merge(_parse(s))
     for r in out:

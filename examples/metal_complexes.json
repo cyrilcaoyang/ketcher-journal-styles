@@ -6,7 +6,7 @@
   {
    "grid": {
     "align": false,
-    "columns": 4,
+    "columns": 5,
     "cells": [
      {
       "complex": {
@@ -220,6 +220,47 @@
        "doi": "10.1021/ja00547a020",
        "read": "2026-12-28, Crossref record only",
        "taken": "background: the paper that reported BINAP; the palladium complex is our illustration"
+      }
+     },
+     {
+      "complex": {
+       "metal": "Ru",
+       "geometry": "octahedral",
+       "ligands": [
+        "terpy",
+        "bpy",
+        "Cl"
+       ],
+       "charge": 1
+      },
+      "salt": "PF6",
+      "label": "[Ru(terpy)(bpy)Cl]PF6",
+      "source": {
+       "cite": "Takeuchi 1984, Inorg. Chem.",
+       "doi": "10.1021/ic00181a014",
+       "where": "Experimental Section, page 1846",
+       "read": "2026-12-28",
+       "taken": "the compound"
+      }
+     },
+     {
+      "complex": {
+       "metal": "Ti",
+       "geometry": "bent metallocene",
+       "ligands": [
+        "Cp",
+        "Cp",
+        "Cl",
+        "Cl"
+       ]
+      },
+      "label": "Cp2TiCl2",
+      "source": {
+       "cite": "Wilkinson 1954, J. Am. Chem. Soc.",
+       "doi": "10.1021/ja01646a008",
+       "where": "page 4282",
+       "read": "2026-12-28",
+       "taken": "the compound"
       }
      }
     ]

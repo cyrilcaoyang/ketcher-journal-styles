@@ -15,13 +15,13 @@ Every number says where it comes from:
 | | ACS | `angew` Wiley | Nature | `natchem` Nature Chemistry | Science |
 |---|---|---|---|---|---|
 | Bond length, pt | 9 M | 9.9 I | 10.8 S | 10.8 S | 9.6 M |
-| Line width, pt | 0.7 M | 0.63 M | 0.6 S | 0.6 S | 0.72 M |
+| Line width, pt | 0.7 M | 0.63 M | 0.6 S | 0.6 S | 0.735 M |
 | Bold bond, pt | 1.25 I | 1.52 I | 1.56 S | 1.56 S | 1.33 I |
 | Broad end of a wedge, pt | 1.875 I | 2.28 I | 2.34 I | 2.34 I | 1.995 I |
 | Double bond gap, share of bond | 0.18 S | 0.18 S | 0.18 S | 0.18 S | 0.18 I |
 | Hash spacing, pt | 1.7 M | 1.8 M | 1.7 S | 1.7 S | 1.8 M |
 | Space round a label, pt | 1 I | 1.17 I | 1.19 S | 1.19 S | 1.07 I |
-| Atom label, pt | 6 M | 7 S | 6 S | 6 S | 6.5 M |
+| Atom label, pt | 6 M | 7 S | 6 S | 6 S | 6.5 I |
 | Other text, pt | 6 M | 7 S | 6.5 S | 6 S | 6.5 S |
 | Single column, pt | 240 S | 238.1 S | 252.3 S | 252.3 S | 255.1 S |
 | Double column, pt | 504 S | 504.6 S | 518.7 S | 518.7 S | 518.7 S |
@@ -72,7 +72,7 @@ For J. Am. Chem. Soc. and sister journals.
 | Smallest text, pt | 4.5 | stated | [jacs-guide](#jacs-guide) |  |
 | Thinnest line, pt | 0.5 | stated | [jacs-guide](#jacs-guide) |  |
 | Arrow head | notched, 10 x 5.2 line widths | measured | [measured](#measured) | ChemDraw default solid head: 10 line widths long, 5.2 wide, curved notch; the same in every family that keeps the author's ChemDraw file |
-| Methyl groups | Me everywhere | measured | [looked](#looked) | Me written out in all 3 papers looked at; authors vary |
+| Methyl groups | Me everywhere | measured | [looked](#looked) | Me written out in both papers looked at that draw one; authors vary |
 | tert-Butyl and alike | <sup><i>t</i></sup>Bu | measured | [looked](#looked) | superscript italic, as in tBu |
 | R groups | R<sup>1</sup> | measured | [looked](#looked) |  |
 | Charge on its own atom | no | inferred | [looked](#looked) |  |
@@ -85,6 +85,7 @@ For J. Am. Chem. Soc. and sister journals.
 | Section title | centred rule | measured | [looked](#looked) | one paper: bold coloured title between rules |
 | Colours | accent `#5B4A8C`, c1 `#0000FF`, c2 `#E00000`, c3 `#1C7099`, grey `#808080`, rule `#5B4A8C` | measured | [measured](#measured) | authors choose; blue and red on parts of a molecule are the most common |
 | Donor to metal | line | measured | [measured](#measured) | Xu 2025, J. Am. Chem. Soc. (Co-N and Co-O of complex 4l are plain lines) |
+| Bracket of a complex ion | corner | inferred | [measured](#measured) | no complex ion in the papers looked at; taken from Science |
 
 ## Wiley (`angew`)
 
@@ -129,6 +130,7 @@ For Angew. Chem. Int. Ed. and sister journals.
 | Section title | left bold | inferred | [looked](#looked) |  |
 | Colours | accent `#ED1F24`, c1 `#ED1F24`, c2 `#3852A4`, c3 `#0FB24A`, grey `#808285`, rule `#000000` | measured | [measured](#measured) | the guideline asks for schemes that still read in greyscale |
 | Donor to metal | line | inferred | [measured](#measured) | no sigma complex drawn in the two Angew Chem Int Ed papers; Bender 2026 uses dashes only for bound alkenes |
+| Bracket of a complex ion | corner | inferred | [measured](#measured) | no complex ion in the papers looked at; taken from Science |
 
 ## Nature (`nature`)
 
@@ -136,8 +138,8 @@ For Nature (redrawn by its art desk).
 
 | Item | Value | Basis | Source | Note |
 |---|---|---|---|---|
-| Bond length, pt, print | 10.8 | stated | [nature-structures](#nature-structures) | 0.381 cm; measured 10.98 |
-| Line width, pt, print | 0.6 | stated | [nature-structures](#nature-structures) | 0.021 cm; measured 0.60 |
+| Bond length, pt, print | 10.8 | stated | [nature-structures](#nature-structures) | 0.381 cm; median of 3 Nature papers 10.98 |
+| Line width, pt, print | 0.6 | stated | [nature-structures](#nature-structures) | 0.021 cm; median of 3 Nature papers 0.60 |
 | Bold bond, pt, print | 1.56 | stated | [nature-structures](#nature-structures) | 0.055 cm |
 | Broad end of a wedge, pt, print | 2.34 | inferred | [measured](#measured) | 1.5 x the bold width. Scaled to this bond length, 10 of 21 measured pages lie within 10%; the others run from 2.2 to 3.1 pt |
 | Double bond gap, share of bond, print | 0.18 | stated | [nature-structures](#nature-structures) | measured 18% |
@@ -152,7 +154,7 @@ For Nature (redrawn by its art desk).
 | Thinnest line, pt | 0.5 | measured | [measured](#measured) |  |
 | Arrow head | triangle, 3.5 x 2.8 pt | measured | [measured](#measured) | absolute size in pt on a 0.5 pt shaft; 3 papers |
 | Methyl groups | Me on heteroatoms, bare bond on carbon | stated | [nature-structures](#nature-structures) | Me on heteroatoms, a bare bond on carbon |
-| tert-Butyl and alike | *t*Bu | measured | [looked](#looked) |  |
+| tert-Butyl and alike | <sup><i>t</i></sup>Bu | stated | [nature-structures](#nature-structures) | superscript italic, as in iPr, nBu and tBu on page 2; Zhang 2025, Nature prints i-Pr, so the journal does not enforce it |
 | R groups | R<sup>1</sup> | stated | [nature-structures](#nature-structures) |  |
 | Charge on its own atom | yes | stated | [nature-structures](#nature-structures) | R3N+H, not R3NH+ |
 | Number, yield, ee | on one line | measured | [looked](#looked) | 6, 55% |
@@ -163,7 +165,8 @@ For Nature (redrawn by its art desk).
 | Panel letter | a, 8 pt bold | stated | [nature-figures](#nature-figures) | 8 pt bold lower case |
 | Section title | left rule | measured | [looked](#looked) | plain title, grey hairline to the right edge |
 | Colours | accent `#6B6199`, c1 `#6B6199`, c2 `#2970B5`, c3 `#691420`, grey `#808080`, rule `#A6A6A6` | measured | [measured](#measured) | muted; one accent on the bond that forms |
-| Donor to metal | line | inferred | [measured](#measured) | taken from the other families |
+| Donor to metal | line | stated | [nature-structures](#nature-structures) | page 3: use dative bonds sparingly; plain, wedged and hashed lines are shown as preferable to arrows |
+| Bracket of a complex ion | full | stated | [nature-structures](#nature-structures) | page 3: square brackets on both sides with the charge or the counter-ion outside, shown as preferable to a corner bracket |
 
 ## Nature Chemistry (`natchem`)
 
@@ -171,8 +174,8 @@ For Nat. Chem., Nat. Synth., Nat. Catal., Nat. Commun..
 
 | Item | Value | Basis | Source | Note |
 |---|---|---|---|---|
-| Bond length, pt, print | 10.8 | stated | [nature-structures](#nature-structures) | 0.381 cm; measured 10.98 |
-| Line width, pt, print | 0.6 | stated | [nature-structures](#nature-structures) | 0.021 cm; measured 0.60 |
+| Bond length, pt, print | 10.8 | stated | [nature-structures](#nature-structures) | 0.381 cm; median of 2 Nat. Chem. papers 10.74 |
+| Line width, pt, print | 0.6 | stated | [nature-structures](#nature-structures) | 0.021 cm; median of 2 Nat. Chem. papers 0.585 |
 | Bold bond, pt, print | 1.56 | stated | [nature-structures](#nature-structures) | 0.055 cm |
 | Broad end of a wedge, pt, print | 2.34 | inferred | [measured](#measured) | 1.5 x the bold width. Scaled to this bond length, 10 of 21 measured pages lie within 10%; the others run from 2.2 to 3.1 pt |
 | Double bond gap, share of bond, print | 0.18 | stated | [nature-structures](#nature-structures) | measured 18% |
@@ -187,7 +190,7 @@ For Nat. Chem., Nat. Synth., Nat. Catal., Nat. Commun..
 | Thinnest line, pt | 0.5 | measured | [measured](#measured) |  |
 | Arrow head | notched, 10 x 5.2 line widths | measured | [measured](#measured) | 2 papers; the author's ChemDraw arrow is kept |
 | Methyl groups | Me on heteroatoms, bare bond on carbon | stated | [nature-structures](#nature-structures) | Me on heteroatoms, a bare bond on carbon |
-| tert-Butyl and alike | *t*Bu | measured | [looked](#looked) |  |
+| tert-Butyl and alike | <sup><i>t</i></sup>Bu | stated | [nature-structures](#nature-structures) | superscript italic, as in iPr, nBu and tBu on page 2; Soika 2025, Nat. Chem. does the same |
 | R groups | R<sup>1</sup> | stated | [nature-structures](#nature-structures) |  |
 | Charge on its own atom | yes | stated | [nature-structures](#nature-structures) | R3N+H, not R3NH+ |
 | Number, yield, ee | yield under the number | measured | [looked](#looked) | 9 on its own line, 73% yield, 95:5 e.r. below |
@@ -198,7 +201,8 @@ For Nat. Chem., Nat. Synth., Nat. Catal., Nat. Commun..
 | Panel letter | a, 8 pt bold | stated | [nature-figures](#nature-figures) | 8 pt bold lower case |
 | Section title | rule | measured | [looked](#looked) | black hairline under the reaction |
 | Colours | accent `#800000`, c1 `#800000`, c2 `#0000A6`, c3 `#575C7D`, grey `#808080`, rule `#000000` | measured | [measured](#measured) | dark red and dark blue mark the two variable parts |
-| Donor to metal | line | inferred | [measured](#measured) | taken from the other families; Soika 2025, Nat. Chem. dashes Al-N in a salen complex: "dative": "dash" |
+| Donor to metal | line | stated | [nature-structures](#nature-structures) | page 3: use dative bonds sparingly; plain, wedged and hashed lines are shown as preferable to arrows. Soika 2025, Nat. Chem. dashes Al-N in a salen complex: "dative": "dash" |
+| Bracket of a complex ion | full | stated | [nature-structures](#nature-structures) | page 3: square brackets on both sides with the charge or the counter-ion outside, shown as preferable to a corner bracket |
 
 ## Science (`science`)
 
@@ -207,13 +211,13 @@ For Science, Sci. Adv. and sister journals (AAAS).
 | Item | Value | Basis | Source | Note |
 |---|---|---|---|---|
 | Bond length, pt, print | 9.6 | measured | [measured](#measured) | median of 3 papers (8.8 to 9.8); AAAS states no structure settings |
-| Line width, pt, print | 0.72 | measured | [measured](#measured) | median 0.735 (0.57 to 0.87) |
+| Line width, pt, print | 0.735 | measured | [measured](#measured) | median of 3 papers (0.565 to 0.87) |
 | Bold bond, pt, print | 1.33 | inferred | [acs-catal](#acs-catal) | the ACS sheet scaled to this bond; wedge ends measured at 1.95 = 1.5 x 1.30 |
 | Broad end of a wedge, pt, print | 1.995 | inferred | [measured](#measured) | 1.5 x the bold width. Scaled to this bond length, 7 of 9 measured pages lie within 10%; the others run from 1.9 to 3.6 pt |
 | Double bond gap, share of bond, print | 0.18 | inferred | [measured](#measured) | measured 17 to 22%, median 19% |
 | Hash spacing, pt, print | 1.8 | measured | [measured](#measured) |  |
 | Space round a label, pt, print | 1.07 | inferred | [acs-catal](#acs-catal) | the ACS sheet scaled |
-| Atom label, pt, print | 6.5 | measured | [measured](#measured) | within the stated 6 to 9 pt |
+| Atom label, pt, print | 6.5 | inferred | [measured](#measured) | measured 5.65, 5.9 and 6.5 in 3 papers. The largest is used: it keeps subscripts at 4.9 pt and lies within the stated 6 to 9 pt |
 | Other text, pt, print | 6.5 | stated | [science-figures](#science-figures) | labels 6 to 9 pt |
 | Single width, pt | 255.1 | stated | [science-figures](#science-figures) | 9 cm |
 | Double width, pt | 518.7 | stated | [science-figures](#science-figures) | 18.3 cm |
@@ -234,6 +238,7 @@ For Science, Sci. Adv. and sister journals (AAAS).
 | Section title | dashed | measured | [looked](#looked) | grey dashed rule between the reaction and its scope |
 | Colours | accent `#A61C2E`, c1 `#A61C2E`, c2 `#263D85`, c3 `#006B6B`, grey `#808080`, rule `#A6A6A6` | measured | [measured](#measured) |  |
 | Donor to metal | line | measured | [measured](#measured) | Kelch 2026, Science (Ru-N, Ir-N and Ir-C all plain, wedged or hashed) |
+| Bracket of a complex ion | corner | measured | [looked](#looked) | Kelch 2026, Science: a corner at the top right with (PF6)2 |
 
 ## Sources
 

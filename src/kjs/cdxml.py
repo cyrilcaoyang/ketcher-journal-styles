@@ -181,6 +181,9 @@ def document(canvas, style, w, h):
             body.append(f'<graphic id="{doc.id()}" GraphicType="Rectangle" LineWidth="{lw:.2f}" color="{doc.colour(c)}" BoundingBox="{x:.2f} {y:.2f} {x + rw:.2f} {y + rh:.2f}"/>')
     for x1, y1, x2, y2, lw, c in getattr(canvas, 'rules', []):
         body.append(f'<graphic id="{doc.id()}" GraphicType="Line" LineWidth="{lw:.2f}" color="{doc.colour(c)}" BoundingBox="{x2:.2f} {y2:.2f} {x1:.2f} {y1:.2f}"/>')
+    for pts, lw, _ in canvas.strokes:                  # brackets
+        for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
+            body.append(f'<graphic id="{doc.id()}" GraphicType="Line" LineWidth="{lw:.2f}" BoundingBox="{x2:.2f} {y2:.2f} {x1:.2f} {y1:.2f}"/>')
     table = ''.join('<color r="{:.4f}" g="{:.4f}" b="{:.4f}"/>'.format(*(int(c[i:i + 2], 16) / 255 for i in (1, 3, 5))) for c in doc.colours)
     return ('<?xml version="1.0" encoding="UTF-8" ?>\n<!DOCTYPE CDXML SYSTEM "http://www.cambridgesoft.com/xml/cdxml.dtd" >\n'
             f'<CDXML CreationProgram="ketcher-journal-styles" BoundingBox="0 0 {w:.2f} {h:.2f}" BondLength="{style.bond}" LineWidth="{style.line}" '

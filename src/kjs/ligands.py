@@ -25,11 +25,13 @@ LIGANDS = {
     'py': 'c1cc[n:91]cc1', 'MeCN': 'CC#[N:91]', 'Me': '[C:91]', 'Ph': 'c1cc[c:91]cc1', 'OAc': 'CC(=O)[O:91]',
     'Cl': '[Cl:91]', 'Br': '[Br:91]', 'I': '[I:91]', 'F': '[F:91]', 'H': '{H:91}', 'CO': '{CO:91}',
     'PPh3': '{PPh3:91}', 'PCy3': '{PCy3:91}', 'PMe3': '{PMe3:91}', 'PtBu3': '{PtBu3:91}', 'NH3': '{NH3:91}', 'OH2': '{OH2:91}',
-    'OTf': '{OTf:91}', 'THF': '{thf:91}',
+    'OTf': '{OTf:91}', 'THF': '{THF:91}',
 }
 # what a ligand label stands for, donor first; the files for Ketcher and ChemDraw hold these atoms
 LABELS = {'CO': '[C-]#[O+]', 'PPh3': 'P(c1ccccc1)(c1ccccc1)c1ccccc1', 'PCy3': 'P(C1CCCCC1)(C1CCCCC1)C1CCCCC1', 'PMe3': 'P(C)(C)C',
-          'PtBu3': 'P(C(C)(C)C)(C(C)(C)C)C(C)(C)C', 'NH3': 'N', 'OH2': 'O', 'OTf': '[O]S(=O)(=O)C(F)(F)F', 'thf': 'O1CCCC1'}
+          'PtBu3': 'P(C(C)(C)C)(C(C)(C)C)C(C)(C)C', 'NH3': 'N', 'OH2': 'O', 'OTf': '[O]S(=O)(=O)C(F)(F)F', 'THF': 'O1CCCC1'}
+# labels of anionic ligands: an ordinary bond to the metal, not a donor bond
+X_LABEL = r"H|D|X|R\W?.*|Ar\W?.*|OTf|OTs|OMs|OAc|OPiv|OMe|OEt|O[ti]Bu|OiPr|OPh|OR\W?.*|OAr\W?.*|OH|CN|SR\W?.*|SPh|NR_?2|NMe_?2|NTf_?2|N_?3|BH_?4|BPin|Bpin|SnR_?3|SiR_?3"
 # rings bound through their face: (ring size, substituents by ring position)
 HAPTO = {'Cp': (5, {}), 'Cp*': (5, {k: 'Me' for k in range(5)}), 'benzene': (6, {}), 'p-cymene': (6, {0: 'iPr', 3: 'Me'}),
          'mesitylene': (6, {0: 'Me', 2: 'Me', 4: 'Me'}), 'hexamethylbenzene': (6, {k: 'Me' for k in range(6)})}

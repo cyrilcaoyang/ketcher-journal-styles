@@ -13,7 +13,7 @@ NUM = [('bond', 'Bond length, pt'), ('line', 'Line width, pt'), ('bold', 'Bold b
 WORD = {'max_height': 'Greatest height, pt', 'min_text': 'Smallest text, pt', 'min_line': 'Thinnest line, pt', 'arrow': 'Arrow head',
         'methyl': 'Methyl groups', 'prefix': 'tert-Butyl and alike', 'rgroup': 'R groups', 'charge_on_atom': 'Charge on its own atom',
         'cell': 'Number, yield, ee', 'cell_sep': 'Between them', 'ratios': 'Ratios', 'yield_word': 'Word after a yield', 'words': 'Units',
-        'panel': 'Panel letter', 'section': 'Section title', 'colours': 'Colours', 'dative': 'Donor to metal'}
+        'panel': 'Panel letter', 'section': 'Section title', 'colours': 'Colours', 'dative': 'Donor to metal', 'ion': 'Bracket of a complex ion'}
 
 
 def show(k, v):

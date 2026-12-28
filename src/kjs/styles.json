@@ -225,7 +225,7 @@
     "value": "all",
     "basis": "measured",
     "source": "looked",
-    "note": "Me written out in all 3 papers looked at; authors vary"
+    "note": "Me written out in both papers looked at that draw one; authors vary"
    },
    "prefix": {
     "value": "super",
@@ -312,6 +312,12 @@
     "basis": "measured",
     "source": "measured",
     "note": "Xu 2025, J. Am. Chem. Soc. (Co-N and Co-O of complex 4l are plain lines)"
+   },
+   "ion": {
+    "value": "corner",
+    "basis": "inferred",
+    "source": "measured",
+    "note": "no complex ion in the papers looked at; taken from Science"
    }
   },
   "angew": {
@@ -573,6 +579,12 @@
     "basis": "inferred",
     "source": "measured",
     "note": "no sigma complex drawn in the two Angew Chem Int Ed papers; Bender 2026 uses dashes only for bound alkenes"
+   },
+   "ion": {
+    "value": "corner",
+    "basis": "inferred",
+    "source": "measured",
+    "note": "no complex ion in the papers looked at; taken from Science"
    }
   },
   "nature": {
@@ -587,13 +599,13 @@
      "value": 10.8,
      "basis": "stated",
      "source": "nature-structures",
-     "note": "0.381 cm; measured 10.98"
+     "note": "0.381 cm; median of 3 Nature papers 10.98"
     },
     "line": {
      "value": 0.6,
      "basis": "stated",
      "source": "nature-structures",
-     "note": "0.021 cm; measured 0.60"
+     "note": "0.021 cm; median of 3 Nature papers 0.60"
     },
     "bold": {
      "value": 1.56,
@@ -687,9 +699,10 @@
     "note": "Me on heteroatoms, a bare bond on carbon"
    },
    "prefix": {
-    "value": "italic",
-    "basis": "measured",
-    "source": "looked"
+    "value": "super",
+    "basis": "stated",
+    "source": "nature-structures",
+    "note": "superscript italic, as in iPr, nBu and tBu on page 2; Zhang 2025, Nature prints i-Pr, so the journal does not enforce it"
    },
    "rgroup": {
     "value": "super",
@@ -768,9 +781,15 @@
    },
    "dative": {
     "value": "line",
-    "basis": "inferred",
-    "source": "measured",
-    "note": "taken from the other families"
+    "basis": "stated",
+    "source": "nature-structures",
+    "note": "page 3: use dative bonds sparingly; plain, wedged and hashed lines are shown as preferable to arrows"
+   },
+   "ion": {
+    "value": "full",
+    "basis": "stated",
+    "source": "nature-structures",
+    "note": "page 3: square brackets on both sides with the charge or the counter-ion outside, shown as preferable to a corner bracket"
    }
   },
   "natchem": {
@@ -795,13 +814,13 @@
      "value": 10.8,
      "basis": "stated",
      "source": "nature-structures",
-     "note": "0.381 cm; measured 10.98"
+     "note": "0.381 cm; median of 2 Nat. Chem. papers 10.74"
     },
     "line": {
      "value": 0.6,
      "basis": "stated",
      "source": "nature-structures",
-     "note": "0.021 cm; measured 0.60"
+     "note": "0.021 cm; median of 2 Nat. Chem. papers 0.585"
     },
     "bold": {
      "value": 1.56,
@@ -894,9 +913,10 @@
     "note": "Me on heteroatoms, a bare bond on carbon"
    },
    "prefix": {
-    "value": "italic",
-    "basis": "measured",
-    "source": "looked"
+    "value": "super",
+    "basis": "stated",
+    "source": "nature-structures",
+    "note": "superscript italic, as in iPr, nBu and tBu on page 2; Soika 2025, Nat. Chem. does the same"
    },
    "rgroup": {
     "value": "super",
@@ -975,9 +995,15 @@
    },
    "dative": {
     "value": "line",
-    "basis": "inferred",
-    "source": "measured",
-    "note": "taken from the other families; Soika 2025, Nat. Chem. dashes Al-N in a salen complex: \"dative\": \"dash\""
+    "basis": "stated",
+    "source": "nature-structures",
+    "note": "page 3: use dative bonds sparingly; plain, wedged and hashed lines are shown as preferable to arrows. Soika 2025, Nat. Chem. dashes Al-N in a salen complex: \"dative\": \"dash\""
+   },
+   "ion": {
+    "value": "full",
+    "basis": "stated",
+    "source": "nature-structures",
+    "note": "page 3: square brackets on both sides with the charge or the counter-ion outside, shown as preferable to a corner bracket"
    }
   },
   "science": {
@@ -998,10 +1024,10 @@
      "note": "median of 3 papers (8.8 to 9.8); AAAS states no structure settings"
     },
     "line": {
-     "value": 0.72,
+     "value": 0.735,
      "basis": "measured",
      "source": "measured",
-     "note": "median 0.735 (0.57 to 0.87)"
+     "note": "median of 3 papers (0.565 to 0.87)"
     },
     "bold": {
      "value": 1.33,
@@ -1034,9 +1060,9 @@
     },
     "label": {
      "value": 6.5,
-     "basis": "measured",
+     "basis": "inferred",
      "source": "measured",
-     "note": "within the stated 6 to 9 pt"
+     "note": "measured 5.65, 5.9 and 6.5 in 3 papers. The largest is used: it keeps subscripts at 4.9 pt and lies within the stated 6 to 9 pt"
     },
     "text": {
      "value": 6.5,
@@ -1178,6 +1204,12 @@
     "basis": "measured",
     "source": "measured",
     "note": "Kelch 2026, Science (Ru-N, Ir-N and Ir-C all plain, wedged or hashed)"
+   },
+   "ion": {
+    "value": "corner",
+    "basis": "measured",
+    "source": "looked",
+    "note": "Kelch 2026, Science: a corner at the top right with (PF6)2"
    }
   }
  }

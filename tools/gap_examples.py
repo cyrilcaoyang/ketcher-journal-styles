@@ -1,6 +1,6 @@
 """Minimal examples for docs/KETCHER_GAPS.md: the same input through Indigo's own renderer (ACS settings) and through kjs.
 
-    python tools/gap_examples.py docs/images/gaps
+    python tools/gap_examples.py
 """
 import base64
 import io
@@ -85,7 +85,7 @@ def main(out):
     print('options refused:', refused or 'none')
     pen = 'CC1([C@@H](N2[C@H](S1)[C@@H](C2=O)NC(=O)CC3=CC=CC=C3)C(=O)O)C'
     pair(out, 'labels_and_joins', native('COC(=O)c1ccc(NC(C)=O)cc1')[0], ours('COC(=O)c1ccc(NC(C)=O)cc1', abbreviate='none'))
-    pair(out, 'wedges', native('C[C@]12CC[C@H]3[C@H]([C@@H]1CC[C@@H]2O)CCC4=CC(=O)CC[C@]34C')[0], ours('C[C@]12CC[C@H]3[C@H]([C@@H]1CC[C@@H]2O)CCC4=CC(=O)CC[C@]34C'))
+    pair(out, 'wedges', native('C[C@]12CC[C@H]3[C@H]([C@@H]1CC[C@@H]2O)CCC4=CC(=O)CC[C@]34C')[0], ours('C[C@]12CC[C@H]3[C@H]([C@@H]1CC[C@@H]2O)CCC4=CC(=O)CC[C@]34C', rotate=180))
     pair(out, 'orientation', native(pen)[0], ours(pen))
     im, ket = ours_scheme([{'mol': 'CC(=O)c1ccccc1'}, {'arrow': '->', 'above': ['NaBH4'], 'below': ['MeOH']}, {'mol': 'CC(O)c1ccccc1'}])
     pair(out, 'reaction', native(ket, 'loadReaction', layout=False)[0], im)
@@ -99,4 +99,4 @@ def main(out):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1] if len(sys.argv) > 1 else 'gaps')
+    main(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / 'docs/images/gaps')
