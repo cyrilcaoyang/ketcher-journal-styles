@@ -224,3 +224,10 @@ def test_short_superscripts():
 def test_stereo_prefixes_inside_formulas(text, want):
     runs = T.rich(text, styles.get('angew'))
     assert ''.join(('/' if r.italic else '') + {0: '', -1: '_', 1: '^'}[r.script] + r.text for r in runs) == want
+
+
+def test_png_states_its_bond_length(tmp_path):
+    from PIL import Image
+    from kjs import figure
+    figure.render({'style': 'natchem', 'rows': [{'scheme': [{'mol': 'CCO'}]}]}, tmp_path / 'a.png', 285, ['png'])
+    assert abs(float(Image.open(tmp_path / 'a.png').text['bond_px']) - 10.8 * 285 / 72) < 0.1

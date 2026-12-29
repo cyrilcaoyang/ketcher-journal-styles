@@ -6,6 +6,7 @@ from xml.sax.saxutils import escape
 
 from . import text as T
 from .styles import SCRIPT
+from PIL.PngImagePlugin import PngInfo
 
 _n = lambda v: f'{v:.3f}'.rstrip('0').rstrip('.') if '.' in f'{v:.3f}' else f'{v:.3f}'
 KINDS = ('png', 'svg', 'pdf', 'ket', 'cdxml')
@@ -193,5 +194,7 @@ def _write(f, p, canvas, w, h, style, dpi, background, title, credit, data):
             p.write_bytes(data)
         else:
             im = png(data, dpi)
-            im.save(p, dpi=(dpi, dpi))
+            info = PngInfo()
+            info.add_text('bond_px', f'{style.bond * dpi / 72:.1f}')      # lets a document builder check that bonds stay long enough
+            im.save(p, dpi=(dpi, dpi), pnginfo=info)
     return data
