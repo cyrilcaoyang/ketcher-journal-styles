@@ -77,7 +77,10 @@ def test_examples_have_no_problems(style):
         spec = {**json.loads(e.read_text(encoding='utf-8')), 'style': style, 'width': 'double'}
         fig = figure.Figure(spec, e.parent)
         fig.build()
-        assert not [n for n in fig.notes if n[0] == 'PROBLEM'], (e.name, style, fig.notes)
+        problems = [n for n in fig.notes if n[0] == 'PROBLEM']
+        if style == 'sos' and problems and all(n[2] == 'width' for n in problems):
+            continue                      # one 16 cm column, and no tables in a scheme: a wide grid cannot fit, and kjs says so
+        assert not problems, (e.name, style, fig.notes)
         x0, _, x1, _ = fig.canvas.box()
         assert x0 >= -0.01 and x1 <= fig.page + 0.01
 
@@ -231,3 +234,24 @@ def test_png_states_its_bond_length(tmp_path):
     from kjs import figure
     figure.render({'style': 'natchem', 'rows': [{'scheme': [{'mol': 'CCO'}]}]}, tmp_path / 'a.png', 285, ['png'])
     assert abs(float(Image.open(tmp_path / 'a.png').text['bond_px']) - 10.8 * 285 / 72) < 0.1
+
+
+def test_sos_style(tmp_path):
+    """Science of Synthesis: Thieme's sheet settings, 16 cm, black only, plain bold and hashed bonds, iPr but t-Bu."""
+    sheet, pr = styles.get('Science of Synthesis', 'sheet'), styles.get('sos')
+    assert (sheet.bond, sheet.line, sheet.bold, sheet.hash, sheet.margin, sheet.label, sheet.text) == (17.0, 0.8, 2.0, 2.5, 2.25, 10, 8)
+    assert abs(sheet.widths['single'] * sheet.scale - 16 / 2.54 * 72) < 0.5 and abs(sheet.widths['wide'] * sheet.scale - 19 / 2.54 * 72) < 0.5
+    assert (pr.label, pr.text) == (7.0, 5.6) and abs(pr.bond / sheet.bond - 0.7) < 1e-6
+    assert {pr.colour(c) for c in ('accent', 'c1', 'c2', 'c3')} == {'#000000'}
+    assert T.plain(T.rich('iPr2NEt, t-BuOK, s-BuLi', pr)) == 'iPr2NEt, t-BuOK, s-BuLi'
+    runs = T.rich('iPrOH, tBuOK', pr)
+    assert [r.text for r in runs if r.italic] == ['t']
+    spec = {'style': 'sos', 'size': 'sheet', 'rows': [{'scheme': [{'mol': 'N[C@@H]1CCCC[C@H]1O'}]}]}
+    figure.render(spec, tmp_path / 's.png', 150, ['png', 'svg', 'cdxml'])
+    x = (tmp_path / 's.cdxml').read_text()
+    assert 'Display="Bold"' in x and 'Display="Hash"' in x and 'Wedge' not in x
+    assert 'BondLength="17' in x and 'LabelSize="10' in x
+    spec['style'] = 'acs'
+    figure.render(spec, tmp_path / 'a.cdxml', 150, ['cdxml'])
+    assert 'WedgeBegin' in (tmp_path / 'a.cdxml').read_text()
+

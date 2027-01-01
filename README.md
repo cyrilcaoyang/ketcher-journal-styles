@@ -1,10 +1,10 @@
 # ketcher-journal-styles
 
-Chemistry figures in the house styles of **ACS, Wiley (Angewandte), Nature, Nature Chemistry and Science**, from a short text file, by you or by an
+Chemistry figures in the house styles of **ACS, Wiley (Angewandte), Nature, Nature Chemistry and Science**, and of Thieme's **Science of Synthesis**, from a short text file, by you or by an
 AI agent. Each figure comes as PNG, SVG and PDF, and as files you can go on editing in [Ketcher](https://github.com/epam/ketcher) (`.ket`) and
 ChemDraw (`.cdxml`).
 
-![The same four figures in five styles](docs/images/comparison.png)
+![The same four figures in six styles](docs/images/comparison.png)
 
 *The same four files in every style. More, each with its source: [docs/EXAMPLES.md](docs/EXAMPLES.md).*
 
@@ -62,7 +62,7 @@ and a proposed change for each.
 
 ## Limits
 
-- The styles rest on two to five papers per publisher and on the guidelines as read on 28 December 2026. They are not official and not endorsed by any publisher.
+- The styles rest on two to five papers per publisher and on the guidelines as read on 28 December 2026. `sos` rests on Thieme's ChemDraw template and author guidelines as read on 1 January 2027 and on the text sizes of one printed chapter. They are not official and not endorsed by any publisher.
 - Not covered: planar chirality, side-on alkenes and allyls, bridged dimers, chairs, Haworth forms, curved arrows.
 - Not yet compared with ChemDraw: [docs/CHEMDRAW_CHECK.md](docs/CHEMDRAW_CHECK.md) says how to do it.
 
@@ -71,7 +71,7 @@ and a proposed change for each.
 People and agents are welcome. Part 2 of [AGENTS.md](AGENTS.md#part-2-changing-this-repository) has the map of the code and the checks. The three rules that matter most:
 
 1. Every style value has a source, a date and a basis. No numbers from memory.
-2. Look at the pictures in all five styles after a change; passing tests are not enough.
+2. Look at the pictures in all six styles after a change; passing tests are not enough.
 3. Published, well-known chemistry only, with its source, and no article figures without a licence that allows it.
 
 Good first tasks: the ChemDraw comparison, more measured papers, a style for RSC or Cell Press journals, side-on alkene ligands, chairs.

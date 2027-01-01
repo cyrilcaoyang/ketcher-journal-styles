@@ -13,7 +13,7 @@ NUM = [('bond', 'Bond length, pt'), ('line', 'Line width, pt'), ('bold', 'Bold b
 WORD = {'max_height': 'Greatest height, pt', 'min_text': 'Smallest text, pt', 'min_line': 'Thinnest line, pt', 'arrow': 'Arrow head',
         'methyl': 'Methyl groups', 'prefix': 'tert-Butyl and alike', 'rgroup': 'R groups', 'charge_on_atom': 'Charge on its own atom',
         'cell': 'Number, yield, ee', 'cell_sep': 'Between them', 'ratios': 'Ratios', 'yield_word': 'Word after a yield', 'words': 'Units',
-        'panel': 'Panel letter', 'section': 'Section title', 'colours': 'Colours', 'dative': 'Donor to metal', 'ion': 'Bracket of a complex ion'}
+        'panel': 'Panel letter', 'section': 'Section title', 'colours': 'Colours', 'dative': 'Donor to metal', 'ion': 'Bracket of a complex ion', 'stereo': 'Bond to a stereocentre'}
 
 
 def show(k, v):
@@ -24,7 +24,9 @@ def show(k, v):
     if k == 'panel':
         return {'upper': 'A', 'lower': 'a'}[v['case']] + v['after'] + f', {v["size"]:g} pt bold' + (', in a frame' if v['frame'] else '')
     if k == 'prefix':
-        return {'super': '<sup><i>t</i></sup>Bu', 'italic': '*t*Bu', 'hyphen': '*t*-Bu'}.get(v, v)
+        return {'super': '<sup><i>t</i></sup>Bu', 'italic': '*t*Bu', 'hyphen': '*t*-Bu', 'mixed': '*t*-Bu, but iPr'}.get(v, v)
+    if k == 'stereo':
+        return {'wedge': 'wedge', 'bar': 'bold or hashed bond of even width'}[v]
     if k == 'methyl':
         return {'all': 'Me everywhere', 'hetero': 'Me on heteroatoms, bare bond on carbon', 'none': 'bare bond'}[v]
     if k == 'cell':

@@ -30,7 +30,8 @@ def specs():
 def main(out):
     font = lambda n, z: ImageFont.truetype(str(FONT_DIR / f'LiberationSans-{n}.ttf'), round(z * PX))
     left, gap, top = 92, 20, 26
-    cols, rows, notes = [262] * 4, [], []
+    cell = max(262, round(max(styles.get(k).widths['single'] for k in styles.names())) + 6)      # the widest single column
+    cols, rows, notes = [cell] * 4, [], []
     for key in styles.names():
         st, ims = styles.get(key), []
         for _, spec, width in specs():

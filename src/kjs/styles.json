@@ -51,6 +51,24 @@
    "read": "2026-12-28",
    "note": "Gives different widths (5.7, 12.1 and 18.4 cm) from the 2025 figure guide (9 and 18.3 cm). The figure guide is newer."
   },
+  "sos-cds": {
+   "title": "Science of Synthesis ChemDraw templates (SOS_ChemDraw_Templates.cdx), sent to authors by the Thieme editorial office",
+   "url": "https://science-of-synthesis.thieme.com/",
+   "read": "2027-01-01",
+   "note": "No public address of the file was found; the address is the site of the work itself. Drawing settings decoded from the binary file with tools/read_cds.py; they are the document settings that ChemDraw itself ships as \"Science of Synthesis\". The notes written in the file state 10 pt Arial atom labels, 8 pt Arial above and below the arrow, a width of 16 cm (19 cm in exceptional cases) and 80% size for structures above an arrow. The file itself is not redistributed."
+  },
+  "sos-guidelines": {
+   "title": "Science of Synthesis: Knowledge Updates, Editorial Guidelines (2026), sections 2.3.5 and 2.5, and the questions at the end",
+   "url": "https://science-of-synthesis.thieme.com/",
+   "read": "2027-01-01",
+   "note": "Sent to authors by the editorial office; no public address of the PDF was found. Not redistributed."
+  },
+  "sos-sample": {
+   "title": "Kang 2016, Science of Synthesis Knowledge Updates 2015/2 (16.13.5 Quinazolines): text sizes in the schemes of pages 178, 181 and 195, read from the live text of the PDF",
+   "url": "https://doi.org/10.1055/sos-sd-116-01020",
+   "read": "2027-01-01",
+   "note": "One chapter, typeset in 2015; bonds, lines and wedges were not measured. Not open access; not copied here."
+  },
   "measured": {
    "title": "Published vector schemes measured with tools/measure_pdf.py and tools/measure_arrows.py",
    "url": "docs/evidence/measurements.csv",
@@ -318,6 +336,12 @@
     "basis": "inferred",
     "source": "measured",
     "note": "no complex ion in the papers looked at; taken from Science"
+   },
+   "stereo": {
+    "value": "wedge",
+    "basis": "measured",
+    "source": "measured",
+    "note": "tapered wedges in every paper measured"
    }
   },
   "angew": {
@@ -585,6 +609,12 @@
     "basis": "inferred",
     "source": "measured",
     "note": "no complex ion in the papers looked at; taken from Science"
+   },
+   "stereo": {
+    "value": "wedge",
+    "basis": "measured",
+    "source": "measured",
+    "note": "tapered wedges in every paper measured"
    }
   },
   "nature": {
@@ -790,6 +820,12 @@
     "basis": "stated",
     "source": "nature-structures",
     "note": "page 3: square brackets on both sides with the charge or the counter-ion outside, shown as preferable to a corner bracket"
+   },
+   "stereo": {
+    "value": "wedge",
+    "basis": "measured",
+    "source": "measured",
+    "note": "tapered wedges in every paper measured"
    }
   },
   "natchem": {
@@ -1004,6 +1040,12 @@
     "basis": "stated",
     "source": "nature-structures",
     "note": "page 3: square brackets on both sides with the charge or the counter-ion outside, shown as preferable to a corner bracket"
+   },
+   "stereo": {
+    "value": "wedge",
+    "basis": "measured",
+    "source": "measured",
+    "note": "tapered wedges in every paper measured"
    }
   },
   "science": {
@@ -1210,6 +1252,284 @@
     "basis": "measured",
     "source": "looked",
     "note": "Kelch 2026, Science: a corner at the top right with (PF6)2"
+   },
+   "stereo": {
+    "value": "wedge",
+    "basis": "measured",
+    "source": "measured",
+    "note": "tapered wedges in every paper measured"
+   }
+  },
+  "sos": {
+   "name": "Science of Synthesis",
+   "journals": "Science of Synthesis (Thieme), reference work and Knowledge Updates",
+   "aliases": [
+    "scienceofsynthesis",
+    "scisynth",
+    "sosku",
+    "sosknowledgeupdates"
+   ],
+   "sheet": {
+    "bond": {
+     "value": 17.0,
+     "basis": "stated",
+     "source": "sos-cds"
+    },
+    "line": {
+     "value": 0.8,
+     "basis": "stated",
+     "source": "sos-cds",
+     "note": "0.801 in the file"
+    },
+    "bold": {
+     "value": 2.0,
+     "basis": "stated",
+     "source": "sos-cds"
+    },
+    "wedge": {
+     "value": 3.0,
+     "basis": "inferred",
+     "source": "sos-cds",
+     "note": "1.5 x the bold width, as in the other styles. The guidelines ask for plain bold and hashed bonds, not wedges (see stereo); this width is used for wavy bonds only"
+    },
+    "spacing": {
+     "value": 0.18,
+     "basis": "stated",
+     "source": "sos-cds"
+    },
+    "margin": {
+     "value": 2.25,
+     "basis": "stated",
+     "source": "sos-cds"
+    },
+    "hash": {
+     "value": 2.5,
+     "basis": "stated",
+     "source": "sos-cds"
+    },
+    "label": {
+     "value": 10,
+     "basis": "stated",
+     "source": "sos-cds",
+     "note": "Arial"
+    },
+    "text": {
+     "value": 8,
+     "basis": "stated",
+     "source": "sos-cds",
+     "note": "Arial, above and below the arrow. Compound numbers print at the label size in bold (sos-sample); here they take this size"
+    }
+   },
+   "print": {
+    "bond": {
+     "value": 11.9,
+     "basis": "inferred",
+     "source": "sos-sample",
+     "note": "sheet scaled by 0.7, the ratio of the printed text sizes"
+    },
+    "line": {
+     "value": 0.56,
+     "basis": "inferred",
+     "source": "sos-sample",
+     "note": "sheet scaled by 0.7, the ratio of the printed text sizes"
+    },
+    "bold": {
+     "value": 1.4,
+     "basis": "inferred",
+     "source": "sos-sample",
+     "note": "sheet scaled by 0.7, the ratio of the printed text sizes"
+    },
+    "wedge": {
+     "value": 2.1,
+     "basis": "inferred",
+     "source": "sos-sample",
+     "note": "sheet scaled by 0.7, the ratio of the printed text sizes"
+    },
+    "spacing": {
+     "value": 0.18,
+     "basis": "stated",
+     "source": "sos-cds"
+    },
+    "margin": {
+     "value": 1.58,
+     "basis": "inferred",
+     "source": "sos-sample",
+     "note": "sheet scaled by 0.7, the ratio of the printed text sizes"
+    },
+    "hash": {
+     "value": 1.75,
+     "basis": "inferred",
+     "source": "sos-sample",
+     "note": "sheet scaled by 0.7, the ratio of the printed text sizes"
+    },
+    "label": {
+     "value": 7.0,
+     "basis": "measured",
+     "source": "sos-sample",
+     "note": "Helvetica, 7.0 pt on three pages"
+    },
+    "text": {
+     "value": 5.6,
+     "basis": "measured",
+     "source": "sos-sample",
+     "note": "5.6 pt on three pages"
+    }
+   },
+   "widths": {
+    "single": {
+     "value": 317.5,
+     "basis": "inferred",
+     "source": "sos-guidelines",
+     "note": "16 cm on the drawing sheet (stated, 453.5 pt), the only width; scaled by 0.7 for print"
+    },
+    "double": {
+     "value": 317.5,
+     "basis": "inferred",
+     "source": "sos-guidelines",
+     "note": "the same 16 cm: the page has one column"
+    },
+    "wide": {
+     "value": 377.0,
+     "basis": "inferred",
+     "source": "sos-cds",
+     "note": "19 cm on the drawing sheet (stated, 538.6 pt), in exceptional cases only (very large structures, a mechanistic cycle); scaled by 0.7"
+    }
+   },
+   "max_height": {
+    "value": null,
+    "basis": "inferred",
+    "source": "sos-guidelines",
+    "note": "not stated"
+   },
+   "min_text": {
+    "value": 4.2,
+    "basis": "inferred",
+    "source": "sos-sample",
+    "note": "subscripts of the 5.6 pt text"
+   },
+   "min_line": {
+    "value": 0.5,
+    "basis": "inferred",
+    "source": "sos-guidelines",
+    "note": "not stated"
+   },
+   "arrow": {
+    "value": [
+     10,
+     5.2,
+     "notched"
+    ],
+    "basis": "inferred",
+    "source": "sos-cds",
+    "note": "ChemDraw default solid head; the author's ChemDraw file is the submission"
+   },
+   "methyl": {
+    "value": "hetero",
+    "basis": "measured",
+    "source": "sos-sample",
+    "note": "OMe written, one chapter and the example in the guidelines"
+   },
+   "prefix": {
+    "value": "mixed",
+    "basis": "measured",
+    "source": "sos-sample",
+    "note": "iPr upright without a hyphen, t-Bu with an italic t and a hyphen; s and n follow t, i in iBu follows iPr (inferred)"
+   },
+   "rgroup": {
+    "value": "super",
+    "basis": "stated",
+    "source": "sos-guidelines",
+    "note": "R1 with a superscript; never R alone"
+   },
+   "charge_on_atom": {
+    "value": false,
+    "basis": "inferred",
+    "source": "sos-guidelines",
+    "note": "charges as superscript + and −, not circled"
+   },
+   "cell": {
+    "value": "inline",
+    "basis": "inferred",
+    "source": "sos-guidelines",
+    "note": "the guidelines want the yield under the arrow and examples in a Word table, not under the structure"
+   },
+   "cell_sep": {
+    "value": ", ",
+    "basis": "inferred",
+    "source": "sos-guidelines"
+   },
+   "ratios": {
+    "value": {
+     "ee": "ee",
+     "er": "er",
+     "dr": "dr"
+    },
+    "basis": "inferred",
+    "source": "sos-guidelines",
+    "note": "ACS Style Guide, which the guidelines follow"
+   },
+   "yield_word": {
+    "value": "",
+    "basis": "measured",
+    "source": "sos-sample",
+    "note": "88% alone under the arrow"
+   },
+   "words": {
+    "value": {
+     "mol%": "mol%",
+     "equiv": "equiv",
+     "degC": " °C"
+    },
+    "basis": "stated",
+    "source": "sos-guidelines"
+   },
+   "panel": {
+    "value": {
+     "case": "upper",
+     "size": 8,
+     "after": "",
+     "frame": false
+    },
+    "basis": "inferred",
+    "source": "sos-guidelines",
+    "note": "schemes have no panels: one scheme or scheme part per file"
+   },
+   "section": {
+    "value": "left bold",
+    "basis": "inferred",
+    "source": "sos-guidelines",
+    "note": "text in schemes is to be avoided"
+   },
+   "colours": {
+    "value": {
+     "accent": "#000000",
+     "c1": "#000000",
+     "c2": "#000000",
+     "c3": "#000000",
+     "grey": "#808080",
+     "rule": "#000000"
+    },
+    "basis": "stated",
+    "source": "sos-guidelines",
+    "note": "all graphics black and white or greyscale"
+   },
+   "dative": {
+    "value": "line",
+    "basis": "inferred",
+    "source": "sos-guidelines",
+    "note": "not stated"
+   },
+   "ion": {
+    "value": "corner",
+    "basis": "inferred",
+    "source": "sos-guidelines",
+    "note": "square brackets are asked for round transient intermediates; nothing on complex ions"
+   },
+   "stereo": {
+    "value": "bar",
+    "basis": "stated",
+    "source": "sos-guidelines",
+    "note": "\"do not use wedged bonds (bold or hashed) to represent chiral centers; use normal bold or hashed bonds\""
    }
   }
  }

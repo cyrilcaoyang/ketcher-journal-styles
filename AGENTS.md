@@ -3,7 +3,7 @@
 This is the rule book for every agent (Claude, Codex, Gemini, others). `CLAUDE.md` imports it, `SKILL.md` points to it.
 Part 1 is for drawing a figure. Part 2 is for changing this repository.
 
-`kjs` turns a short JSON file into a figure in the style of ACS, Wiley, Nature or Science journals, and into files that open in
+`kjs` turns a short JSON file into a figure in the style of ACS, Wiley, Nature or Science journals or of Science of Synthesis (Thieme), and into files that open in
 Ketcher (`.ket`) and ChemDraw (`.cdxml`). You decide the chemistry and the layout; the program sets every width, size and font.
 
 # Part 1: drawing a figure
@@ -20,7 +20,7 @@ The commands below assume that `kjs` is on the path (`. .venv/bin/activate`), or
 ## Steps
 
 1. **Choose the style** from the journal: `acs`, `angew`, `nature` (Nature itself), `natchem` (Nature Chemistry, Nat. Commun. and the other
-   Nature journals) or `science`. A journal name such as `jacs`, `orglett` or `angewandte` also works. If none is named, use `acs` and say so.
+   Nature journals), `science` or `sos` (Science of Synthesis). A journal name such as `jacs`, `orglett` or `angewandte` also works. If none is named, use `acs` and say so.
 2. **Get the structures right.** Take SMILES from the user, a paper or PubChem
    (`curl https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/<name>/property/SMILES/JSON`). Do not write the SMILES of a complicated or
    chiral molecule from memory. If you must, leave its `source` out and tell the user that it is unchecked.
@@ -188,6 +188,11 @@ into the ligand; `layout` is refused.
 | `nature` | 10.8 | 0.6 | 6 | bare bond | <sup>*t*</sup>Bu | on one line | **a** |
 | `natchem` | 10.8 | 0.6 | 6 | bare bond | <sup>*t*</sup>Bu | yield below | **a** |
 | `science` | 9.6 | 0.735 | 6.5 | Me | *t*-Bu | yield below | **A**, framed |
+| `sos` | 11.9 (sheet 17) | 0.56 (0.8) | 7 (10) | bare bond | *t*-Bu, iPr | on one line | none |
+
+`sos`: Thieme takes the ChemDraw file, so draw with `"size": "sheet"` and hand over the `.cdxml` (16 cm wide; `"width": "wide"` is the 19 cm for
+exceptions). Black only. Bold and hashed bonds of even width replace wedges (Ketcher cannot show that: the `.ket` keeps wedges). Thieme also wants
+the yield under the arrow (`below`, not `yield`), conditions above it only, and R groups, yields and examples in a Word table, not in the scheme.
 
 Every value with its source, and whether it was stated, measured or inferred: `docs/STYLE_SPEC.md`, or `kjs styles acs`.
 
@@ -215,7 +220,7 @@ Every value with its source, and whether it was stated, measured or inferred: `d
 Before you propose a change:
 
 1. `pip install -e '.[test]'` and `pytest -n 4`: everything passes, and a new feature or a fixed bug has a test.
-2. `python tools/gallery.py` and `python tools/comparison_sheet.py`, then **look at the pictures** in all five styles.
+2. `python tools/gallery.py` and `python tools/comparison_sheet.py`, then **look at the pictures** in all six styles.
 3. After a change to `styles.json`: `python tools/style_spec.py`. A new number needs `basis` (`stated`, `measured`, `inferred`), `source` and the date
    it was read. Never enter a number from memory.
 4. New examples: published, well-known chemistry with a `source`. No unpublished structures. Images from articles only under a licence that allows it,

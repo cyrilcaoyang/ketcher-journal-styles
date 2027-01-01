@@ -17,7 +17,7 @@ def _report(files, size, notes, quiet=False):
 
 
 def _common(p, out=True):
-    p.add_argument('-s', '--style', default=None, help='acs, angew, nature, natchem or science, or a journal name such as jacs')
+    p.add_argument('-s', '--style', default=None, help='acs, angew, nature, natchem, science or sos, or a journal name such as jacs')
     p.add_argument('--size', choices=['print', 'sheet'], default=None, help='print: as published (default); sheet: the publisher\'s ChemDraw settings')
     p.add_argument('--dpi', type=int, default=600)
     p.add_argument('-f', '--formats', help='comma list of png,svg,pdf,ket,cdxml (default: the suffix of the output file)')

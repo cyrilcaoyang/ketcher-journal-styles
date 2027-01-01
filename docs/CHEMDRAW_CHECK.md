@@ -17,7 +17,7 @@ desktop app on that computer, with Computer use switched on in Settings and acce
 1. Make the files, in both sizes:
 
    ```bash
-   for s in acs angew nature natchem science; do
+   for s in acs angew nature natchem science sos; do
      kjs draw examples/suzuki.json -s $s -o chemdraw/$s-suzuki.cdxml --formats cdxml,png
      kjs draw examples/metal_complexes.json -s $s -o chemdraw/$s-metals.cdxml --formats cdxml,png
      kjs draw examples/stereochemistry.json -s $s -o chemdraw/$s-stereo.cdxml --formats cdxml,png

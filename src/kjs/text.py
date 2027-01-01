@@ -165,6 +165,8 @@ def _token(tok):
 def _prefix(s, how):
     def f(m):
         p, g = m.groups()
+        if how == 'mixed':                                      # Thieme: iPr, iBu upright; t-Bu, s-Bu with an italic letter
+            return f'{p}{g}' if p == 'i' else f'*{p}*-{g}'
         return {'super': f'^{{*{p}*}}{g}', 'italic': f'*{p}*{g}', 'hyphen': f'*{p}*-{g}'}[how]
     s = re.sub(r'\*([tins])\*-?(Bu|Pr)(?![a-z])', r'\1\2', s)            # *t*-Bu, *t*Bu: the house form as well
     return re.sub(r'(?<![a-z*])([tins])-?(Bu|Pr)(?![a-z])', f, s)

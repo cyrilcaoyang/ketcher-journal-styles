@@ -12,33 +12,33 @@ Every number says where it comes from:
 
 ## As printed (default, `"size": "print"`)
 
-| | ACS | `angew` Wiley | Nature | `natchem` Nature Chemistry | Science |
-|---|---|---|---|---|---|
-| Bond length, pt | 9 M | 9.9 I | 10.8 S | 10.8 S | 9.6 M |
-| Line width, pt | 0.7 M | 0.63 M | 0.6 S | 0.6 S | 0.735 M |
-| Bold bond, pt | 1.25 I | 1.52 I | 1.56 S | 1.56 S | 1.33 I |
-| Broad end of a wedge, pt | 1.875 I | 2.28 I | 2.34 I | 2.34 I | 1.995 I |
-| Double bond gap, share of bond | 0.18 S | 0.18 S | 0.18 S | 0.18 S | 0.18 I |
-| Hash spacing, pt | 1.7 M | 1.8 M | 1.7 S | 1.7 S | 1.8 M |
-| Space round a label, pt | 1 I | 1.17 I | 1.19 S | 1.19 S | 1.07 I |
-| Atom label, pt | 6 M | 7 S | 6 S | 6 S | 6.5 I |
-| Other text, pt | 6 M | 7 S | 6.5 S | 6 S | 6.5 S |
-| Single column, pt | 240 S | 238.1 S | 252.3 S | 252.3 S | 255.1 S |
-| Double column, pt | 504 S | 504.6 S | 518.7 S | 518.7 S | 518.7 S |
+| | ACS | `angew` Wiley | Nature | `natchem` Nature Chemistry | Science | `sos` Science of Synthesis |
+|---|---|---|---|---|---|---|
+| Bond length, pt | 9 M | 9.9 I | 10.8 S | 10.8 S | 9.6 M | 11.9 I |
+| Line width, pt | 0.7 M | 0.63 M | 0.6 S | 0.6 S | 0.735 M | 0.56 I |
+| Bold bond, pt | 1.25 I | 1.52 I | 1.56 S | 1.56 S | 1.33 I | 1.4 I |
+| Broad end of a wedge, pt | 1.875 I | 2.28 I | 2.34 I | 2.34 I | 1.995 I | 2.1 I |
+| Double bond gap, share of bond | 0.18 S | 0.18 S | 0.18 S | 0.18 S | 0.18 I | 0.18 S |
+| Hash spacing, pt | 1.7 M | 1.8 M | 1.7 S | 1.7 S | 1.8 M | 1.75 I |
+| Space round a label, pt | 1 I | 1.17 I | 1.19 S | 1.19 S | 1.07 I | 1.58 I |
+| Atom label, pt | 6 M | 7 S | 6 S | 6 S | 6.5 I | 7 M |
+| Other text, pt | 6 M | 7 S | 6.5 S | 6 S | 6.5 S | 5.6 M |
+| Single column, pt | 240 S | 238.1 S | 252.3 S | 252.3 S | 255.1 S | 317.5 I |
+| Double column, pt | 504 S | 504.6 S | 518.7 S | 518.7 S | 518.7 S | 317.5 I |
 
 ## The drawing sheet (`"size": "sheet"`)
 
-| | ACS | `angew` Wiley | Nature | `natchem` Nature Chemistry | Science |
-|---|---|---|---|---|---|
-| Bond length, pt | 14.4 S | 17 S | – | – | – |
-| Line width, pt | 0.6 S | 0.75 S | – | – | – |
-| Bold bond, pt | 2 S | 2.6 S | – | – | – |
-| Broad end of a wedge, pt | 3 I | 3.9 I | – | – | – |
-| Double bond gap, share of bond | 0.18 S | 0.18 S | – | – | – |
-| Hash spacing, pt | 2.5 S | 2.6 S | – | – | – |
-| Space round a label, pt | 1.6 S | 2 S | – | – | – |
-| Atom label, pt | 10 S | 12 S | – | – | – |
-| Other text, pt | 10 S | 12 S | – | – | – |
+| | ACS | `angew` Wiley | Nature | `natchem` Nature Chemistry | Science | `sos` Science of Synthesis |
+|---|---|---|---|---|---|---|
+| Bond length, pt | 14.4 S | 17 S | – | – | – | 17 S |
+| Line width, pt | 0.6 S | 0.75 S | – | – | – | 0.8 S |
+| Bold bond, pt | 2 S | 2.6 S | – | – | – | 2 S |
+| Broad end of a wedge, pt | 3 I | 3.9 I | – | – | – | 3 I |
+| Double bond gap, share of bond | 0.18 S | 0.18 S | – | – | – | 0.18 S |
+| Hash spacing, pt | 2.5 S | 2.6 S | – | – | – | 2.5 S |
+| Space round a label, pt | 1.6 S | 2 S | – | – | – | 2.25 S |
+| Atom label, pt | 10 S | 12 S | – | – | – | 10 S |
+| Other text, pt | 10 S | 12 S | – | – | – | 8 S |
 
 A dash: the publisher gives no settings for a drawing sheet. Asking for `sheet` there gives the printed size.
 
@@ -86,6 +86,7 @@ For J. Am. Chem. Soc. and sister journals.
 | Colours | accent `#5B4A8C`, c1 `#0000FF`, c2 `#E00000`, c3 `#1C7099`, grey `#808080`, rule `#5B4A8C` | measured | [measured](#measured) | authors choose; blue and red on parts of a molecule are the most common |
 | Donor to metal | line | measured | [measured](#measured) | Xu 2025, J. Am. Chem. Soc. (Co-N and Co-O of complex 4l are plain lines) |
 | Bracket of a complex ion | corner | inferred | [measured](#measured) | no complex ion in the papers looked at; taken from Science |
+| Bond to a stereocentre | wedge | measured | [measured](#measured) | tapered wedges in every paper measured |
 
 ## Wiley (`angew`)
 
@@ -131,6 +132,7 @@ For Angew. Chem. Int. Ed. and sister journals.
 | Colours | accent `#ED1F24`, c1 `#ED1F24`, c2 `#3852A4`, c3 `#0FB24A`, grey `#808285`, rule `#000000` | measured | [measured](#measured) | the guideline asks for schemes that still read in greyscale |
 | Donor to metal | line | inferred | [measured](#measured) | no sigma complex drawn in the two Angew Chem Int Ed papers; Bender 2026 uses dashes only for bound alkenes |
 | Bracket of a complex ion | corner | inferred | [measured](#measured) | no complex ion in the papers looked at; taken from Science |
+| Bond to a stereocentre | wedge | measured | [measured](#measured) | tapered wedges in every paper measured |
 
 ## Nature (`nature`)
 
@@ -167,6 +169,7 @@ For Nature (redrawn by its art desk).
 | Colours | accent `#6B6199`, c1 `#6B6199`, c2 `#2970B5`, c3 `#691420`, grey `#808080`, rule `#A6A6A6` | measured | [measured](#measured) | muted; one accent on the bond that forms |
 | Donor to metal | line | stated | [nature-structures](#nature-structures) | page 3: use dative bonds sparingly; plain, wedged and hashed lines are shown as preferable to arrows |
 | Bracket of a complex ion | full | stated | [nature-structures](#nature-structures) | page 3: square brackets on both sides with the charge or the counter-ion outside, shown as preferable to a corner bracket |
+| Bond to a stereocentre | wedge | measured | [measured](#measured) | tapered wedges in every paper measured |
 
 ## Nature Chemistry (`natchem`)
 
@@ -203,6 +206,7 @@ For Nat. Chem., Nat. Synth., Nat. Catal., Nat. Commun..
 | Colours | accent `#800000`, c1 `#800000`, c2 `#0000A6`, c3 `#575C7D`, grey `#808080`, rule `#000000` | measured | [measured](#measured) | dark red and dark blue mark the two variable parts |
 | Donor to metal | line | stated | [nature-structures](#nature-structures) | page 3: use dative bonds sparingly; plain, wedged and hashed lines are shown as preferable to arrows. Soika 2025, Nat. Chem. dashes Al-N in a salen complex: "dative": "dash" |
 | Bracket of a complex ion | full | stated | [nature-structures](#nature-structures) | page 3: square brackets on both sides with the charge or the counter-ion outside, shown as preferable to a corner bracket |
+| Bond to a stereocentre | wedge | measured | [measured](#measured) | tapered wedges in every paper measured |
 
 ## Science (`science`)
 
@@ -239,6 +243,54 @@ For Science, Sci. Adv. and sister journals (AAAS).
 | Colours | accent `#A61C2E`, c1 `#A61C2E`, c2 `#263D85`, c3 `#006B6B`, grey `#808080`, rule `#A6A6A6` | measured | [measured](#measured) |  |
 | Donor to metal | line | measured | [measured](#measured) | Kelch 2026, Science (Ru-N, Ir-N and Ir-C all plain, wedged or hashed) |
 | Bracket of a complex ion | corner | measured | [looked](#looked) | Kelch 2026, Science: a corner at the top right with (PF6)2 |
+| Bond to a stereocentre | wedge | measured | [measured](#measured) | tapered wedges in every paper measured |
+
+## Science of Synthesis (`sos`)
+
+For Science of Synthesis (Thieme), reference work and Knowledge Updates.
+
+| Item | Value | Basis | Source | Note |
+|---|---|---|---|---|
+| Bond length, pt, print | 11.9 | inferred | [sos-sample](#sos-sample) | sheet scaled by 0.7, the ratio of the printed text sizes |
+| Line width, pt, print | 0.56 | inferred | [sos-sample](#sos-sample) | sheet scaled by 0.7, the ratio of the printed text sizes |
+| Bold bond, pt, print | 1.4 | inferred | [sos-sample](#sos-sample) | sheet scaled by 0.7, the ratio of the printed text sizes |
+| Broad end of a wedge, pt, print | 2.1 | inferred | [sos-sample](#sos-sample) | sheet scaled by 0.7, the ratio of the printed text sizes |
+| Double bond gap, share of bond, print | 0.18 | stated | [sos-cds](#sos-cds) |  |
+| Hash spacing, pt, print | 1.75 | inferred | [sos-sample](#sos-sample) | sheet scaled by 0.7, the ratio of the printed text sizes |
+| Space round a label, pt, print | 1.58 | inferred | [sos-sample](#sos-sample) | sheet scaled by 0.7, the ratio of the printed text sizes |
+| Atom label, pt, print | 7 | measured | [sos-sample](#sos-sample) | Helvetica, 7.0 pt on three pages |
+| Other text, pt, print | 5.6 | measured | [sos-sample](#sos-sample) | 5.6 pt on three pages |
+| Bond length, pt, sheet | 17 | stated | [sos-cds](#sos-cds) |  |
+| Line width, pt, sheet | 0.8 | stated | [sos-cds](#sos-cds) | 0.801 in the file |
+| Bold bond, pt, sheet | 2 | stated | [sos-cds](#sos-cds) |  |
+| Broad end of a wedge, pt, sheet | 3 | inferred | [sos-cds](#sos-cds) | 1.5 x the bold width, as in the other styles. The guidelines ask for plain bold and hashed bonds, not wedges (see stereo); this width is used for wavy bonds only |
+| Double bond gap, share of bond, sheet | 0.18 | stated | [sos-cds](#sos-cds) |  |
+| Hash spacing, pt, sheet | 2.5 | stated | [sos-cds](#sos-cds) |  |
+| Space round a label, pt, sheet | 2.25 | stated | [sos-cds](#sos-cds) |  |
+| Atom label, pt, sheet | 10 | stated | [sos-cds](#sos-cds) | Arial |
+| Other text, pt, sheet | 8 | stated | [sos-cds](#sos-cds) | Arial, above and below the arrow. Compound numbers print at the label size in bold (sos-sample); here they take this size |
+| Single width, pt | 317.5 | inferred | [sos-guidelines](#sos-guidelines) | 16 cm on the drawing sheet (stated, 453.5 pt), the only width; scaled by 0.7 for print |
+| Double width, pt | 317.5 | inferred | [sos-guidelines](#sos-guidelines) | the same 16 cm: the page has one column |
+| Wide width, pt | 377 | inferred | [sos-cds](#sos-cds) | 19 cm on the drawing sheet (stated, 538.6 pt), in exceptional cases only (very large structures, a mechanistic cycle); scaled by 0.7 |
+| Greatest height, pt | not stated | inferred | [sos-guidelines](#sos-guidelines) | not stated |
+| Smallest text, pt | 4.2 | inferred | [sos-sample](#sos-sample) | subscripts of the 5.6 pt text |
+| Thinnest line, pt | 0.5 | inferred | [sos-guidelines](#sos-guidelines) | not stated |
+| Arrow head | notched, 10 x 5.2 line widths | inferred | [sos-cds](#sos-cds) | ChemDraw default solid head; the author's ChemDraw file is the submission |
+| Methyl groups | Me on heteroatoms, bare bond on carbon | measured | [sos-sample](#sos-sample) | OMe written, one chapter and the example in the guidelines |
+| tert-Butyl and alike | *t*-Bu, but iPr | measured | [sos-sample](#sos-sample) | iPr upright without a hyphen, t-Bu with an italic t and a hyphen; s and n follow t, i in iBu follows iPr (inferred) |
+| R groups | R<sup>1</sup> | stated | [sos-guidelines](#sos-guidelines) | R1 with a superscript; never R alone |
+| Charge on its own atom | no | inferred | [sos-guidelines](#sos-guidelines) | charges as superscript + and −, not circled |
+| Number, yield, ee | on one line | inferred | [sos-guidelines](#sos-guidelines) | the guidelines want the yield under the arrow and examples in a Word table, not under the structure |
+| Between them | ', ' | inferred | [sos-guidelines](#sos-guidelines) |  |
+| Ratios | ee, er, dr | inferred | [sos-guidelines](#sos-guidelines) | ACS Style Guide, which the guidelines follow |
+| Word after a yield | none | measured | [sos-sample](#sos-sample) | 88% alone under the arrow |
+| Units | degC → °C | stated | [sos-guidelines](#sos-guidelines) |  |
+| Panel letter | A, 8 pt bold | inferred | [sos-guidelines](#sos-guidelines) | schemes have no panels: one scheme or scheme part per file |
+| Section title | left bold | inferred | [sos-guidelines](#sos-guidelines) | text in schemes is to be avoided |
+| Colours | accent `#000000`, c1 `#000000`, c2 `#000000`, c3 `#000000`, grey `#808080`, rule `#000000` | stated | [sos-guidelines](#sos-guidelines) | all graphics black and white or greyscale |
+| Donor to metal | line | inferred | [sos-guidelines](#sos-guidelines) | not stated |
+| Bracket of a complex ion | corner | inferred | [sos-guidelines](#sos-guidelines) | square brackets are asked for round transient intermediates; nothing on complex ions |
+| Bond to a stereocentre | bold or hashed bond of even width | stated | [sos-guidelines](#sos-guidelines) | "do not use wedged bonds (bold or hashed) to represent chiral centers; use normal bold or hashed bonds" |
 
 ## Sources
 
@@ -251,6 +303,9 @@ For Science, Sci. Adv. and sister journals (AAAS).
 - <a id="science-figures"></a>**science-figures**: [Science: Guide to preparing figures (2025)](https://www.science.org/cms/asset/62583409-a188-466e-8cc0-6fb5f083bbff/author_prep_guide_2025.pdf), read 2026-12-28.
 - <a id="science-initial"></a>**science-initial**: [Science: Instructions for preparing an initial manuscript](https://www.science.org/content/page/instructions-preparing-initial-manuscript), read 2026-12-28.
 - <a id="science-revised"></a>**science-revised**: [Science: Instructions for preparing a revised manuscript](https://www.science.org/content/page/instructions-preparing-revised-manuscript), read 2026-12-28. Gives different widths (5.7, 12.1 and 18.4 cm) from the 2025 figure guide (9 and 18.3 cm). The figure guide is newer.
+- <a id="sos-cds"></a>**sos-cds**: [Science of Synthesis ChemDraw templates (SOS_ChemDraw_Templates.cdx), sent to authors by the Thieme editorial office](https://science-of-synthesis.thieme.com/), read 2027-01-01. No public address of the file was found; the address is the site of the work itself. Drawing settings decoded from the binary file with tools/read_cds.py; they are the document settings that ChemDraw itself ships as "Science of Synthesis". The notes written in the file state 10 pt Arial atom labels, 8 pt Arial above and below the arrow, a width of 16 cm (19 cm in exceptional cases) and 80% size for structures above an arrow. The file itself is not redistributed.
+- <a id="sos-guidelines"></a>**sos-guidelines**: [Science of Synthesis: Knowledge Updates, Editorial Guidelines (2026), sections 2.3.5 and 2.5, and the questions at the end](https://science-of-synthesis.thieme.com/), read 2027-01-01. Sent to authors by the editorial office; no public address of the PDF was found. Not redistributed.
+- <a id="sos-sample"></a>**sos-sample**: [Kang 2016, Science of Synthesis Knowledge Updates 2015/2 (16.13.5 Quinazolines): text sizes in the schemes of pages 178, 181 and 195, read from the live text of the PDF](https://doi.org/10.1055/sos-sd-116-01020), read 2027-01-01. One chapter, typeset in 2015; bonds, lines and wedges were not measured. Not open access; not copied here.
 - <a id="measured"></a>**measured**: [Published vector schemes measured with tools/measure_pdf.py and tools/measure_arrows.py](evidence/measurements.csv), read 2026-12-28.
 - <a id="looked"></a>**looked**: [Conventions read by eye from published schemes](#papers), read 2026-12-28.
 
@@ -274,6 +329,7 @@ Medians of the pages measured with `tools/measure_pdf.py`; every page is a line 
 | [Vojáčková 2025, Science](https://doi.org/10.1126/science.adz3362) | 4 | 9.63 | 0.735 | 19 | 6.5 | not open | measured; looked at |
 | [Kelch 2026, Science](https://doi.org/10.1126/science.aeb5832) | 4 | 8.81 | 0.565 | 17 | 5.65 | not open | measured; looked at; redrawn; metal bonds |
 | [Wang 2026, Science](https://doi.org/10.1126/science.aef6981) | 1 | 9.76 | 0.87 | 22 | 5.9 | not open | measured |
+| [Kang 2016, Science of Synthesis Knowledge Updates 2015/2](https://doi.org/10.1055/sos-sd-116-01020) | 3 |  |  |  | 7 | not open | text sizes read from the live text (labels 7.0 pt; arrow text 5.6 pt); looked at |
 
 ## What this does not settle
 

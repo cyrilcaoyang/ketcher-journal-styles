@@ -445,14 +445,16 @@ def draw(mol, style, **opts):
                 out.append((math.atan2(sinv, cosv), j, bb))
             return out
         if b.mark in ('up', 'down'):
-            wb = style.wedge / 2
+            bar = style.stereo == 'bar'                      # a bold or hashed bond of even width, not a wedge
+            wb = (style.bold if bar else style.wedge) / 2
+            wa = wb if bar else lw / 2
             if b.mark == 'up':
                 cb = clip(b.b, (-d[0], -d[1]), wb * 0.8) if b.b in labels else 0
                 ca = clip(b.a, d)
                 e = [at(L - cb, wb), at(L - cb, -wb)]
                 if b.b not in labels:
                     e = _mitre(e, at, L, wb, turns(b.b, True), lw)
-                cv.poly([at(ca, lw / 2), *e, at(ca, -lw / 2)], col)
+                cv.poly([at(ca, wa), *e, at(ca, -wa)], col)
             else:
                 cb = clip(b.b, (-d[0], -d[1]), wb * 0.8) if b.b in labels else 0
                 t0, t1 = max(ca, 0.12 * u), L - cb - lw / 2
@@ -460,7 +462,7 @@ def draw(mol, style, **opts):
                 m = max(2, round((t1 - t0) / pitch))
                 for q in range(m + 1):
                     t = t0 + (t1 - t0) * q / m
-                    half = lw / 2 + (wb - lw / 2) * t / L
+                    half = wa + (wb - wa) * t / L
                     cv.line(at(t, half), at(t, -half), lw, col, 'butt')
         elif b.mark == 'either' and b.order == 1:
             t0, t1 = ca, L - cb

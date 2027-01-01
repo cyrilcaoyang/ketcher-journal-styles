@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "ketcher-journal-styles"
 version = "0.1.0"
-description = "Chemistry figures in the house styles of ACS, Wiley, Nature Portfolio and AAAS journals, with editable Ketcher files"
+description = "Chemistry figures in the house styles of ACS, Wiley, Nature Portfolio and AAAS journals and of Science of Synthesis, with editable Ketcher files"
 readme = "README.md"
 license = "Apache-2.0 AND OFL-1.1"
 license-files = ["LICENSE", "src/kjs/fonts/LICENSE-OFL.txt"]

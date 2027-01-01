@@ -125,7 +125,8 @@ def _molecule(doc, mol, x0, y0, u):
                 how += 'Begin' if (r[0] if n == 0 else r[-1]) == b.a else 'End'
             at.append(f'Display="{how}"')
         elif b.mark in _DISPLAY:
-            at.append(f'Display="{_DISPLAY[b.mark]}"')
+            plain = {'up': 'Bold', 'down': 'Hash'} if doc.style.stereo == 'bar' else {}
+            at.append(f'Display="{plain.get(b.mark, _DISPLAY[b.mark])}"')
         elif b.mark == 'cis-trans':
             at.append('Display="Wavy"')
         from .draw import _bond_colour
