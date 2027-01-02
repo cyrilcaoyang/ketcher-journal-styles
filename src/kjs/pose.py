@@ -124,7 +124,8 @@ def unfold(mol, style, rounds=3):
 
 
 def straighten(mol, style):
-    """Run the longest chain as a zigzag, with the OH and C=O standing off it instead of lying in it."""
+    """Run the longest chain as a zigzag, with the OH and C=O standing off it instead of lying in it. The chain goes on
+    through an atom with four neighbours too (SiMe2, CMe2, the 9 position of a fluorene) instead of turning back there."""
     ends = _longest(mol)
     if not ends:
         return
@@ -144,7 +145,7 @@ def straighten(mol, style):
     cost = Scene(mol, style).total()
     for pp, p, c, n in zip(path, path[1:], path[2:], path[3:]):
         b = next(b for k, b in mol.nbrs(p) if k == c)
-        if b.ring or b.order != 1 or p in ring or len(mol.nbrs(c)) > 3:
+        if b.ring or b.order != 1 or p in ring:
             continue
         ax, ay = A[c].x - A[p].x, A[c].y - A[p].y
         s1 = ax * (A[pp].y - A[p].y) - ay * (A[pp].x - A[p].x)
