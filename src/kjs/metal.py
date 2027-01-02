@@ -39,7 +39,7 @@ PINCER = {'octahedral': {'right': _RIGHT, 'back': _BACK, 'front': _FRONT}, 'squa
           'trigonal bipyramidal': {'back': (50, -1, (0.5, 0, -0.866)), 'front': (-50, 1, (0.5, 0, 0.866))}}
 _MER = [(90, 0, (0, 1, 0)), (180, 0, (-1, 0, 0)), (-90, 0, (0, -1, 0))]
 KEYS = {'metal', 'ox', 'charge', 'geometry', 'ligands', 'isomer', 'chirality', 'salt'}
-LIG_KEYS = {'lig', 'at', 'n', 'order', 'flip', 'axis', 'abbreviate', 'turn', 'circle'}
+LIG_KEYS = {'lig', 'at', 'n', 'order', 'flip', 'axis', 'abbreviate', 'turn', 'circle', 'groups'}
 
 
 # ---------- one ligand ----------
@@ -184,10 +184,12 @@ def _apex(mol, don, theta):
     mol.apex = (0.0, 0.0)
 
 
-def _hapto(name, circle=True):
+def _hapto(name, circle=True, groups=None, style=None, abbreviate='default'):
     """A ring bound through its face, in perspective, with the metal straight below it. circle: show the delocalised electrons,
-    as Nature's guide for chemical structures does for ferrocene (page 3)."""
+    as Nature's guide for chemical structures does for ferrocene (page 3). groups: {ring position, from 1: SMILES that starts
+    at '*'}, the substituents of a ferrocenyl phosphine for example."""
     size, subs = HAPTO[name]
+    groups = _ring_groups(name, size, subs, groups)
     m, r, f = Mol(), 0.5 / math.sin(math.pi / size), 0.34
     start = -math.pi / 2 + math.pi / size if size == 5 else 0.0            # an edge, not a corner, faces the reader
     at = [start + 2 * math.pi * k / size for k in range(size)]
@@ -220,11 +222,67 @@ def _hapto(name, circle=True):
     m.front.append(_front_path(m, size))
     if circle:
         m.circles.append(list(range(size)))
+    m.bare, m.groups = set(range(len(m.atoms))), []
+    for k, src in groups.items():
+        t = at[k]
+        ux, uy = math.cos(t), 0.55 * math.sin(t)
+        frag, n = chem.prepare(src, style, abbreviate), len(m.atoms)
+        _attach(m, k, frag, math.atan2(uy, ux), 0.85)
+        m.groups.append((k, range(n, len(m.atoms)), frag.source, frag.source_loose))
     c = Atom('*')
     c.hapto = list(range(size))
     m.atoms.append(c)
     m.source = None
     return m, [len(m.atoms) - 1], ['L']
+
+
+def _ring_groups(name, size, subs, groups):
+    """{position from 0: SMILES} from the "groups" of a ring bound through its face."""
+    if groups is None:
+        return {}
+    if not isinstance(groups, dict) or not groups:
+        raise ValueError(f'{name}: "groups" is an object, ring position to SMILES, e.g. {{"2": "*P(c1ccccc1)c1ccccc1"}}')
+    out = {}
+    for pos, src in groups.items():
+        if not re.fullmatch(r'\d+', str(pos)) or not 1 <= int(pos) <= size:
+            raise ValueError(f'{name}: ring position {pos!r} is not one of 1 to {size} (1 is at the front right, 2 on the right, then round the back)')
+        if int(pos) - 1 in subs:
+            raise ValueError(f'{name}: position {pos} already carries {subs[int(pos) - 1]}')
+        if not isinstance(src, str) or src.count('*') != 1:
+            raise ValueError(f'{name}: the group at position {pos} is a SMILES with one "*" where the ring is, e.g. "*P(c1ccccc1)c1ccccc1", not {src!r}')
+        out[int(pos) - 1] = src
+    return out
+
+
+def _attach(m, k, frag, t, length):
+    """Join a laid-out fragment to ring atom k in place of its open end, its first bond in the direction t."""
+    star = [i for i, a in enumerate(frag.atoms) if a.cut]
+    if len(star) != 1 or len(frag.nbrs(star[0])) != 1 or frag.nbrs(star[0])[0][1].order != 1:
+        raise ValueError('a group on a ring starts with one "*" on a single bond, e.g. "*P(c1ccccc1)c1ccccc1"')
+    star = star[0]
+    root, link = frag.nbrs(star)[0]
+    (sx, sy), (rx, ry) = frag.atoms[star].p, frag.atoms[root].p
+    frag.transform(pose.rot(t - math.atan2(ry - sy, rx - sx)))
+    rx, ry = frag.atoms[root].p
+    x, y = m.atoms[k].x + length * math.cos(t), m.atoms[k].y + length * math.sin(t)
+    frag.transform(lambda px, py: (px - rx + x, py - ry + y))
+    new, n = {star: k}, len(m.atoms)
+    for i, a in enumerate(frag.atoms):
+        if i != star:
+            new[i] = n
+            n += 1
+            m.atoms.append(a)
+    c = frag.atoms[root]                      # handedness counts the neighbours in the order of their numbers: the ring atom now comes first
+    if c.target and sum(1 for j, _ in frag.nbrs(root) if j < star) % 2:
+        c.target = -c.target
+    for b in frag.bonds:
+        b.a, b.b = new[b.a], new[b.b]
+        if b is link:
+            b.mark = ''
+        m.bonds.append(b)
+    m.rings += [[new[i] for i in r] for r in frag.rings]
+    m.notes += [nt for nt in frag.notes if not nt.startswith('STEREO')]
+    m.atoms[k].h = 0
 
 
 def _front_path(m, size, ring=None):
@@ -422,8 +480,10 @@ def build(spec, style, rotate=0, flip=None):
     for l in raw:
         name = l['lig']
         if name in HAPTO:
-            m, don, kinds = _hapto(name, l.get('circle', True))
+            m, don, kinds = _hapto(name, l.get('circle', True), l.get('groups'), style, l.get('abbreviate', 'default'))
         else:
+            if 'groups' in l:
+                raise ValueError(f'"groups" stand on a ring bound through its face ({", ".join(HAPTO)}), not on {name!r}')
             src = LIGANDS.get(name, name)
             if ':9' not in src:
                 raise ValueError(f'ligand {name!r} is not in the table ({", ".join([*LIGANDS, *HAPTO])}); give a SMILES with donors numbered from 91')
@@ -633,7 +693,8 @@ def _assemble(ligs, metal, spec, style, rotate=0, flip=None):
             if a.hapto:
                 a.hapto = [i + n for i in a.hapto]
         if l['hapto']:
-            mol.bare |= set(range(n, n + len(m.atoms)))
+            mol.bare |= {i + n for i in m.bare}
+        l['groups'] = [(k + n, range(r.start + n, r.stop + n), src, loose) for k, r, src, loose in getattr(m, 'groups', [])]
         l['range'] = range(n, n + len(m.atoms))
         l['don'] = [i + n for i in l['don']]
         parts.append((l['range'], m.source, getattr(m, 'source_loose', None)))
@@ -667,6 +728,9 @@ def _assemble(ligs, metal, spec, style, rotate=0, flip=None):
     for rng, source, loose in parts:
         if source:
             _check_part(mol, set(rng), source, loose)
+    for l in ligs:
+        for k, rng, source, loose in l['groups']:
+            _check_part(mol, set(rng), source, loose, k)
     mol.source = '.'.join(p[1] for p in parts if p[1])
     for a in mol.atoms:
         if a.label in LABELS and not a.metal:
@@ -738,13 +802,13 @@ def _mark_chelate_rings(mol, k):
         b.chelate = b.b in seen
 
 
-def _check_part(mol, atoms, source, loose):
-    """Read one ligand back from the finished drawing, without the metal."""
+def _check_part(mol, atoms, source, loose, ring=None):
+    """Read one ligand back from the finished drawing, without the metal. ring: the ring atom that a group stands on, read as its open end."""
     more = {j for i in atoms for j, _ in mol.nbrs(i) if mol.atoms[j].el == 'H' and not mol.atoms[j].metal}
-    keep = sorted(atoms | more)
+    keep = sorted(atoms | more | ({ring} if ring is not None else set()))
     at = {i: n for n, i in enumerate(keep)}
     m = Mol()
-    m.atoms = [mol.atoms[i] for i in keep]
+    m.atoms = [Atom('*', *mol.atoms[i].p) if i == ring else mol.atoms[i] for i in keep]
     for b in mol.bonds:
         if b.a in at and b.b in at:
             m.bonds.append(Bond(at[b.a], at[b.b], b.order, b.mark))
