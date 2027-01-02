@@ -146,7 +146,9 @@ into the ligand; `layout` is refused.
 - `ligands`: names or SMILES with donors marked `:91`, `:92` …. Names: `bpy dtbbpy phen terpy ppy dF(CF3)ppy en acac dppe dppp BINAP IMes SIMes IPr
   py MeCN Me Ph OAc Cl Br I F H CO PPh3 PCy3 PMe3 PtBu3 NH3 OH2 OTf THF`, and through a ring face `Cp Cp* benzene p-cymene mesitylene hexamethylbenzene`.
   Options in the object form: `lig`, `n` (how many), `at` (below), `order` (2 for an alkylidene `[CH:91]c1ccccc1` or an oxo `{O:91}`), `axis`, `flip` (`true`:
-  turned over; of a whole complex `x` or `y`), `turn` (degrees, only for a pincer or macrocycle in `flat`), `abbreviate`, `circle` (`false`: no inner circle in a ring face).
+  turned over; of a whole complex `x` or `y`), `turn` (degrees, only for a pincer or macrocycle in `flat`), `abbreviate`, `circle` (`false`: no inner circle in a ring face),
+  `groups` (on a ring face: position to a SMILES that starts at `*`, `{"lig": "Cp", "groups": {"2": "*P(c1ccccc1)c1ccccc1"}}`; 1 is the front
+  right corner, 2 the right one, then round the back; use 2 to 4, the front ones point at the metal. Planar chirality is not checked).
 - `at`: one site for a single donor, a list for a chelate. Octahedral: `up`, `down`, `left front`, `left back`, `right front`, `right back`; square pyramidal: the same
   without `down`; square planar: `up`, `down`, `left`, `right`, `up left`, `up right`, `down left`, `down right`; tetrahedral: `up left`, `down left`, `right back`, `right front`;
   trigonal bipyramidal: `up`, `down`, `left`, `right back`, `right front`; piano stool: `up`, `left`, `front`, `right`. Everywhere also degrees, with `front` or `back`: `"-90"`, `"40 back"`.

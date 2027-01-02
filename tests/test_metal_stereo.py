@@ -457,6 +457,45 @@ def test_alkylidene_hydrogens():
         assert [a.h for i, a in enumerate(m.atoms) if any(m.atoms[j].metal and b.order == 2 for j, b in m.nbrs(i))] == [h]
 
 
+def test_groups_on_a_ring_face():
+    """Ferrocenes carry their substituents on the drawn ring: dppf, and a Josiphos side chain with its centre."""
+    st, ph2p = styles.get('natchem'), '*P(c1ccccc1)c1ccccc1'
+    m = metal.build({'metal': 'Fe', 'ligands': [{'lig': 'Cp', 'groups': {'2': ph2p}, 'n': 2}]}, st)
+    assert sorted(a.el for a in m.atoms if a.el not in 'C*') == ['Fe', 'P', 'P'] and len(m.front) == 2 and not m.notes
+    ring = [k for k in range(5) if any(m.atoms[j].el == 'P' for j, _ in m.nbrs(k))]
+    assert ring == [1] and m.atoms[1].h == 0 and [m.atoms[k].h for k in (0, 2, 3, 4)] == [1] * 4
+    marks = {}
+    for hand in ('@@', '@'):
+        for ligs in ([{'lig': 'Cp', 'groups': {'2': f'*[C{hand}H](C)P(C1CCCCC1)C1CCCCC1', '3': ph2p}}, 'Cp'],
+                     ['Cp', {'lig': 'Cp', 'groups': {'3': f'C[C{hand}H](*)N(C)C'}}]):      # the lower ring is the upper one turned over
+            m = metal.build({'metal': 'Fe', 'ligands': ligs}, st)
+            assert not [n for n in m.notes if n.startswith('STEREO')], m.notes
+            marks.setdefault(len(m.atoms), []).append([b.mark for b in m.bonds if b.mark])
+    assert all(len(v) == 2 and v[0] != v[1] and len(v[0]) == 1 for v in marks.values())      # one wedge, and the other kind for the mirror image
+    k, c, notes = _files({'complex': {'metal': 'Fe', 'ligands': [{'lig': 'Cp', 'groups': {'2': ph2p}, 'n': 2}]}})
+    assert json.dumps(k).count('"label": "P"') == 2 and c.count('Element="15"') == 2 and not [n for n in notes if n[0] == 'PROBLEM']
+
+
+def test_a_wrong_group_on_a_ring_face_is_refused_or_reported(monkeypatch):
+    st = styles.get('acs')
+    for groups, word in (({'6': '*Br'}, '1 to 5'), ({'2': 'Br'}, 'one "\\*"'), ({'2': '*=O'}, 'single bond'), (['*Br'], 'ring position')):
+        with pytest.raises(ValueError, match=word):
+            metal.build({'metal': 'Fe', 'ligands': [{'lig': 'Cp', 'groups': groups}, 'Cp']}, st)
+    with pytest.raises(ValueError, match='already carries'):
+        metal.build({'metal': 'Ru', 'ligands': [{'lig': 'p-cymene', 'groups': {'1': '*Br'}}, 'Cl', 'Cl', 'PPh3']}, st)
+    with pytest.raises(ValueError, match='ring bound through its face'):
+        metal.build({'metal': 'Pd', 'geometry': 'square planar', 'ligands': [{'lig': 'PPh3', 'groups': {'1': '*Br'}}, 'PPh3', 'Cl', 'Cl']}, st)
+    attach = metal._attach
+
+    def turned(m, k, frag, t, length):                      # the check reads the group back, so a lost configuration cannot pass
+        attach(m, k, frag, t, length)
+        for a in m.atoms:
+            a.target = -a.target if a.target else a.target
+    monkeypatch.setattr(metal, '_attach', turned)
+    m = metal.build({'metal': 'Fe', 'ligands': [{'lig': 'Cp', 'groups': {'2': '*[C@@H](C)N(C)C'}}, 'Cp']}, st)
+    assert any(n.startswith('STEREO') for n in m.notes)
+
+
 def test_bent_metallocene():
     m = metal.build({'metal': 'Ti', 'ligands': ['Cp', 'Cp', 'Cl', 'Cl']}, styles.get('acs'))
     assert sorted(d for _, d in _directions(m)) == [-115, -28, 28, 115]
