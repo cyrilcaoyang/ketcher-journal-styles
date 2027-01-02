@@ -148,6 +148,15 @@ def test_ket_file_can_be_drawn_again(tmp_path):
     assert sorted(a.group['name'] for a in n.atoms if a.group) == sorted(a.group['name'] for a in m.atoms if a.group)
 
 
+@pytest.mark.parametrize('smiles, least', [('CC(=C)C(=O)OCCC[Si](C)(C)O[Si](C)(C)CCCOC(=O)C(=C)C', 4), ('NCCC[Si](C)(C)O[Si](C)(C)O[Si](C)(C)CCCN', 5),
+                                           ('CCCCCCCCC1(CCCCCCCC)c2cc(Br)ccc2-c2ccc(Br)cc12', 1.6)])
+def test_a_chain_runs_on_through_an_atom_with_four_neighbours(smiles, least):
+    m = chem.prepare(smiles, styles.get('natchem'), 'none')
+    w = max(a.x for a in m.atoms) - min(a.x for a in m.atoms)
+    h = max(a.y for a in m.atoms) - min(a.y for a in m.atoms)
+    assert w > least * h                   # folded back at the silicon or the quaternary carbon: 1.6, 3.0 and 1.1 times as wide as tall
+
+
 def test_products_line_up_with_the_general_structure():
     st = styles.get('acs')
     ref = chem.prepare('CC(=O)C[C@H]({R})O', st)
